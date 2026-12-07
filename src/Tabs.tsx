@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -94,6 +95,16 @@ export const Tabs = React.forwardRef(function Tabs(
   const reorderRef = reorder.ref;
   const selectedTab = inputTabs.find((tab) => tab.selected) ?? inputTabs[0];
   const selectedIndex = tabs.indexOf(selectedTab);
+  const selectedKey = selectedTab?.id ?? selectedTab?.label;
+  useLayoutEffect(() => {
+    if (variant !== "document" || !root.current) return;
+    revealTab(
+      root.current,
+      root.current.querySelector(
+        ':scope > [data-aidos-tab]:not([data-aidos-reorder-ghost]) [aria-selected="true"]',
+      ),
+    );
+  }, [variant, selectedKey]);
   const [editing, setEditing] = useState<{
     id: string;
     anchor: HTMLElement;
@@ -319,10 +330,6 @@ export const Tabs = React.forwardRef(function Tabs(
             >
               <BaseComponent
                 id={id ?? `${instance}-${index}`}
-                ref={(element) => {
-                  if (selected && variant === "document" && root.current)
-                    revealTab(root.current, element);
-                }}
                 aria-keyshortcuts={
                   [
                     onReorder && "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight",

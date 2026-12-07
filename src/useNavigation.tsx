@@ -20,7 +20,9 @@ export function useNavigation({
       (root: HTMLElement) => {
         if (!enabled) return;
         let current: HTMLElement;
+        let frame = 0;
         const normalize = () => {
+          frame = 0;
           const elements = queryFocusables(root);
           const activeIndex = elements.indexOf(
             document.activeElement as HTMLElement,
@@ -35,8 +37,15 @@ export function useNavigation({
           normalizeElements(elements, index);
           current = elements.find((element) => element.tabIndex === 0);
         };
-        normalize();
-        if (autofocus) current?.focus();
+        const scheduleNormalize = () => {
+          if (!frame) frame = requestAnimationFrame(normalize);
+        };
+        if (autofocus) {
+          normalize();
+          current?.focus();
+        } else {
+          scheduleNormalize();
+        }
         const focusin = () => normalize();
         const keydown = (event: KeyboardEvent) => {
           if (
@@ -79,7 +88,7 @@ export function useNavigation({
         };
         root.addEventListener("focusin", focusin);
         root.addEventListener("keydown", keydown);
-        const observer = new MutationObserver(normalize);
+        const observer = new MutationObserver(scheduleNormalize);
         observer.observe(root, {
           childList: true,
           subtree: true,
@@ -87,6 +96,7 @@ export function useNavigation({
           attributeFilter: ["disabled", "aria-disabled", "hidden", "inert"],
         });
         return () => {
+          if (frame) cancelAnimationFrame(frame);
           observer.disconnect();
           root.removeEventListener("focusin", focusin);
           root.removeEventListener("keydown", keydown);

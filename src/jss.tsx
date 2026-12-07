@@ -45,10 +45,32 @@ function spacingEntries(
 
 const rawHashMap = new Map<string, { selector: string; key: string }>();
 
+let sharedStyleSheet: CSSStyleSheet | null = null;
+
+function getSharedStyleSheet(): CSSStyleSheet | null {
+  if (sharedStyleSheet && sharedStyleSheet.ownerNode?.isConnected) {
+    return sharedStyleSheet;
+  }
+  const style = document.createElement("style");
+  style.dataset.aidosJss = "true";
+  document.head.appendChild(style);
+  sharedStyleSheet = style.sheet;
+  return sharedStyleSheet;
+}
+
 function createStyleNode(content: string) {
   if (isServer()) {
     serverStyles.push(content);
   } else {
+    const sheet = getSharedStyleSheet();
+    if (sheet) {
+      try {
+        sheet.insertRule(content, sheet.cssRules.length);
+        return;
+      } catch {
+        // Fall back to an individual style node if CSSOM rejects the rule.
+      }
+    }
     const style = document.createElement("style");
     style.appendChild(document.createTextNode(content));
     document.head.appendChild(style);

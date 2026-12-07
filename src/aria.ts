@@ -65,8 +65,10 @@ export function normalizeElements(
   index: number,
 ): void {
   const selected = elements[Math.max(0, Math.min(index, elements.length - 1))];
-  for (const element of elements)
-    element.tabIndex = element === selected ? 0 : -1;
+  for (const element of elements) {
+    const next = element === selected ? 0 : -1;
+    if (element.tabIndex !== next) element.tabIndex = next;
+  }
 }
 
 export function focusElement(elements: HTMLElement[], index: number): void {
