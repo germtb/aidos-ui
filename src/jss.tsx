@@ -1,9 +1,10 @@
 import CSS from "csstype";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { hash } from "./hash";
 import { glass } from "./glass";
 import { isServer } from "./isServer";
+import { trackFocusVisible } from "./focusVisible";
 
 export type Styles = CSS.Properties<
   string | number | CSS.Properties<string | number>
@@ -285,6 +286,7 @@ export function JSSProvider({
   children: React.JSX.Element;
 }) {
   const [styles] = useState(() => getBaseStyles(themes));
+  useEffect(trackFocusVisible, []);
 
   return (
     <>
@@ -684,6 +686,10 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+[data-aidos-pointer-focus]:focus {
+  outline: none;
 }
 
 html {

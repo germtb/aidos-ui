@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React, { ReactNode } from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Box } from "./Box";
@@ -28,7 +29,7 @@ const styles = {
     flexGrow: 1,
     backgroundColor: "var(--primary-background)",
     color: "var(--primary-text)",
-    ":focus-visible": {
+    [focusVisible]: {
       outline: "2px solid var(--outline)",
       outlineOffset: -2,
     },

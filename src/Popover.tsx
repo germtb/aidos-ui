@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React, {
   useCallback,
   useId,
@@ -111,7 +112,7 @@ export function Popover({
           minWidth: "min(220px, calc(100vw - 24px))",
           maxWidth: "100%",
           borderRadius: "calc(var(--border-radius-s) + var(--spacing-s))",
-          ":focus-visible": { outline: "none" },
+          [focusVisible]: { outline: "none" },
         }}
         onKeyDown={(event) => {
           if (

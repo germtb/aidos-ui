@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React, {
   useCallback,
   useId,
@@ -376,7 +377,7 @@ export const Tabs = React.forwardRef(function Tabs(
                     alignItems: "center",
                     gap: cssVar("--spacing-s"),
                     textDecoration: "none",
-                    ":focus-visible": { outlineOffset: -2 },
+                    [focusVisible]: { outlineOffset: -2 },
                   },
                   variant === "segmented" &&
                     segmentedItemJSS(selected && tabMaterial !== "glass"),
@@ -421,7 +422,7 @@ export const Tabs = React.forwardRef(function Tabs(
                     borderRadius: 5,
                     marginInlineEnd: 3,
                     opacity: selected ? 1 : 0,
-                    ":focus-visible": { opacity: 1, outlineOffset: -2 },
+                    [focusVisible]: { opacity: 1, outlineOffset: -2 },
                     "@media (hover: none)": { opacity: 1 },
                   }}
                 />

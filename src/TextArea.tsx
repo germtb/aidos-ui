@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React from "react";
 import {
   JSS,
@@ -50,14 +51,14 @@ export const TextArea = React.forwardRef(function TextArea(
           border: `1px solid ${cssVar("--divider")}`,
           borderRadius: cssVar("--border-radius-m"),
           "::placeholder": { color: cssVar("--subtle-text") },
-          ":focus-visible": {
+          [focusVisible]: {
             borderColor: cssVar("--highlight"),
             outline:
               "2px solid color-mix(in srgb, var(--highlight) 45%, transparent)",
             outlineOffset: 1,
           },
           "[aria-invalid=true]": { borderColor: cssVar("--negative-text") },
-          "[aria-invalid=true]:focus-visible": {
+          [`[aria-invalid=true]${focusVisible}`]: {
             borderColor: cssVar("--negative-text"),
             outlineColor:
               "color-mix(in srgb, var(--negative-text) 45%, transparent)",

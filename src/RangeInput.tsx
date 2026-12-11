@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Row } from "./Row";
@@ -39,7 +40,7 @@ export const RangeInput = React.forwardRef(function RangeInput(
       align="center"
       jss={[
         {
-          ":has(:focus-visible)": {
+          [`:has(${focusVisible})`]: {
             borderRadius: cssVar("--border-radius-m"),
             backgroundColor: cssVar("--light-highlight"),
           },

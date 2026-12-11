@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Size, toClassnames } from "./jss";
@@ -30,7 +31,7 @@ export function Checkbox({
         height: sizes[size],
         width: sizes[size],
         flexShrink: 0,
-        ":has(input:focus-visible) [data-aidos-checkbox]": {
+        [`:has(input${focusVisible}) [data-aidos-checkbox]`]: {
           outline: "2px solid var(--outline)",
           outlineOffset: 2,
         },

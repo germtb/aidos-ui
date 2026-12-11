@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React, {
   createContext,
   useCallback,
@@ -143,7 +144,7 @@ export function MenuItem({
               background: cssVar("--hovered-background"),
               filter: "none",
             },
-            ":focus-visible": { outlineOffset: -2 },
+            [focusVisible]: { outlineOffset: -2 },
           },
           jss,
         ]}
@@ -286,7 +287,7 @@ export function MenuSubmenu({
             <BaseView
               ref={mount}
               tabIndex={-1}
-              jss={{ minWidth: 0, ":focus-visible": { outline: "none" } }}
+              jss={{ minWidth: 0, [focusVisible]: { outline: "none" } }}
             >
               {typeof children === "function"
                 ? children({ back: navigation.back })

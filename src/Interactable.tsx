@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import {
   JSS,
   Padding,
@@ -22,7 +23,7 @@ const styles = {
       color: cssVar("--subtle-text"),
       backgroundColor: cssVar("--background-button-disabled"),
     },
-    ":focus-visible": {
+    [focusVisible]: {
       outline: `2px solid ${cssVar("--outline")}`,
       outlineOffset: 2,
     },
@@ -196,7 +197,7 @@ export const getInteractableListItemJSS = ({
     primarySelector ? `:has(${primarySelector}${state})` : state;
   const hoverSelector = stateSelector(":hover");
   const pressedSelector = stateSelector(":active:hover");
-  const focusSelector = stateSelector(":focus-visible");
+  const focusSelector = stateSelector(focusVisible);
 
   let stateJSS: JSS;
   if (disabled) {
@@ -260,7 +261,7 @@ export const interactableListItemContentJSS: JSS = {
   flexGrow: 1,
   color: "inherit",
   textDecoration: "none",
-  ":focus-visible": {
+  [focusVisible]: {
     outline: "none",
   },
   ":hover": {

@@ -1,3 +1,4 @@
+import { focusVisible } from "./focusVisible";
 import React from "react";
 
 import { BaseButton } from "./BaseButton";
@@ -76,7 +77,7 @@ const styles: { [key: string]: JSS } = {
     justifyContent: "center",
     textDecoration: "none",
     userSelect: "none",
-    ":focus-visible": {
+    [focusVisible]: {
       outlineOffset: -2,
     },
   },
