@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+lock_hash="$(sha256sum package-lock.json | cut -d' ' -f1)"
+stamp="node_modules/.mirror-lock-sha256"
+
+if [[ -d node_modules && -f "$stamp" && "$(cat "$stamp")" == "$lock_hash" ]]; then
+  exit 0
+fi
+
+npm ci --no-audit --no-fund --prefer-offline
+printf '%s\n' "$lock_hash" > "$stamp"
