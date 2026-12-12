@@ -216,6 +216,7 @@ export function WorkspaceDemo() {
       >
         <AdaptiveSplitView
           panelTitle="Inspector"
+          showPanelCloseButton={false}
           header={({ panelToggle }) => (
             <Row
               align="center"

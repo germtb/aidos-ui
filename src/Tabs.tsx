@@ -17,6 +17,7 @@ import { Icon } from "./Icon";
 import { glass } from "./glass";
 import type { IconType } from "./IconType";
 import { InlineRename } from "./InlineRename";
+import { useKeybinding } from "./Keybindings";
 import { useRefEffect } from "./useRefEffect";
 import { useTabReorder } from "./useTabReorder";
 import {
@@ -97,6 +98,19 @@ export const Tabs = React.forwardRef(function Tabs(
   const selectedTab = inputTabs.find((tab) => tab.selected) ?? inputTabs[0];
   const selectedIndex = tabs.indexOf(selectedTab);
   const selectedKey = selectedTab?.id ?? selectedTab?.label;
+  useKeybinding(
+    "selectTab",
+    root,
+    (match) => {
+      if (typeof match !== "number" || !tabs.length) return false;
+      const index = match === 9 ? tabs.length - 1 : match - 1;
+      const target = tabs[index];
+      if (!target) return false;
+      if (target.onClick) target.onClick();
+      else elements()[index]?.click();
+    },
+    variant === "document",
+  );
   useLayoutEffect(() => {
     if (variant !== "document" || !root.current) return;
     revealTab(
@@ -105,7 +119,8 @@ export const Tabs = React.forwardRef(function Tabs(
         ':scope > [data-aidos-tab]:not([data-aidos-reorder-ghost]) [aria-selected="true"]',
       ),
     );
-  }, [variant, selectedKey]);
+    updateScrollFade(root.current);
+  }, [variant, selectedKey, tabs.length]);
   const [editing, setEditing] = useState<{
     id: string;
     anchor: HTMLElement;
@@ -115,14 +130,17 @@ export const Tabs = React.forwardRef(function Tabs(
     useCallback(
       (element: HTMLElement) => {
         if (variant !== "document") return;
-        const reveal = () =>
+        const sync = () => {
           revealTab(
             element,
             element.querySelector(
               ':scope > [data-aidos-tab]:not([data-aidos-reorder-ghost]) [aria-selected="true"]',
             ),
           );
-        const observer = new ResizeObserver(reveal);
+          updateScrollFade(element);
+        };
+        const fade = () => updateScrollFade(element);
+        const observer = new ResizeObserver(sync);
         observer.observe(element);
         const wheel = (event: WheelEvent) => {
           if (
@@ -141,11 +159,15 @@ export const Tabs = React.forwardRef(function Tabs(
                 : 1;
           element.scrollLeft += event.deltaY * unit;
         };
+        element.addEventListener("scroll", fade, { passive: true });
         element.addEventListener("wheel", wheel, { passive: false });
-        reveal();
+        sync();
         return () => {
           observer.disconnect();
+          element.removeEventListener("scroll", fade);
           element.removeEventListener("wheel", wheel);
+          element.style.removeProperty("mask-image");
+          element.style.removeProperty("-webkit-mask-image");
         };
       },
       [variant],
@@ -201,11 +223,10 @@ export const Tabs = React.forwardRef(function Tabs(
             scrollbarWidth: "none",
             "::-webkit-scrollbar": { display: "none" },
             alignItems: "center",
-            gap: 3,
-            padding: "3px 8px",
-            height: 39,
+            gap: 4,
+            padding: "4px 6px",
+            height: 40,
             flexShrink: 0,
-            borderBottom: "1px solid var(--divider)",
           },
           material && getMaterial(material),
           jss,
@@ -307,7 +328,8 @@ export const Tabs = React.forwardRef(function Tabs(
                   minWidth: 110,
                   maxWidth: 220,
                   flexShrink: 0,
-                  borderRadius: 6,
+                  borderRadius: 7,
+                  border: "1px solid transparent",
                   backgroundColor: selected
                     ? cssVar("--light-highlight")
                     : "transparent",
@@ -315,6 +337,9 @@ export const Tabs = React.forwardRef(function Tabs(
                     backgroundColor: selected
                       ? cssVar("--light-highlight")
                       : cssVar("--hovered-background"),
+                  },
+                  "@media (forced-colors: active)": {
+                    borderColor: selected ? "Highlight" : "transparent",
                   },
                 },
                 tabMaterial === "glass" && glass(),
@@ -479,4 +504,27 @@ function revealTab(root: HTMLElement, target: Element | null) {
       box.right - viewport.right,
       box.left - viewport.left,
     );
+}
+
+function updateScrollFade(element: HTMLElement) {
+  const max = element.scrollWidth - element.clientWidth;
+  if (max <= 1) {
+    element.style.removeProperty("mask-image");
+    element.style.removeProperty("-webkit-mask-image");
+    return;
+  }
+  const rtl = getComputedStyle(element).direction === "rtl";
+  const offset = Math.abs(element.scrollLeft);
+  const start = offset > 1;
+  const end = offset < max - 1;
+  const left = rtl ? end : start;
+  const right = rtl ? start : end;
+  if (!left && !right) {
+    element.style.removeProperty("mask-image");
+    element.style.removeProperty("-webkit-mask-image");
+    return;
+  }
+  const mask = `linear-gradient(to right, ${left ? "transparent, #000 20px" : "#000, #000"}, ${right ? "#000 calc(100% - 20px), transparent" : "#000, #000"})`;
+  element.style.maskImage = mask;
+  element.style.webkitMaskImage = mask;
 }

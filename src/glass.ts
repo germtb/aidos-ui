@@ -26,12 +26,13 @@ const thicknessStyles = {
   thick: {
     backgroundColor: "var(--aidos-glass-background, var(--aidos-glass-tint))",
     "--aidos-glass-tint":
-      "light-dark(rgb(255 255 255 / 48%), rgb(28 30 35 / 52%))",
+      "light-dark(rgb(255 255 255 / 80%), rgb(28 30 35 / 80%))",
     "--aidos-glass-hovered":
-      "light-dark(rgb(255 255 255 / 56%), rgb(28 30 35 / 60%))",
+      "light-dark(rgb(255 255 255 / 86%), rgb(28 30 35 / 86%))",
     "--aidos-glass-pressed":
-      "light-dark(rgb(255 255 255 / 64%), rgb(28 30 35 / 68%))",
+      "light-dark(rgb(255 255 255 / 92%), rgb(28 30 35 / 92%))",
     "--aidos-glass-blur": "12px",
+    boxShadow: "0 2px 6px rgb(0 0 0 / 8%)",
   },
 } as const;
 

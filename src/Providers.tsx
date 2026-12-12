@@ -1,15 +1,18 @@
 import React from "react";
 import { DarkModeProvider } from "./DarkMode";
 import { DialogProvider } from "./Dialog";
+import { KeybindingsProvider, type Keybindings } from "./Keybindings";
 import { useCookie } from "./useCookie";
 import { JSSProvider, Theme } from "./jss";
 
 export function Providers({
   children,
   themes,
+  keybindings,
 }: {
   children: React.JSX.Element;
   themes: { light: Theme; dark: Theme };
+  keybindings?: Partial<Keybindings> | false;
 }) {
   const [darkModeEnabled, setDarkModeEnabled] = useCookie("dark-mode", {
     initialValue: false,
@@ -23,7 +26,9 @@ export function Providers({
   return (
     <JSSProvider themes={themes}>
       <DarkModeProvider enabled={darkModeEnabled} toggle={toggleDarkMode}>
-        <DialogProvider>{children}</DialogProvider>
+        <KeybindingsProvider keybindings={keybindings}>
+          <DialogProvider>{children}</DialogProvider>
+        </KeybindingsProvider>
       </DarkModeProvider>
     </JSSProvider>
   );

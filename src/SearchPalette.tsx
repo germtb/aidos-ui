@@ -1,4 +1,3 @@
-import { focusVisible } from "./focusVisible";
 import React, { useId, useRef, useState, type ReactNode } from "react";
 import { BaseInput } from "./BaseInput";
 import { BaseView } from "./BaseView";
@@ -76,10 +75,7 @@ export function SearchList<Value extends string>({
         padding="large"
         jss={{
           flexShrink: 0,
-          borderBottom: "2px solid var(--divider)",
-          [`:has(input${focusVisible})`]: {
-            borderBottomColor: "var(--outline)",
-          },
+          borderBottom: "1px solid var(--divider)",
         }}
       >
         <Icon icon="search" size="small" color="secondary" />

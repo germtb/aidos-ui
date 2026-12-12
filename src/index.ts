@@ -32,6 +32,7 @@ export * from "./IconType";
 export * from "./InlineRename";
 export type { InteractableColor } from "./Interactable";
 export * from "./jss";
+export * from "./Keybindings";
 export * from "./Link";
 export * from "./List";
 export * from "./ListButtonItem";

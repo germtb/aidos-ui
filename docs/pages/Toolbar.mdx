@@ -10,15 +10,16 @@ shrink behavior.
 
 ## Props
 
-| Prop           | Type        | Default    | Description                  |
-| -------------- | ----------- | ---------- | ---------------------------- |
-| `headline`     | `ReactNode` | Required   | Primary title                |
-| `body`         | `ReactNode` | -          | Supporting title text        |
-| `leading`      | `ReactNode` | -          | Leading identity or icon     |
-| `actions`      | `ReactNode` | -          | One or more trailing actions |
-| `headlineSize` | `Size`      | `"xlarge"` | Title size                   |
-| `headlineBold` | `boolean`   | `true`     | Emphasize the title          |
-| `bodyEllipsis` | `boolean`   | `false`    | Truncate supporting text     |
+| Prop           | Type                                | Default     | Description                  |
+| -------------- | ----------------------------------- | ----------- | ---------------------------- |
+| `variant`      | `"default" \| "pane" \| "floating"` | `"default"` | Visual layout preset         |
+| `headline`     | `ReactNode`                         | -           | Primary title                |
+| `body`         | `ReactNode`                         | -           | Supporting title text        |
+| `leading`      | `ReactNode`                         | -           | Leading identity or icon     |
+| `actions`      | `ReactNode`                         | -           | One or more trailing actions |
+| `headlineSize` | `Size`                              | `"xlarge"`  | Title size                   |
+| `headlineBold` | `boolean`                           | `true`      | Emphasize the title          |
+| `bodyEllipsis` | `boolean`                           | `false`     | Truncate supporting text     |
 
 <Toolbar
   headline="Atlas workspace"
@@ -55,4 +56,14 @@ shrink behavior.
 
 ```tsx
 <Toolbar variant="pane" headline="Navigation refresh" actions={panelToggle} />
+```
+
+## Floating header
+
+`variant="floating"` renders a rounded `glass("thick")` pill over scrolling content (`Pane overlay="header"`). With `children` (such as document `Tabs`) or `headline`, it fills the header width and reserves `--aidos-header-leading-inset` for `Workspace`’s stationary toggle. With `actions` only, it wraps tightly on the trailing edge.
+
+```tsx
+<Toolbar variant="floating" actions={actions}>
+  <Tabs variant="document" {...tabsProps} />
+</Toolbar>
 ```

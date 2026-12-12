@@ -11,7 +11,9 @@ import { IconButton } from "./IconButton";
 import { Row } from "./Row";
 import { Text } from "./Text";
 import { cssVar, type JSS } from "./jss";
+import { useKeybinding } from "./Keybindings";
 import { useRefEffect } from "./useRefEffect";
+import { useSwipeDrawer } from "./useSwipeDrawer";
 
 export interface AdaptiveSplitViewControls {
   panelToggle: ReactNode;
@@ -63,6 +65,7 @@ export function AdaptiveSplitView({
   const [intent, setIntent] = useState<"auto" | "open" | "closed">("auto");
   const [compact, setCompact] = useState(false);
   const measuredCompact = useRef<boolean | null>(null);
+  const splitRef = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -198,12 +201,30 @@ export function AdaptiveSplitView({
     if (open === undefined) setIntent(next ? "open" : "closed");
     onOpenChange?.(next);
   };
+  const swipe = useSwipeDrawer({
+    enabled: true,
+    live: compact,
+    side: "end",
+    open: visible,
+    onOpenChange: changeOpen,
+    panel,
+  });
+  useKeybinding("togglePanel", splitRef, () => changeOpen(!visible));
+  const rootRef = useCallback(
+    (element: HTMLElement | null) => {
+      splitRef.current = element;
+      measure(element);
+      swipe(element);
+    },
+    [measure, swipe],
+  );
   const controls: AdaptiveSplitViewControls = {
     showPanel: () => changeOpen(true),
     panelToggle: (
       <IconButton
         ref={toggle}
         bare
+        size="small"
         color="secondary"
         icon={visible ? "panel-right-close" : "panel-right-open"}
         aria-label={`${visible ? "Hide" : "Show"} ${panelTitle}`}
@@ -213,10 +234,26 @@ export function AdaptiveSplitView({
       />
     ),
   };
+  const headerElement = header ? (
+    header(controls)
+  ) : (
+    <Row
+      align="center"
+      justify="flex-end"
+      jss={{
+        height: 48,
+        flexShrink: 0,
+        paddingInline: 12,
+        backgroundColor: "inherit",
+      }}
+    >
+      {controls.panelToggle}
+    </Row>
+  );
 
   return (
     <BaseView
-      ref={measure}
+      ref={rootRef}
       data-aidos-adaptive-split-view
       data-mode={takeover ? "takeover" : visible ? "split" : "content"}
       onFocusCapture={(event) => {
@@ -229,22 +266,7 @@ export function AdaptiveSplitView({
         jss,
       ]}
     >
-      {header ? (
-        header(controls)
-      ) : (
-        <Row
-          align="center"
-          justify="flex-end"
-          jss={{
-            height: 48,
-            flexShrink: 0,
-            paddingInline: 12,
-            backgroundColor: "inherit",
-          }}
-        >
-          {controls.panelToggle}
-        </Row>
-      )}
+      {headerElement}
       <BaseView
         jss={{
           display: "grid",
@@ -329,6 +351,7 @@ export function AdaptiveSplitView({
             compact && {
               position: "absolute",
               inset: 0,
+              zIndex: 2,
               ":dir(rtl)": {
                 transform: visible ? "none" : "translateX(-16px)",
               },
@@ -339,7 +362,11 @@ export function AdaptiveSplitView({
             data-aidos-split-panel-header
             align="center"
             gap="medium"
-            jss={{ height: 39, flexShrink: 0, paddingInline: "16px 12px" }}
+            jss={{
+              height: headerElement == null ? 56 : 39,
+              flexShrink: 0,
+              paddingInline: headerElement == null ? "16px 17px" : "16px 12px",
+            }}
           >
             <BaseView jss={{ flex: 1, minWidth: 0 }}>
               {panelHeader ?? (
@@ -353,11 +380,11 @@ export function AdaptiveSplitView({
                 ref={close}
                 bare
                 color="secondary"
-                size="xsmall"
-                icon={takeover ? "arrow-left" : "x"}
-                aria-label={
-                  takeover ? "Back to content" : `Close ${panelTitle}`
-                }
+                size="small"
+                icon="panel-right-close"
+                aria-label={`Hide ${panelTitle}`}
+                aria-expanded={visible}
+                aria-controls={id}
                 onClick={() => changeOpen(false)}
               />
             )}

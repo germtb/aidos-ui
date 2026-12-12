@@ -12,7 +12,6 @@ import {
   Sublist,
   Toolbar,
   Workspace,
-  mobile,
   useRefEffect,
 } from "../../src";
 import { pages } from "./pages";
@@ -132,24 +131,18 @@ export function DocsLayout({ children }: { children: ReactNode }) {
     <BaseView
       ref={shortcuts}
       data-docs-shell
-      jss={[
-        {
-          height: "100dvh",
-          padding: 12,
-          display: "flex",
-        },
-        mobile({ padding: 8 }),
-      ]}
+      jss={{
+        height: "100dvh",
+        display: "flex",
+      }}
     >
       <Workspace
         jss={{
           border: 0,
           borderRadius: 0,
-          backgroundColor: "transparent",
-          overflow: "visible",
         }}
         navigationTitle="Aidos UI"
-        navigationMaterial="glass"
+        navigationToggleMaterial="glass"
         navigation={({ dismissNavigation }) => (
           <Pane
             tag="nav"
@@ -187,6 +180,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                       <ListLinkItem
                         key={item.page}
                         size="small"
+                        indent={12}
                         href={`/${item.page}`}
                         headline={item.name ?? item.page}
                         selected={router.pathname === `/${item.page}`}
@@ -205,15 +199,15 @@ export function DocsLayout({ children }: { children: ReactNode }) {
               tag="main"
               aria-label="Documentation"
               ref={reader}
+              overlay="header"
               padding="none"
               header={
                 <Toolbar
-                  variant="pane"
-                  headline="Documentation"
-                  headlineColor="secondary"
+                  variant="floating"
                   actions={
                     <>
                       <IconButton
+                        size="small"
                         icon="search"
                         bare
                         color="secondary"
@@ -222,8 +216,9 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                         title="Search documentation (⌘K / Ctrl+K)"
                         onClick={openSearch}
                       />
-                      <DarkModeToggle />
+                      <DarkModeToggle size="small" />
                       <IconLink
+                        size="small"
                         bare
                         color="secondary"
                         aria-label="Aidos UI on GitHub"
@@ -246,11 +241,11 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                   minWidth: 0,
                   flexShrink: 0,
                   marginInline: "auto",
-                  padding: "32px clamp(20px, 4vw, 48px) 64px",
+                  padding: "24px clamp(20px, 4vw, 48px) 64px",
                   overflowX: "clip",
                   " > :is(div, pre, ul, ol, table)": { marginBlock: 16 },
                   " > :first-child": { marginTop: 0 },
-                  " [id]": { scrollMarginTop: "24px" },
+                  " [id]": { scrollMarginTop: "16px" },
                 }}
               >
                 {children}

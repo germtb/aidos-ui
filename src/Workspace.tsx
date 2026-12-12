@@ -9,9 +9,11 @@ import { queryFocusables } from "./aria";
 import { BaseView, type BaseViewProps } from "./BaseView";
 import { IconButton } from "./IconButton";
 import { glass } from "./glass";
+import { useKeybinding } from "./Keybindings";
 import { Toolbar } from "./Toolbar";
 import { toClassnames } from "./jss";
 import { useRefEffect } from "./useRefEffect";
+import { useSwipeDrawer } from "./useSwipeDrawer";
 
 export interface WorkspaceControls {
   showNavigation: () => void;
@@ -28,6 +30,7 @@ export interface WorkspaceProps extends Omit<
   navigation?: WorkspaceSlot;
   navigationTitle?: string;
   navigationMaterial?: "solid" | "glass";
+  navigationToggleMaterial?: "none" | "glass";
   navigationOpen?: boolean;
   onNavigationOpenChange?: (open: boolean) => void;
   children: WorkspaceSlot;
@@ -38,6 +41,7 @@ export function Workspace({
   navigation,
   navigationTitle = "Navigation",
   navigationMaterial = "solid",
+  navigationToggleMaterial = "none",
   navigationOpen,
   onNavigationOpenChange,
   children,
@@ -49,7 +53,15 @@ export function Workspace({
   const [compact, setCompact] = useState(false);
   const [intent, setIntent] = useState<"auto" | "open" | "closed">("auto");
   const measured = useRef<boolean | null>(null);
+  const animating = useRef(false);
+  const previousVisible = useRef(false);
+  const previousOpen = useRef(navigationOpen);
+  const workspaceRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const channel = useRef<HTMLElement>(null);
+  const wasFloating = useRef(false);
+  const channelAnimation = useRef<Animation | null>(null);
+  const swipeFrom = useRef<string | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const channelFocused = useRef(false);
@@ -62,23 +74,17 @@ export function Workspace({
   const floating = visible && compact;
   const railWidth = hasRail ? 48 : 0;
   const changeNavigation = (open: boolean) => {
+    animating.current = true;
     if (navigationOpen === undefined) setIntent(open ? "open" : "closed");
     onNavigationOpenChange?.(open);
   };
   const hideNavigation = () => changeNavigation(false);
-  const controls: WorkspaceControls = {
-    showNavigation: () => {
-      if (!visible) {
-        returnTo.current = document.activeElement as HTMLElement;
-        changeNavigation(true);
-      }
-    },
-    dismissNavigation: () => {
-      if (floating) hideNavigation();
-    },
+  const showNavigation = () => {
+    if (!visible) {
+      returnTo.current = document.activeElement as HTMLElement;
+      changeNavigation(true);
+    }
   };
-  const render = (slot: WorkspaceSlot) =>
-    typeof slot === "function" ? slot(controls) : slot;
   const restoreFocus = useCallback(() => {
     const target = returnTo.current;
     if (
@@ -95,37 +101,20 @@ export function Workspace({
     useCallback(
       (element: HTMLElement) => {
         const position = () => {
-          const rect = element.getBoundingClientRect();
-          const rtl =
-            dir === "rtl" ||
-            (dir !== "ltr" && getComputedStyle(element).direction === "rtl");
-          const width = Math.max(
-            0,
-            Math.min(240, element.clientWidth - railWidth - 16),
-          );
-          const viewport = window.visualViewport;
-          const viewportTop = viewport?.offsetTop ?? 0;
-          const viewportHeight = viewport?.height ?? window.innerHeight;
-          const height = Math.max(
-            0,
-            Math.min(element.clientHeight - 16, viewportHeight - 16),
-          );
-          const top = Math.max(
-            viewportTop + 8,
-            Math.min(
-              rect.top + element.clientTop + 8,
-              viewportTop + viewportHeight - height - 8,
-            ),
-          );
-          element.style.setProperty("--aidos-navigation-top", `${top}px`);
-          element.style.setProperty(
-            "--aidos-navigation-start",
-            `${(rtl ? document.documentElement.clientWidth - rect.right : rect.left) + element.clientLeft + 8}px`,
-          );
-          element.style.setProperty("--aidos-navigation-height", `${height}px`);
-          element.style.setProperty("--aidos-navigation-width", `${width}px`);
           const next = element.clientWidth < 820 + railWidth;
+          const startOffset = next || hasRail ? 0 : 8;
+          const width = next
+            ? Math.max(0, element.clientWidth - railWidth)
+            : Math.max(
+                0,
+                Math.min(
+                  240,
+                  element.clientWidth - railWidth - startOffset - 8,
+                ),
+              );
+          element.style.setProperty("--aidos-navigation-width", `${width}px`);
           if (next === measured.current) return;
+          if (measured.current !== null) animating.current = true;
           // Keep a focused channel open; otherwise the document wins on narrow layouts.
           const focused =
             channelFocused.current ||
@@ -139,41 +128,102 @@ export function Workspace({
         position();
         const observer = new ResizeObserver(position);
         observer.observe(element);
-        window.addEventListener("scroll", position, true);
-        window.addEventListener("resize", position);
-        window.visualViewport?.addEventListener("resize", position);
-        window.visualViewport?.addEventListener("scroll", position);
-        return () => {
-          observer.disconnect();
-          window.removeEventListener("scroll", position, true);
-          window.removeEventListener("resize", position);
-          window.visualViewport?.removeEventListener("resize", position);
-          window.visualViewport?.removeEventListener("scroll", position);
-        };
+        return () => observer.disconnect();
       },
-      [railWidth, dir],
+      [hasRail, railWidth],
     ),
+  );
+  const swipe = useSwipeDrawer({
+    enabled: hasNavigation,
+    live: compact,
+    side: "start",
+    open: visible,
+    onOpenChange: (open) => (open ? showNavigation() : hideNavigation()),
+    panel: channel,
+    onSwipeCommit: (from) => {
+      swipeFrom.current = from;
+    },
+  });
+  useKeybinding(
+    "toggleNavigation",
+    workspaceRef,
+    () => (visible ? hideNavigation() : showNavigation()),
+    hasNavigation,
+  );
+  const rootRef = useCallback(
+    (element: HTMLElement | null) => {
+      workspaceRef.current = element;
+      measure(element);
+      swipe(element);
+    },
+    [measure, swipe],
   );
   const mountNavigation = useRefEffect(
     useCallback(
       (element: HTMLDialogElement) => {
+        if (!element.open) element.open = true;
+        if (channel.current) channel.current.inert = !visible;
+        if (contentRef.current) contentRef.current.inert = floating;
         const active = document.activeElement as HTMLElement;
         const hadChannelFocus =
           channelFocused.current || Boolean(channel.current?.contains(active));
-        const wasModal = element.matches(":modal");
-        if (element.open && wasModal !== floating) element.close();
-        if (!element.open) {
-          if (floating) {
-            if (!hadChannelFocus)
-              returnTo.current =
-                active === document.body ? returnTo.current : active;
-            element.showModal();
-          } else element.open = true;
+        const priorFloating = wasFloating.current;
+        wasFloating.current = floating;
+        if (floating && !priorFloating && !hadChannelFocus) {
+          returnTo.current =
+            active === document.body ? returnTo.current : active;
+          if (!element.contains(active))
+            (toggle.current ?? channel.current)?.focus({ preventScroll: true });
         }
-        if (!visible && (hadChannelFocus || wasModal)) {
+        const aside = channel.current;
+        const prior = previousVisible.current;
+        const fromSwipe = swipeFrom.current;
+        swipeFrom.current = null;
+        const shouldAnimate =
+          animating.current || previousOpen.current !== navigationOpen;
+        animating.current = false;
+        previousVisible.current = visible;
+        previousOpen.current = navigationOpen;
+        if (
+          aside &&
+          shouldAnimate &&
+          prior !== visible &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          channelAnimation.current?.cancel();
+          const rtl = getComputedStyle(aside).direction === "rtl";
+          const offset = `translateX(${rtl ? 16 : -16}px)`;
+          const offscreen = `translateX(${rtl ? aside.offsetWidth : -aside.offsetWidth}px)`;
+          channelAnimation.current = aside.animate(
+            fromSwipe
+              ? [
+                  { transform: fromSwipe, opacity: 1, visibility: "visible" },
+                  {
+                    transform: visible ? "none" : offscreen,
+                    opacity: 1,
+                    visibility: "visible",
+                  },
+                ]
+              : visible
+                ? [
+                    { opacity: 0, transform: offset, visibility: "visible" },
+                    { opacity: 1, transform: "none", visibility: "visible" },
+                  ]
+                : [
+                    { opacity: 1, transform: "none", visibility: "visible" },
+                    { opacity: 0, transform: offset, visibility: "visible" },
+                  ],
+            { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+          );
+        }
+        if (!visible && (hadChannelFocus || priorFloating)) {
           restoreFocus();
           channelFocused.current = false;
-        } else if (element.contains(active) && !active.closest("[hidden]")) {
+        } else if (
+          visible &&
+          element.contains(active) &&
+          !active.closest("[hidden], [inert]")
+        ) {
           active.focus({ preventScroll: true });
         }
         return () => {
@@ -191,7 +241,7 @@ export function Workspace({
           });
         };
       },
-      [visible, floating, restoreFocus],
+      [visible, floating, navigationOpen, restoreFocus],
     ),
   );
 
@@ -199,20 +249,29 @@ export function Workspace({
     <IconButton
       ref={toggle}
       bare
+      size="small"
       color="secondary"
       icon={visible ? "panel-left-close" : "panel-left-open"}
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       aria-expanded={visible}
       aria-controls={id}
-      onClick={() => (visible ? hideNavigation() : controls.showNavigation())}
+      onClick={() => (visible ? hideNavigation() : showNavigation())}
     />
   );
+  const controls: WorkspaceControls = {
+    showNavigation,
+    dismissNavigation: () => {
+      if (floating) hideNavigation();
+    },
+  };
+  const render = (slot: WorkspaceSlot) =>
+    typeof slot === "function" ? slot(controls) : slot;
 
   return (
     <BaseView
       {...props}
       dir={dir}
-      ref={measure}
+      ref={rootRef}
       data-aidos-workspace
       data-mode={docked ? "docked" : floating ? "overlay" : "hidden"}
       jss={[
@@ -227,23 +286,17 @@ export function Workspace({
           overflow: "hidden",
           border: "1px solid var(--divider)",
           borderRadius: 16,
-          backgroundColor: "var(--secondary-background)",
+          backgroundColor: "var(--overlay-background)",
+          ":has([data-aidos-adaptive-split-view][data-mode=takeover]) [data-aidos-workspace-floating-toggle]":
+            {
+              opacity: 0,
+              visibility: "hidden",
+              pointerEvents: "none",
+            },
         },
         jss,
       ]}
     >
-      {floating && (
-        <BaseView
-          aria-hidden
-          jss={{
-            position: "absolute",
-            inset: 0,
-            insetInlineStart: 8 + railWidth,
-            background: "rgb(0 0 0 / 6%)",
-            zIndex: 1,
-          }}
-        />
-      )}
       {(hasRail || hasNavigation) && (
         <dialog
           ref={mountNavigation}
@@ -264,8 +317,7 @@ export function Workspace({
               !floating ||
               event.defaultPrevented ||
               event.nativeEvent.isComposing ||
-              (event.target as HTMLElement).closest("dialog:modal") !==
-                event.currentTarget
+              (event.target as HTMLElement).closest("dialog:modal")
             )
               return;
             if (event.key === "Escape") {
@@ -294,25 +346,12 @@ export function Workspace({
               first?.focus();
             }
           }}
-          onPointerDown={(event) => {
-            if (!floating || event.target !== event.currentTarget) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            if (
-              event.clientX < rect.left ||
-              event.clientX > rect.right ||
-              event.clientY < rect.top ||
-              event.clientY > rect.bottom
-            ) {
-              event.preventDefault();
-              hideNavigation();
-            }
-          }}
           className={toClassnames([
             {
               position: "absolute",
               zIndex: 2,
-              inset: "8px auto 8px",
-              insetInlineStart: 8,
+              inset: compact ? "0 auto 0" : "8px auto 8px",
+              insetInlineStart: compact || hasRail ? 0 : 8,
               width: visible
                 ? `calc(${railWidth}px + var(--aidos-navigation-width, 240px))`
                 : 48,
@@ -330,11 +369,8 @@ export function Workspace({
               "::backdrop": { background: "transparent" },
             },
             floating && {
-              position: "fixed",
-              inset: "auto",
-              top: "var(--aidos-navigation-top)",
-              insetInlineStart: "var(--aidos-navigation-start)",
-              height: "var(--aidos-navigation-height)",
+              inset: 0,
+              width: "100%",
               pointerEvents: "auto",
             },
           ])}
@@ -351,12 +387,18 @@ export function Workspace({
                 flexDirection: "column",
                 alignItems: "center",
                 pointerEvents: "auto",
+                backgroundColor: floating
+                  ? "var(--primary-background)"
+                  : undefined,
+                borderInlineEnd: floating
+                  ? "1px solid var(--divider)"
+                  : undefined,
               }}
             >
               {hasNavigation && (
                 <BaseView
                   jss={{
-                    height: 48,
+                    height: compact ? 56 : 40,
                     display: "flex",
                     alignItems: "center",
                     flexShrink: 0,
@@ -380,13 +422,25 @@ export function Workspace({
             </BaseView>
           ) : (
             <BaseView
-              jss={{
-                position: "absolute",
-                zIndex: 1,
-                top: 10,
-                insetInlineStart: 8,
-                pointerEvents: "auto",
-              }}
+              data-aidos-workspace-floating-toggle={visible ? undefined : ""}
+              jss={[
+                !visible &&
+                  navigationToggleMaterial === "glass" &&
+                  glass("thick"),
+                {
+                  position: "absolute",
+                  zIndex: 1,
+                  top: compact ? 8 : 0,
+                  insetInlineStart: compact ? 12 : 4,
+                  width: 38,
+                  height: 40,
+                  borderRadius: 12,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  pointerEvents: "auto",
+                },
+              ]}
             >
               {navigationToggle}
             </BaseView>
@@ -397,7 +451,7 @@ export function Workspace({
               tag="aside"
               id={id}
               data-aidos-workspace-navigation
-              hidden={!visible}
+              aria-hidden={!visible || undefined}
               aria-labelledby={`${id}-title`}
               onFocusCapture={() => {
                 channelFocused.current = true;
@@ -410,34 +464,41 @@ export function Workspace({
                   channelFocused.current = false;
               }}
               jss={[
-                navigationMaterial === "glass" && visible && glass(),
+                navigationMaterial === "glass" &&
+                  visible &&
+                  !compact &&
+                  glass(),
                 {
                   position: "absolute",
                   insetBlock: 0,
                   insetInlineStart: railWidth,
                   width: "var(--aidos-navigation-width, 240px)",
-                  display: visible ? "flex" : "none",
+                  display: "flex",
                   flexDirection: "column",
                   minHeight: 0,
                   overflow: "hidden",
-                  pointerEvents: "auto",
-                  border:
-                    navigationMaterial === "glass"
-                      ? "1px solid transparent"
-                      : "1px solid color-mix(in srgb, var(--divider) 65%, transparent)",
-                  borderRadius: 12,
+                  paddingInline: compact && !hasRail ? 8 : 0,
+                  pointerEvents: visible ? "auto" : "none",
+                  opacity: visible ? 1 : 0,
+                  visibility: visible ? "visible" : "hidden",
+                  transform: visible ? "none" : "translateX(-16px)",
+                  ":dir(rtl)": {
+                    transform: visible ? "none" : "translateX(16px)",
+                  },
+                  borderRadius: compact ? 0 : 12,
                   backgroundColor:
-                    navigationMaterial === "glass"
+                    navigationMaterial === "glass" && !compact
                       ? undefined
-                      : floating
+                      : compact
                         ? "var(--overlay-background)"
                         : "var(--primary-background)",
                   boxShadow:
-                    navigationMaterial === "glass"
+                    compact || navigationMaterial === "glass"
                       ? undefined
-                      : floating
-                        ? "var(--shadow-lg)"
-                        : "var(--shadow-md)",
+                      : "0 0 0 1px color-mix(in srgb, var(--divider) 65%, transparent), var(--shadow-md)",
+                  "@media (forced-colors: active)": {
+                    border: compact ? undefined : "1px solid CanvasText",
+                  },
                 },
               ]}
             >
@@ -448,6 +509,7 @@ export function Workspace({
                 headlineBold
                 padding="medium"
                 jss={{
+                  height: compact ? 56 : 40,
                   backgroundColor: "transparent",
                   paddingInlineStart: hasRail ? 16 : 44,
                 }}
@@ -457,29 +519,26 @@ export function Workspace({
           )}
         </dialog>
       )}
-      {/* The document card extends beneath the channel without covering its content. */}
       <BaseView
+        ref={contentRef}
         data-aidos-workspace-content
         style={
           {
             "--aidos-header-leading-inset":
-              hasNavigation && !railWidth && !docked ? "32px" : "0px",
+              hasNavigation && !railWidth && !docked ? "34px" : "0px",
           } as React.CSSProperties
         }
         jss={{
           position: "absolute",
-          inset: 8,
-          insetInlineStart: 8 + railWidth + (docked ? 232 : 0),
-          paddingInlineStart: docked ? 16 : 0,
+          inset: 0,
+          insetInlineStart: docked
+            ? (hasRail ? railWidth : 8) + 240
+            : railWidth,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          borderRadius: 12,
           backgroundColor: "var(--overlay-background)",
-          boxShadow:
-            "0 0 0 1px color-mix(in srgb, var(--divider) 55%, transparent), var(--shadow-md)",
-          transition:
-            "inset-inline-start 180ms cubic-bezier(0.2, 0, 0, 1), padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "inset-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         }}
       >

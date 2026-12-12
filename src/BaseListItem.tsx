@@ -60,7 +60,9 @@ export const BaseListItem = React.forwardRef(function BaseListItem(
     iconJss,
     addOn,
     disabled = false,
-    padding = size === "medium" || size === "large" ? "medium" : "small",
+    padding = size === "medium" || size === "large"
+      ? "medium"
+      : ["small", "medium"],
     gap = "medium",
     selected,
     headlineBold,

@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useSyncExternalStore,
 } from "react";
+import { type ControlSize } from "./controlSize";
 import { isServer } from "./isServer";
 import { Toggle } from "./Toggle";
 
@@ -76,7 +77,7 @@ export function DarkModeProvider({
   );
 }
 
-export function DarkModeToggle() {
+export function DarkModeToggle({ size }: { size?: ControlSize } = {}) {
   const darkMode = useContext(DarkModeContext);
   const isClient = useSyncExternalStore(
     subscribeToNothing,
@@ -86,6 +87,7 @@ export function DarkModeToggle() {
 
   return (
     <Toggle
+      size={size}
       label="Toggle dark mode"
       // The server cannot read the browser's persisted preference.
       value={isClient && darkMode.enabled}

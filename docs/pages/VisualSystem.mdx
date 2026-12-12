@@ -25,11 +25,11 @@ The [Desktop laboratory](/Desktop) covers additional workflows, menus, and palet
 
 ## Workspace in context
 
-Scroll the conversation: content continues **under the glass tabs, header actions, and composer**. Switch tabs, keep a draft, send a message, or open the inspector. The navigation uses the same reusable glass material.
+Scroll the conversation: content continues **under the shared glass header and composer**. The sidebar stays solid. Selection is a flat tint, not an outlined field. When navigation is collapsed, its toggle joins the same rounded rail and aligns with the other header controls.
 
 <GlassWorkspaceDemo />
 
-`Pane overlay="both"` keeps the full reading surface behind its header and footer, while measuring their heights so the first and last content remain reachable. `Tabs tabMaterial="glass"` treats each tab separately—not the whole header.
+`Pane overlay="both"` keeps the full reading surface behind its header and footer, while measuring their heights so the first and last content remain reachable.
 
 ---
 
@@ -128,7 +128,7 @@ Materials describe a surface's appearance independently from its role. Atmospher
 
 - **Thin:** 28%/32% light/dark tint and 5px blur; the default glass treatment.
 - **Regular:** 38%/42% tint and 8px blur; opt-in extra diffusion.
-- **Thick:** 48%/52% tint and 12px blur; opt-in denser diffusion.
+- **Thick:** 80% light/dark tint, 12px blur, and a softer shadow; suited to desktop bars over text.
 - Reduced motion keeps highlights still. Reduced transparency and forced colors replace glass with an opaque surface.
 
 <details>

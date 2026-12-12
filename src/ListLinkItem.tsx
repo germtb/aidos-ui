@@ -30,7 +30,9 @@ export const ListLinkItem = React.forwardRef(function ListLinkItem(
     href,
     disabled = false,
     size = "medium",
-    padding = size === "medium" || size === "large" ? "medium" : "small",
+    padding = size === "medium" || size === "large"
+      ? "medium"
+      : ["small", "medium"],
     jssPrimary,
     "aria-expanded": ariaExpanded,
     "aria-controls": ariaControls,

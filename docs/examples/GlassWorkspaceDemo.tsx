@@ -11,11 +11,11 @@ import {
   MenuItem,
   Pane,
   PopoverTrigger,
-  Row,
   Sublist,
   Tabs,
   Text,
   TextInput,
+  Toolbar,
   Workspace,
 } from "../../src";
 
@@ -27,7 +27,7 @@ const discussion = [
   ],
   [
     "Assistant",
-    "The navigation is a separate glass surface. Individual tabs and header actions use the same material; there is no opaque bar behind them.",
+    "The navigation stays solid. Tabs and header actions share one denser glass surface, so the document recedes beneath the controls instead of competing with their labels.",
   ],
   [
     "You",
@@ -85,7 +85,6 @@ export function GlassWorkspaceDemo() {
     <Workspace
       data-glass-workspace-demo
       navigationTitle="Studio"
-      navigationMaterial="glass"
       jss={{ height: 620, flex: "none" }}
       navigation={({ dismissNavigation }) => (
         <Pane tag="nav" aria-label="Studio navigation" padding="medium">
@@ -94,6 +93,7 @@ export function GlassWorkspaceDemo() {
               {conversations.map((name) => (
                 <ListButtonItem
                   key={name}
+                  indent={12}
                   headline={name}
                   icon="message-square"
                   selected={selected === name}
@@ -112,7 +112,7 @@ export function GlassWorkspaceDemo() {
         panelTitle="Conversation details"
         header={() => null}
         panelWidth={260}
-        minContentWidth={400}
+        minContentWidth={460}
         open={inspecting}
         onOpenChange={setInspecting}
         panel={
@@ -138,157 +138,140 @@ export function GlassWorkspaceDemo() {
           </Column>
         }
       >
-        <Pane
-          ref={reader}
-          overlay="both"
-          aria-label="Studio conversation"
-          header={
-            <Row
-              align="center"
-              gap="small"
-              jss={{
-                height: 52,
-                paddingInlineStart:
-                  "calc(8px + var(--aidos-header-leading-inset, 0px))",
-                paddingInlineEnd: 12,
-              }}
-            >
-              <Tabs
-                variant="document"
-                tabMaterial="glass"
-                aria-label="Studio tabs"
-                aria-controls={`${id}-${selected}-panel`}
-                jss={{
-                  flexGrow: 1,
-                  flexShrink: 1,
-                  flexBasis: 0,
-                  height: "100%",
-                  borderBottom: 0,
-                  paddingInline: 0,
-                  gap: 6,
-                }}
-                tabs={conversations.map((name) => ({
-                  id: `${id}-${name}-tab`,
-                  label: name,
-                  selected: selected === name,
-                  panelId: `${id}-${name}-panel`,
-                  onClick: () => select(name),
-                }))}
-              />
-              <Row gap="small" shrink={false}>
-                <PopoverTrigger
-                  content={({ close }) => (
-                    <Menu label="Conversation actions" onClose={close}>
-                      <MenuItem
-                        icon="arrow-up"
-                        onClick={() => reader.current?.scrollTo({ top: 0 })}
-                      >
-                        Back to start
-                      </MenuItem>
-                      <MenuItem icon="arrow-down" onClick={latest}>
-                        Jump to latest
-                      </MenuItem>
-                    </Menu>
-                  )}
-                >
-                  {({ toggle, expanded, id: menuId }) => (
-                    <IconButton
-                      material="glass"
-                      size="small"
-                      icon="ellipsis"
-                      color="secondary"
-                      aria-label="Conversation actions"
-                      aria-haspopup="menu"
-                      aria-expanded={expanded}
-                      aria-controls={menuId}
-                      onClick={() => toggle()}
-                    />
-                  )}
-                </PopoverTrigger>
-                <IconButton
-                  material="glass"
-                  size="small"
-                  icon="panel-right"
-                  color="secondary"
-                  aria-label={
-                    inspecting
-                      ? "Hide conversation details"
-                      : "Show conversation details"
-                  }
-                  aria-expanded={inspecting}
-                  onClick={() => setInspecting(!inspecting)}
-                />
-              </Row>
-            </Row>
-          }
-          footer={
-            <Column padding="large">
-              <Composer
-                material="glass"
-                aria-label="Studio message"
-                placeholder={`Message ${selected.toLowerCase()}…`}
-                value={drafts[selected] ?? ""}
-                onValueChange={(value) =>
-                  setDrafts((items) => ({ ...items, [selected]: value }))
+        {({ panelToggle }) => (
+          <Pane
+            ref={reader}
+            overlay="both"
+            aria-label="Studio conversation"
+            header={
+              <Toolbar
+                variant="floating"
+                actions={
+                  <>
+                    <PopoverTrigger
+                      content={({ close }) => (
+                        <Menu label="Conversation actions" onClose={close}>
+                          <MenuItem
+                            icon="arrow-up"
+                            onClick={() => reader.current?.scrollTo({ top: 0 })}
+                          >
+                            Back to start
+                          </MenuItem>
+                          <MenuItem icon="arrow-down" onClick={latest}>
+                            Jump to latest
+                          </MenuItem>
+                        </Menu>
+                      )}
+                    >
+                      {({ toggle, expanded, id: menuId }) => (
+                        <IconButton
+                          bare
+                          size="small"
+                          icon="ellipsis"
+                          color="secondary"
+                          aria-label="Conversation actions"
+                          aria-haspopup="menu"
+                          aria-expanded={expanded}
+                          aria-controls={menuId}
+                          onClick={() => toggle()}
+                        />
+                      )}
+                    </PopoverTrigger>
+                    {!inspecting && panelToggle}
+                  </>
                 }
-                onSubmit={() => {
-                  setMessages((items) => ({
-                    ...items,
-                    [selected]: [...(items[selected] ?? []), drafts[selected]],
-                  }));
-                  setDrafts((items) => ({ ...items, [selected]: "" }));
-                  latest();
-                }}
-              />
-            </Column>
-          }
-        >
-          {conversations.map((name) => (
-            <div
-              key={name}
-              id={`${id}-${name}-panel`}
-              role="tabpanel"
-              aria-labelledby={`${id}-${name}-tab`}
-              hidden={name !== selected}
-            >
-              <Column
-                gap="xxlarge"
-                jss={{ maxWidth: 720, marginInline: "auto", paddingInline: 8 }}
               >
-                <Text size="xlarge" bold>
-                  {name} conversation
-                </Text>
-                {discussion.map(([author, body], index) => (
-                  <Column key={index} tag="article" gap="medium">
-                    <Text
-                      size="small"
-                      bold
-                      color={author === "You" ? "primary" : "highlight"}
-                    >
-                      {author}
-                    </Text>
-                    <Text ellipsis={false} jss={{ lineHeight: 1.7 }}>
-                      {body}
-                    </Text>
-                  </Column>
-                ))}
-                {(messages[name] ?? []).map((message, index) => (
-                  <Column key={index} tag="article" gap="medium">
-                    <Text size="small" bold>
-                      You
-                    </Text>
-                    <Text
-                      ellipsis={false}
-                      jss={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}
-                    >
-                      {message}
-                    </Text>
-                  </Column>
-                ))}
+                <Tabs
+                  variant="document"
+                  aria-label="Studio tabs"
+                  aria-controls={`${id}-${selected}-panel`}
+                  tabs={conversations.map((name) => ({
+                    id: `${id}-${name}-tab`,
+                    label: name,
+                    selected: selected === name,
+                    panelId: `${id}-${name}-panel`,
+                    onClick: () => select(name),
+                  }))}
+                />
+              </Toolbar>
+            }
+            footer={
+              <Column padding="large">
+                <Composer
+                  material="glass"
+                  glassThickness="thick"
+                  aria-label="Studio message"
+                  placeholder={`Message ${selected.toLowerCase()}…`}
+                  value={drafts[selected] ?? ""}
+                  onValueChange={(value) =>
+                    setDrafts((items) => ({ ...items, [selected]: value }))
+                  }
+                  onSubmit={() => {
+                    setMessages((items) => ({
+                      ...items,
+                      [selected]: [
+                        ...(items[selected] ?? []),
+                        drafts[selected],
+                      ],
+                    }));
+                    setDrafts((items) => ({ ...items, [selected]: "" }));
+                    latest();
+                  }}
+                />
               </Column>
-            </div>
-          ))}
-        </Pane>
+            }
+          >
+            {conversations.map((name) => (
+              <div
+                key={name}
+                id={`${id}-${name}-panel`}
+                role="tabpanel"
+                aria-labelledby={`${id}-${name}-tab`}
+                hidden={name !== selected}
+              >
+                <Column
+                  gap="xxlarge"
+                  jss={{
+                    maxWidth: 720,
+                    marginInline: "auto",
+                    paddingInline: 8,
+                  }}
+                >
+                  <Text size="xlarge" bold>
+                    {name} conversation
+                  </Text>
+                  {discussion.map(([author, body], index) => (
+                    <Column key={index} tag="article" gap="medium">
+                      <Text
+                        size="small"
+                        bold
+                        color={author === "You" ? "primary" : "highlight"}
+                      >
+                        {author}
+                      </Text>
+                      <Text ellipsis={false} jss={{ lineHeight: 1.7 }}>
+                        {body}
+                      </Text>
+                    </Column>
+                  ))}
+                  {(messages[name] ?? []).map((message, index) => (
+                    <Column key={index} tag="article" gap="medium">
+                      <Text size="small" bold>
+                        You
+                      </Text>
+                      <Text
+                        ellipsis={false}
+                        jss={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}
+                      >
+                        {message}
+                      </Text>
+                    </Column>
+                  ))}
+                </Column>
+              </div>
+            ))}
+          </Pane>
+        )}
       </AdaptiveSplitView>
     </Workspace>
   );

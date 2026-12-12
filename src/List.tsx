@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import { BaseList, BaseListProps } from "./BaseList";
 import { useNavigation } from "./useNavigation";
 import { useRefEffect } from "./useRefEffect";
-import { getMaterial } from "./jss";
+import { getMaterial, getSpacing, type Styles } from "./jss";
 
 export interface ListProps extends BaseListProps {
   ariaLabel: string;
@@ -46,7 +46,14 @@ export const List = React.forwardRef(function List(
       role="grid"
       aria-label={ariaLabel}
       ref={rootRef}
-      jss={[{ overflow: "hidden" }, material && getMaterial(material), jss]}
+      jss={[
+        {
+          overflow: "hidden",
+          "--aidos-list-gap": getSpacing(gap),
+        } as Styles,
+        material && getMaterial(material),
+        jss,
+      ]}
       gap={gap}
       {...otherProps}
     />

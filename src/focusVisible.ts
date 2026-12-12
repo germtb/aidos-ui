@@ -1,5 +1,10 @@
 export const focusVisible =
-  ":focus-visible:not(:where([data-aidos-pointer-focus]))";
+  ":focus-visible:not(:where([data-aidos-pointer-focus] *))";
+
+const textEditable =
+  'textarea, input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=hidden]), [contenteditable="true"]';
+const navKey =
+  /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Home|End|PageUp|PageDown)$/;
 
 let subscribers = 0;
 let detach: (() => void) | undefined;
@@ -15,57 +20,28 @@ export function trackFocusVisible() {
 }
 
 function attach() {
-  let pointer = false;
-  let marked: Element | undefined;
-  const clear = () => {
-    marked?.removeAttribute("data-aidos-pointer-focus");
-    marked = undefined;
-  };
-  const mark = (element: Element | null) => {
-    clear();
-    if (
-      !element ||
-      element === document.body ||
-      element.matches(
-        "textarea, input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=hidden])",
-      ) ||
-      (element instanceof HTMLElement && element.isContentEditable)
-    )
-      return;
-    marked = element;
-    marked.setAttribute("data-aidos-pointer-focus", "");
-  };
-  const pointerdown = () => {
-    pointer = true;
-    mark(document.activeElement);
-  };
-  const focusin = (event: FocusEvent) => {
-    if (pointer && event.target instanceof Element) mark(event.target);
-    else clear();
-  };
+  const root = document.documentElement;
+  const setPointer = () => root.setAttribute("data-aidos-pointer-focus", "");
+  const setKeyboard = () => root.removeAttribute("data-aidos-pointer-focus");
+  setPointer();
   const keydown = (event: KeyboardEvent) => {
-    if (event.isComposing) return;
-    pointer = false;
-    // Unrelated keys must not turn pointer focus into visible keyboard focus.
+    if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey)
+      return;
+    if (event.key === "Tab") {
+      setKeyboard();
+      return;
+    }
     if (
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      /^(Tab|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Home|End|PageUp|PageDown|Enter| )$/.test(
-        event.key,
-      )
+      navKey.test(event.key) &&
+      !(event.target instanceof Element && event.target.closest(textEditable))
     )
-      clear();
+      setKeyboard();
   };
-  document.addEventListener("pointerdown", pointerdown, true);
-  document.addEventListener("focusin", focusin, true);
-  document.addEventListener("focusout", clear, true);
+  document.addEventListener("pointerdown", setPointer, true);
   document.addEventListener("keydown", keydown, true);
   return () => {
-    clear();
-    document.removeEventListener("pointerdown", pointerdown, true);
-    document.removeEventListener("focusin", focusin, true);
-    document.removeEventListener("focusout", clear, true);
+    setKeyboard();
+    document.removeEventListener("pointerdown", setPointer, true);
     document.removeEventListener("keydown", keydown, true);
   };
 }

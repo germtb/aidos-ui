@@ -1,4 +1,3 @@
-import { focusVisible } from "./focusVisible";
 import React, { type ReactNode } from "react";
 import { glass, type GlassThickness } from "./glass";
 import { IconButton } from "./IconButton";
@@ -73,11 +72,11 @@ export const Composer = React.forwardRef(function Composer(
             borderColor:
               "color-mix(in srgb, var(--composer-outline, var(--strong-divider)) 60%, var(--divider))",
           },
-          [`:has(:is(input, textarea, select)${focusVisible})`]: {
+          ":has(:is(input, textarea, select):focus-visible)": {
             borderColor: "var(--composer-outline, var(--strong-divider))",
             outline: "none",
           },
-          [`:has(:is(input, textarea, select)[aria-invalid=true]${focusVisible})`]:
+          ":has(:is(input, textarea, select)[aria-invalid=true]:focus-visible)":
             {
               borderColor: cssVar("--negative-text"),
               outline: "none",
@@ -134,7 +133,7 @@ export const Composer = React.forwardRef(function Composer(
             backgroundColor: "transparent",
             padding: embedded ? "14px 16px 10px" : "12px 16px",
             outline: "none",
-            [focusVisible]: { outline: "none" },
+            ":focus-visible": { outline: "none" },
           },
           jss,
         ]}

@@ -688,7 +688,11 @@ select {
   font: inherit;
 }
 
-[data-aidos-pointer-focus]:focus {
+[data-aidos-pointer-focus] :focus:not(
+  textarea,
+  input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=hidden]),
+  [contenteditable="true"]
+) {
   outline: none;
 }
 

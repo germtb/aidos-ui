@@ -1,4 +1,3 @@
-import { focusVisible } from "./focusVisible";
 import React from "react";
 
 import { Row, RowProps } from "./Row";
@@ -26,7 +25,7 @@ export const InputFrame = React.forwardRef(function InputFrame(
           ":hover": {
             borderColor: cssVar("--strong-divider"),
           },
-          [`:has(:is(input, textarea, select)${focusVisible})`]: {
+          ":has(:is(input, textarea, select):focus-visible)": {
             borderColor: cssVar("--highlight"),
             outline:
               "2px solid color-mix(in srgb, var(--highlight) 45%, transparent)",
@@ -39,7 +38,7 @@ export const InputFrame = React.forwardRef(function InputFrame(
           ":has(:is(input, textarea, select)[aria-invalid=true])": {
             borderColor: cssVar("--negative-text"),
           },
-          [`:has(:is(input, textarea, select)[aria-invalid=true]${focusVisible})`]:
+          ":has(:is(input, textarea, select)[aria-invalid=true]:focus-visible)":
             {
               borderColor: cssVar("--negative-text"),
               outlineColor:
