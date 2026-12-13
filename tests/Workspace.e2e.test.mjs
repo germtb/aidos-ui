@@ -103,3 +103,166 @@ test("controlled floating navigation dismisses and restores focus without reopen
   );
   await page.close();
 });
+
+function overlaps(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+test("rail and titleBarInset avoid traffic lights and keep toggle stationary across states", async () => {
+  const page = await fixture();
+  await page.getByRole("button", { name: "Toggle titlebar inset" }).click();
+
+  const workspace = page.locator("[data-aidos-workspace]");
+  const wsBox = await workspace.boundingBox();
+  // macOS Electron trafficLightPosition: { x: 18, y: 21 } (3 x 12px buttons, 8px gap -> x: 18..70, y: 21..33)
+  const trafficLights = {
+    x: wsBox.x + 18,
+    y: wsBox.y + 21,
+    width: 52,
+    height: 12,
+  };
+
+  const toggle = page.getByRole("button", {
+    name: /Hide navigation|Show navigation/,
+  });
+  const title = page
+    .locator("[data-aidos-workspace-navigation-header] span")
+    .first();
+  const card = page.locator("[data-aidos-workspace-navigation]");
+  const railItem = page.locator("[data-test-rail-item]");
+  const floatingPill = page
+    .locator("[data-aidos-pane-header] > div > div")
+    .first();
+  const docHeadline = page.getByText("Document title", { exact: true });
+
+  // 1. Desktop docked: unified full-height card encloses traffic lights cleanly; title, rail, and toggle never overlap.
+  const dockedToggle = await toggle.boundingBox();
+  const dockedTitle = await title.boundingBox();
+  const dockedCard = await card.boundingBox();
+  const dockedRail = await railItem.boundingBox();
+  assert.equal(
+    Math.round(dockedCard.x - wsBox.x),
+    8,
+    "unified navigation card starts at left inset behind traffic lights",
+  );
+  assert.equal(
+    Math.round(dockedCard.y - wsBox.y),
+    8,
+    "navigation card stays full height from top",
+  );
+  assert.equal(
+    overlaps(trafficLights, dockedToggle),
+    false,
+    "traffic lights clear toggle",
+  );
+  assert.equal(
+    overlaps(trafficLights, dockedTitle),
+    false,
+    "traffic lights clear title",
+  );
+  assert.equal(
+    overlaps(trafficLights, dockedRail),
+    false,
+    "traffic lights clear integrated rail items",
+  );
+  assert.equal(
+    overlaps(dockedToggle, dockedTitle),
+    false,
+    "toggle clears navigation title",
+  );
+
+  // 2. Desktop collapsed: toggle stays 0px stationary; floating toolbar & headline clear traffic lights & toggle.
+  await toggle.click();
+  const collapsedToggle = await toggle.boundingBox();
+  const collapsedPill = await floatingPill.boundingBox();
+  const collapsedHeadline = await docHeadline.boundingBox();
+  assert.equal(
+    Math.round(collapsedToggle.x - dockedToggle.x),
+    0,
+    "toggle x stationary on collapse",
+  );
+  assert.equal(
+    Math.round(collapsedToggle.y - dockedToggle.y),
+    0,
+    "toggle y stationary on collapse",
+  );
+  assert.equal(
+    overlaps(trafficLights, collapsedPill),
+    false,
+    "collapsed toolbar clears traffic lights",
+  );
+  assert.equal(
+    overlaps(collapsedToggle, collapsedHeadline),
+    false,
+    "collapsed headline clears toggle",
+  );
+
+  // 3. Compact collapsed & open: toggle stays 0px stationary; traffic lights & toggle clear title and toolbar.
+  await page.setViewportSize({ width: 640, height: 600 });
+  const wsCompact = await workspace.boundingBox();
+  const compactLights = {
+    x: wsCompact.x + 18,
+    y: wsCompact.y + 21,
+    width: 52,
+    height: 12,
+  };
+  const compactClosedToggle = await toggle.boundingBox();
+  const compactPill = await floatingPill.boundingBox();
+  const compactHeadline = await docHeadline.boundingBox();
+  assert.equal(
+    Math.round(
+      compactClosedToggle.x - wsCompact.x - (dockedToggle.x - wsBox.x),
+    ),
+    0,
+    "toggle x stationary in compact",
+  );
+  assert.equal(
+    Math.round(
+      compactClosedToggle.y - wsCompact.y - (dockedToggle.y - wsBox.y),
+    ),
+    0,
+    "toggle y stationary in compact",
+  );
+  assert.equal(
+    overlaps(compactLights, compactPill),
+    false,
+    "compact toolbar clears traffic lights",
+  );
+  assert.equal(
+    overlaps(compactClosedToggle, compactHeadline),
+    false,
+    "compact headline clears toggle",
+  );
+
+  await toggle.click();
+  const compactOpenToggle = await toggle.boundingBox();
+  const compactTitle = await title.boundingBox();
+  const compactRail = await railItem.boundingBox();
+  assert.equal(
+    Math.round(compactOpenToggle.x - compactClosedToggle.x),
+    0,
+    "toggle x stationary opening drawer",
+  );
+  assert.equal(
+    overlaps(compactLights, compactTitle),
+    false,
+    "compact title clears traffic lights",
+  );
+  assert.equal(
+    overlaps(compactLights, compactRail),
+    false,
+    "compact rail clears traffic lights",
+  );
+  assert.equal(
+    overlaps(compactOpenToggle, compactTitle),
+    false,
+    "compact title clears toggle",
+  );
+
+  await page.close();
+});

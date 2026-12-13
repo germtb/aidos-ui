@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import {
   Button,
   JSSProvider,
+  Pane,
   TextInput,
+  Toolbar,
   Workspace,
   darkTheme,
   lightTheme,
@@ -11,18 +13,26 @@ import {
 
 function Fixture() {
   const [open, setOpen] = useState(true);
+  const [titleBarInset, setTitleBarInset] = useState(false);
   return (
     <JSSProvider themes={{ light: lightTheme, dark: darkTheme }}>
       <Button color="secondary" onClick={() => setOpen(!open)}>
         Toggle externally
       </Button>
+      <Button
+        color="secondary"
+        onClick={() => setTitleBarInset(!titleBarInset)}
+      >
+        Toggle titlebar inset
+      </Button>
       <output>{open ? "Navigation open" : "Navigation closed"}</output>
       <Workspace
         navigationTitle="Files"
+        titleBarInset={titleBarInset}
         navigationOpen={open}
         onNavigationOpenChange={setOpen}
         jss={{ height: 400 }}
-        rail={<span>Rail</span>}
+        rail={<span data-test-rail-item>Rail</span>}
         navigation={({ dismissNavigation }) => (
           <>
             <TextInput aria-label="Navigation draft" />
@@ -32,7 +42,13 @@ function Fixture() {
           </>
         )}
       >
-        <TextInput aria-label="Document draft" />
+        <Pane
+          overlay="header"
+          aria-label="Workspace document"
+          header={<Toolbar variant="floating" headline="Document title" />}
+        >
+          <TextInput aria-label="Document draft" />
+        </Pane>
       </Workspace>
     </JSSProvider>
   );

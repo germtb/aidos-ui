@@ -99,9 +99,16 @@ export function Workspace({
     (navigationOpen ?? (intent === "open" || (intent === "auto" && !compact)));
   const docked = visible && !compact;
   const floating = visible && compact;
-  const railWidth = hasRail ? 48 : 0;
   const titleInset = titleBarInset === true ? 84 : titleBarInset || 0;
   const windowShift = Math.max(0, titleInset - 12);
+  // Integrate the rail into the full-height sidebar card only when paired with titleBarInset.
+  const integratedRail = hasRail && hasNavigation && titleInset > 0;
+  const outerRail = hasRail && !integratedRail;
+  const railWidth = outerRail ? 48 : 0;
+  const navBaseWidth = integratedRail ? 288 : 240;
+  const navTitleInset = outerRail
+    ? 16
+    : 44 + windowShift + (compact && integratedRail ? 8 : 0);
   const changeNavigation = (open: boolean) => {
     animating.current = true;
     if (navigationOpen === undefined) setIntent(open ? "open" : "closed");
@@ -122,11 +129,14 @@ export function Workspace({
     useCallback(
       (element: HTMLElement) => {
         const position = () => {
-          const railTotal = hasRail ? railWidth + 8 : 0;
-          const next = element.clientWidth < 820 + railTotal;
+          const railTotal = outerRail ? railWidth + 8 : 0;
+          const next = element.clientWidth < 820 + (hasRail ? 56 : 0);
           const width = next
             ? Math.max(0, element.clientWidth - railTotal)
-            : Math.max(0, Math.min(240, element.clientWidth - railTotal - 16));
+            : Math.max(
+                0,
+                Math.min(navBaseWidth, element.clientWidth - railTotal - 16),
+              );
           element.style.setProperty("--aidos-navigation-width", `${width}px`);
           if (next === measured.current) return;
           if (measured.current !== null) animating.current = true;
@@ -145,7 +155,7 @@ export function Workspace({
         observer.observe(element);
         return () => observer.disconnect();
       },
-      [hasRail, railWidth],
+      [hasRail, outerRail, railWidth, navBaseWidth],
     ),
   );
   const swipe = useSwipeDrawer({
@@ -393,7 +403,7 @@ export function Workspace({
             },
           ])}
         >
-          {hasRail && (
+          {outerRail && (
             <BaseView
               data-aidos-workspace-rail
               jss={{
@@ -481,8 +491,8 @@ export function Workspace({
                   position: "absolute",
                   insetBlock: 0,
                   insetInlineStart:
-                    compact && hasRail ? railWidth + 8 : railWidth,
-                  width: "var(--aidos-navigation-width, 240px)",
+                    compact && outerRail ? railWidth + 8 : railWidth,
+                  width: `var(--aidos-navigation-width, ${navBaseWidth}px)`,
                   display: "flex",
                   flexDirection: "column",
                   minHeight: 0,
@@ -522,12 +532,56 @@ export function Workspace({
                   {
                     height: compact ? 56 : 40,
                     backgroundColor: "transparent",
-                    paddingInlineStart: hasRail ? 16 : 44 + windowShift,
+                    paddingInlineStart: navTitleInset,
+                    borderBottom: integratedRail
+                      ? "1px solid color-mix(in srgb, var(--divider) 55%, transparent)"
+                      : undefined,
                     ...(titleInset > 0 && { "-webkit-app-region": "drag" }),
                   } as Styles
                 }
               />
-              {render(navigation)}
+              {integratedRail ? (
+                <BaseView
+                  jss={{
+                    flex: 1,
+                    minHeight: 0,
+                    minWidth: 0,
+                    display: "flex",
+                  }}
+                >
+                  <BaseView
+                    data-aidos-workspace-rail
+                    tabIndex={-1}
+                    jss={{
+                      width: 48,
+                      flexShrink: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      paddingTop: 8,
+                      overflowY: "auto",
+                      outline: "none",
+                      borderInlineEnd:
+                        "1px solid color-mix(in srgb, var(--divider) 55%, transparent)",
+                    }}
+                  >
+                    {render(rail)}
+                  </BaseView>
+                  <BaseView
+                    jss={{
+                      flex: 1,
+                      minWidth: 0,
+                      minHeight: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    {render(navigation)}
+                  </BaseView>
+                </BaseView>
+              ) : (
+                render(navigation)
+              )}
             </BaseView>
           )}
         </dialog>
@@ -540,18 +594,16 @@ export function Workspace({
             "--aidos-header-leading-inset":
               hasNavigation && !docked ? "34px" : "0px",
             "--aidos-rail-inset":
-              hasRail && !docked ? `${railWidth + 8}px` : "0px",
+              outerRail && !docked ? `${railWidth + 8}px` : "0px",
             "--aidos-window-leading-inset":
-              !docked && !railWidth && titleInset > 0
-                ? `${windowShift}px`
-                : "0px",
+              !docked && titleInset > 0 ? `${windowShift}px` : "0px",
             ...(titleInset > 0 && { "--aidos-titlebar-drag": "drag" }),
           } as React.CSSProperties
         }
         jss={{
           position: "absolute",
           inset: 0,
-          insetInlineStart: docked ? 8 + railWidth + 240 : 0,
+          insetInlineStart: docked ? 8 + railWidth + navBaseWidth : 0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
