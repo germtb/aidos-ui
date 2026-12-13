@@ -1,36 +1,24 @@
-import { controlSizes, type ControlSize } from "./controlSize";
 import React from "react";
+import {
+  ActionContent,
+  actionFrameJSS,
+  type ActionContentProps,
+} from "./actionContent";
+import { BaseButton, type BaseButtonProps } from "./BaseButton";
+import type { InteractableColor } from "./Interactable";
 
-import { BaseButton, BaseButtonProps } from "./BaseButton";
-import { Text } from "./Text";
-import { IconType } from "./IconType";
-import { Row } from "./Row";
-import { Icon } from "./Icon";
-import { FlexLayoutProps } from "./FlexLayout";
-import { InteractableColor } from "./Interactable";
-import { Align, Gap, Justify, cssVar } from "./jss";
-
-export interface ButtonProps extends Omit<
-  BaseButtonProps,
-  "border" | "padding"
-> {
+export interface ButtonProps
+  extends
+    Omit<BaseButtonProps, "border" | "padding" | "color">,
+    ActionContentProps {
   children: React.ReactNode;
-  color: InteractableColor;
-  size?: ControlSize;
-  leading?: React.ReactNode;
-  trailing?: React.ReactNode;
-  icon?: IconType;
-  iconPosition?: "left" | "right";
-  rowProps?: FlexLayoutProps;
-  align?: Align;
-  gap?: Gap;
-  justify?: Justify;
+  color?: InteractableColor;
 }
 
 export const Button = React.forwardRef(function Button(
   {
     children,
-    color,
+    color = "secondary",
     bare,
     disabled,
     icon,
@@ -47,7 +35,6 @@ export const Button = React.forwardRef(function Button(
   }: ButtonProps,
   ref?: React.Ref<HTMLButtonElement>,
 ) {
-  const metrics = controlSizes[size];
   return (
     <BaseButton
       {...otherProps}
@@ -56,58 +43,21 @@ export const Button = React.forwardRef(function Button(
       color={color}
       disabled={disabled}
       padding="none"
-      jss={[
-        {
-          height: metrics.height,
-          minWidth: 0,
-          maxWidth: "100%",
-          padding: `0 ${metrics.padding}px`,
-          borderRadius: cssVar("--border-radius-l"),
-          justifyContent: "center",
-          userSelect: "none",
-        },
-        jss,
-      ]}
+      jss={[actionFrameJSS(size), jss]}
     >
-      <Row
-        {...rowProps}
-        direction="row"
-        grow={true}
+      <ActionContent
+        size={size}
+        leading={leading}
+        trailing={trailing}
+        icon={icon}
+        iconPosition={iconPosition}
+        rowProps={rowProps}
         align={align}
         gap={gap}
         justify={justify}
-        jss={[{ minWidth: 0 }, rowProps?.jss]}
       >
-        {leading}
-        {icon && iconPosition === "left" && (
-          <Icon
-            icon={icon}
-            size="medium"
-            jss={{ width: metrics.icon, height: metrics.icon, flexShrink: 0 }}
-            color="inherit"
-          />
-        )}
-        <Text
-          size={metrics.text}
-          color="inherit"
-          jss={{
-            minWidth: 0,
-            fontWeight: 600,
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {children}
-        </Text>
-        {icon && iconPosition === "right" && (
-          <Icon
-            icon={icon}
-            size="medium"
-            jss={{ width: metrics.icon, height: metrics.icon, flexShrink: 0 }}
-            color="inherit"
-          />
-        )}
-        {trailing}
-      </Row>
+        {children}
+      </ActionContent>
     </BaseButton>
   );
 });

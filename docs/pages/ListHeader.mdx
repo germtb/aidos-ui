@@ -5,7 +5,14 @@ import { ListHeaderItem } from "../../src/ListHeaderItem";
 
 # ListHeaderItem
 
-A section label for organizing groups within a list. Headers use the same unframed treatment as the rest of the list.
+A section label for organizing groups within a list.
+
+<List aria-label="Header treatments">
+  <ListHeaderItem headline="Documents" icon="folder" />
+  <ListItem headline="Project brief" body="Updated today" />
+  <ListHeaderItem highlight headline="Needs attention" icon="circle-alert" />
+  <ListItem headline="Overdue review" body="Due yesterday" />
+</List>
 
 ---
 
@@ -25,7 +32,7 @@ A section label for organizing groups within a list. Headers use the same unfram
 
 ## Basic usage
 
-<List ariaLabel="Example sections">
+<List aria-label="Example sections">
   <ListHeaderItem headline="Section A" />
   <ListItem headline="Item 1" body="Description" />
   <ListItem headline="Item 2" body="Description" />
@@ -35,7 +42,7 @@ A section label for organizing groups within a list. Headers use the same unfram
 </List>
 
 ```js
-<List ariaLabel="Example sections">
+<List aria-label="Example sections">
   <ListHeaderItem headline="Section A" />
   <ListItem headline="Item 1" body="Description" />
   <ListItem headline="Item 2" body="Description" />
@@ -51,7 +58,7 @@ A section label for organizing groups within a list. Headers use the same unfram
 
 Use `highlight` to draw attention with the accent text color. The header remains unframed and does not add a background.
 
-<List ariaLabel="Header treatments">
+<List aria-label="Header treatments">
   <ListHeaderItem headline="Documents" icon="folder" />
   <ListItem headline="Project brief" body="Updated today" />
   <ListHeaderItem highlight headline="Needs attention" icon="circle-alert" />
@@ -78,7 +85,7 @@ Use `highlight` to draw attention with the accent text color. The header remains
 ### Grouped settings
 
 ```js
-<List ariaLabel="Settings">
+<List aria-label="Settings">
   <ListHeaderItem headline="Account" />
   <ListButtonItem headline="Profile" onClick={() => {}} />
   <ListButtonItem headline="Password" onClick={() => {}} />
@@ -99,7 +106,7 @@ Use `highlight` to draw attention with the accent text color. The header remains
 ### Alphabetical grouping
 
 ```js
-<List ariaLabel="Contacts">
+<List aria-label="Contacts">
   <ListHeaderItem headline="A" />
   <ListItem headline="Alice Anderson" />
   <ListItem headline="Andrew Adams" />

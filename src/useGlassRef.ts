@@ -84,7 +84,9 @@ function attachGlass(surface: HTMLElement, id: string) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const refracts = CSS.supports("backdrop-filter", `url("#${id}")`);
   let lastSize = "";
+  let timer: number | undefined;
   const update = () => {
+    timer = undefined;
     if (opaque.matches || !refracts) {
       surface.style.removeProperty("--aidos-glass-refraction");
       image.removeAttribute("href");
@@ -105,6 +107,14 @@ function attachGlass(surface: HTMLElement, id: string) {
     image.setAttribute("height", String(height));
     surface.style.setProperty("--aidos-glass-refraction", `url("#${id}")`);
   };
+  const onResize = () => {
+    if (!lastSize) {
+      update();
+      return;
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(update, 120);
+  };
   const reset = () => surface.style.removeProperty("--aidos-glass-light-x");
   const preferences = () => {
     reset();
@@ -122,7 +132,7 @@ function attachGlass(surface: HTMLElement, id: string) {
       `${(event.clientX / window.innerWidth) * 100}%`,
     );
   };
-  const observer = new ResizeObserver(update);
+  const observer = new ResizeObserver(onResize);
   observer.observe(surface, { box: "border-box" });
   window.addEventListener("pointermove", reflect, { passive: true });
   window.addEventListener("blur", reset);
@@ -130,6 +140,7 @@ function attachGlass(surface: HTMLElement, id: string) {
   opaque.addEventListener("change", preferences);
   reducedMotion.addEventListener("change", preferences);
   return () => {
+    window.clearTimeout(timer);
     observer.disconnect();
     window.removeEventListener("pointermove", reflect);
     window.removeEventListener("blur", reset);

@@ -12,7 +12,7 @@ It was built with the aim to be simple, lightweight, and beautiful. The
 components below are the real library, composed into the kinds of screens
 applications actually need.
 
-<Card material="aurora" variant="floating" padding="xlarge" gap="xlarge">
+<Card material="gradient" variant="floating" padding="xlarge" gap="xlarge">
   <Column gap="medium">
     <H2
       size="xxlarge"
@@ -30,7 +30,7 @@ applications actually need.
       Explore the components
     </Link>
     <Link color="secondary" href="/Philosophy" icon="book-open" bare>
-      Read the philosophy
+      Design principles
     </Link>
   </Row>
 </Card>
@@ -78,13 +78,13 @@ status, actions, and the real keyboard-navigable TabBar.
 ## Desktop
 
 The same hierarchy becomes a persistent master-detail workspace.
-NavigationSplitView owns the responsive geometry while the sidebar, toolbar,
+`Workspace` owns the responsive shell while the sidebar, toolbar,
 content, and context panel remain ordinary composable surfaces.
 
 <DesktopInterface />
 
 Explore the responsive shell and its API on the
-[NavigationSplitView documentation](/NavigationSplitView).
+[Workspace documentation](/Workspace).
 
 ---
 

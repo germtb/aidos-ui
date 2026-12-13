@@ -1,39 +1,43 @@
 import { focusVisible } from "./focusVisible";
-import React from "react";
+import React, { type ReactNode } from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
+import { Text } from "./Text";
 import { Size, toClassnames } from "./jss";
-import { StaticCheckbox, sizes } from "./StaticCheckbox";
+import { StaticCheckbox } from "./StaticCheckbox";
 
-interface CheckboxProps extends Omit<
+export interface CheckboxProps extends Omit<
   BaseInputProps,
-  "checked" | "onClick" | "value" | "onChange" | "size"
+  "checked" | "onClick" | "value" | "onChange" | "size" | "label"
 > {
   checked: boolean;
-  onClick: () => void;
-  size: Size;
+  onCheckedChange: (checked: boolean) => void;
+  size?: Size;
+  label?: ReactNode;
   value?: undefined;
   onChange?: undefined;
 }
 
 export function Checkbox({
   checked,
-  onClick,
-  size,
+  onCheckedChange,
+  size = "medium",
+  label,
   ...inputProps
 }: CheckboxProps) {
   return (
     <label
       className={toClassnames({
         position: "relative",
-        display: "flex",
-        justifyContent: "center",
+        display: "inline-flex",
         alignItems: "center",
-        height: sizes[size],
-        width: sizes[size],
+        gap: label != null ? 8 : 0,
+        minHeight: 24,
         flexShrink: 0,
+        cursor: inputProps.disabled ? "default" : "pointer",
+        userSelect: "none",
         [`:has(input${focusVisible}) [data-aidos-checkbox]`]: {
           outline: "2px solid var(--outline)",
-          outlineOffset: 2,
+          outlineOffset: 1,
         },
         ":has(input:disabled)": { opacity: 0.5 },
       })}
@@ -46,21 +50,23 @@ export function Checkbox({
         aria-checked={checked}
         tabIndex={0}
         checked={checked}
-        onChange={onClick}
+        onChange={(event) => onCheckedChange(event.target.checked)}
         jss={{
           position: "absolute",
           margin: 0,
           outline: "none",
           opacity: 0,
           cursor: inputProps.disabled ? "default" : "pointer",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
+          inset: 0,
           width: "100%",
           height: "100%",
         }}
       />
+      {label != null && (
+        <Text size={size === "xsmall" || size === "small" ? "small" : "medium"}>
+          {label}
+        </Text>
+      )}
     </label>
   );
 }

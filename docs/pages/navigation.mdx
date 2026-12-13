@@ -11,18 +11,14 @@ Lists support built-in keyboard navigation using the `useNavigation` hook. This 
 
 Use the `navigation` prop to enable or disable keyboard navigation:
 
-<List ariaLabel="example" navigation={true}>
+<List aria-label="example" navigation={true}>
   <ListButtonItem color="secondary" headline="Headline 1" onClick={() => {}} />
   <ListButtonItem color="secondary" headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem
-    color="secondary"
-    headline="Headline 3"
-    onClick={() => {}}
-  />
+  <ListButtonItem color="secondary" headline="Headline 3" onClick={() => {}} />
 </List>
 
 ```js
-<List ariaLabel="example" navigation={true}>
+<List aria-label="example" navigation={true}>
   <ListButtonItem headline="Headline 1" onClick={() => {}} />
   <ListButtonItem headline="Headline 2" onClick={() => {}} />
   <ListButtonItem headline="Headline 3" onClick={() => {}} />
@@ -35,18 +31,14 @@ Use the `navigation` prop to enable or disable keyboard navigation:
 
 When `navigation` is `false`, each item is a separate tab stop:
 
-<List ariaLabel="example" navigation={false}>
+<List aria-label="example" navigation={false}>
   <ListButtonItem color="secondary" headline="Headline 1" onClick={() => {}} />
   <ListButtonItem color="secondary" headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem
-    color="secondary"
-    headline="Headline 3"
-    onClick={() => {}}
-  />
+  <ListButtonItem color="secondary" headline="Headline 3" onClick={() => {}} />
 </List>
 
 ```js
-<List ariaLabel="example" navigation={false}>
+<List aria-label="example" navigation={false}>
   <ListButtonItem headline="Headline 1" onClick={() => {}} />
   <ListButtonItem headline="Headline 2" onClick={() => {}} />
   <ListButtonItem headline="Headline 3" onClick={() => {}} />
@@ -59,14 +51,14 @@ When `navigation` is `false`, each item is a separate tab stop:
 
 When navigation is enabled:
 
-| Key | Action |
-|-----|--------|
-| **Arrow Down** | Move to next item |
-| **Arrow Up** | Move to previous item |
-| **Arrow Right** | Move to next item |
-| **Arrow Left** | Move to previous item |
-| **Enter / Space** | Activate the focused item |
-| **Tab** | Move focus out of the list |
+| Key               | Action                     |
+| ----------------- | -------------------------- |
+| **Arrow Down**    | Move to next item          |
+| **Arrow Up**      | Move to previous item      |
+| **Arrow Right**   | Move to next item          |
+| **Arrow Left**    | Move to previous item      |
+| **Enter / Space** | Activate the focused item  |
+| **Tab**           | Move focus out of the list |
 
 Navigation wraps around - pressing down on the last item moves to the first.
 
@@ -88,12 +80,14 @@ This follows the [WAI-ARIA grid layout pattern](https://www.w3.org/WAI/ARIA/apg/
 ## Benefits
 
 **With navigation enabled:**
+
 - Faster keyboard navigation (single Tab to enter list)
 - Arrow keys to move between items
 - Better for long lists
 - More efficient for power users
 
 **With navigation disabled:**
+
 - Standard Tab behavior between items
 - Simpler mental model
 - Better for short lists (2-3 items)
@@ -103,14 +97,14 @@ This follows the [WAI-ARIA grid layout pattern](https://www.w3.org/WAI/ARIA/apg/
 
 ## Accessibility considerations
 
-Always provide an `ariaLabel` for the list:
+Always provide an `aria-label` for the list:
 
 ```js
-<List ariaLabel="Search results" navigation={true}>
+<List aria-label="Search results" navigation={true}>
   {/* items */}
 </List>
 
-<List ariaLabel="User menu options" navigation={true}>
+<List aria-label="User menu options" navigation={true}>
   {/* items */}
 </List>
 ```
@@ -122,6 +116,7 @@ This helps screen reader users understand the list's purpose.
 ## When to use navigation
 
 **Enable navigation for:**
+
 - Long lists (5+ items)
 - Menu-like interfaces
 - Search results
@@ -129,6 +124,7 @@ This helps screen reader users understand the list's purpose.
 - File browsers
 
 **Disable navigation for:**
+
 - Short action lists (2-3 items)
 - Form field groups
 - Simple button groups

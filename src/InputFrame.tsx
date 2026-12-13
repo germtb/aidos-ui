@@ -27,8 +27,7 @@ export const InputFrame = React.forwardRef(function InputFrame(
           },
           ":has(:is(input, textarea, select):focus-visible)": {
             borderColor: cssVar("--highlight"),
-            outline:
-              "2px solid color-mix(in srgb, var(--highlight) 45%, transparent)",
+            outline: `2px solid ${cssVar("--outline")}`,
             outlineOffset: 1,
           },
           ":has(:is(input, textarea, select):disabled)": {

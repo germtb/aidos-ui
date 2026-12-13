@@ -1,0 +1,42 @@
+import { ToastDemo } from "../examples/FeedbackDemo";
+
+# Toast
+
+Transient floating notifications rendered over the bottom-end corner using `glass("thick")`. Included in `Providers` by default via `ToastProvider`.
+
+---
+
+## Live demo
+
+Swipe a toast toward the trailing edge to dismiss it, hover or focus to pause auto-dismiss, or press `Escape` while focused inside.
+
+<ToastDemo />
+
+```tsx
+const toast = useToast();
+
+toast.show({
+  title: "Copied to clipboard",
+  tone: "positive",
+});
+
+toast.show({
+  title: "Branch archived",
+  description: "Restore anytime from history.",
+  tone: "info",
+  action: { label: "Undo", onClick: undo },
+});
+```
+
+---
+
+## Options
+
+| Prop          | Type                                                           | Default     | Description                                      |
+| ------------- | -------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| `title`       | `ReactNode`                                                    | Required    | Primary notification message                     |
+| `description` | `ReactNode`                                                    | -           | Optional supporting detail                       |
+| `tone`        | `"neutral" \| "info" \| "positive" \| "warning" \| "negative"` | `"neutral"` | Semantic icon and ARIA politeness                |
+| `action`      | `{ label: string; onClick: () => void }`                       | -           | Optional inline action button                    |
+| `duration`    | `number`                                                       | `4000`      | Auto-dismiss delay in ms (`0` keeps it open)     |
+| `id`          | `string`                                                       | Auto        | Stable ID to replace or dismiss programmatically |

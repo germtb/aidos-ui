@@ -10,12 +10,12 @@ The `Icon` component renders the Lucide icon set with Aidos sizing and semantic 
 
 ## Props
 
-| Prop        | Type        | Required | Description                                                                                                                                    |
-| ----------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icon`      | `IconType`  | Yes      | The icon identifier (e.g., `"check"`, `"github"`)                                                                                              |
-| `size`      | `Size`      | Yes      | Icon size: `"xsmall"` (8px), `"small"` (12px), `"medium"` (18px), `"large"` (24px), `"xlarge"` (32px), `"xxlarge"` (48px), `"xxxlarge"` (64px) |
-| `color`     | `TextColor` | Yes      | Icon color, including `"inherit"` for contextual foreground color                                                                              |
-| `ariaLabel` | `string`    | No       | Accessible label for screen readers                                                                                                            |
+| Prop         | Type        | Required | Description                                                                                                                                    |
+| ------------ | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon`       | `IconType`  | Yes      | The icon identifier (e.g., `"check"`, `"github"`)                                                                                              |
+| `size`       | `Size`      | Yes      | Icon size: `"xsmall"` (8px), `"small"` (12px), `"medium"` (18px), `"large"` (24px), `"xlarge"` (32px), `"xxlarge"` (48px), `"xxxlarge"` (64px) |
+| `color`      | `TextColor` | Yes      | Icon color, including `"inherit"` for contextual foreground color                                                                              |
+| `aria-label` | `string`    | No       | Accessible label for screen readers                                                                                                            |
 
 ---
 
@@ -111,7 +111,7 @@ A selection of commonly used icons:
 
 ## Accessibility
 
-Always provide an `ariaLabel` when the icon conveys meaning that isn't available through surrounding text.
+Always provide an `aria-label` when the icon conveys meaning that isn't available through surrounding text.
 
 ```js
 // Decorative icon (no label needed if text explains it)
@@ -125,7 +125,7 @@ Always provide an `ariaLabel` when the icon conveys meaning that isn't available
   icon="triangle-alert"
   color="negative"
   size="medium"
-  ariaLabel="Warning"
+  aria-label="Warning"
 />
 ```
 

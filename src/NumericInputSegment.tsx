@@ -87,7 +87,8 @@ export const NumericInputSegment = React.forwardRef(
         jss={{
           width,
           minWidth: 0,
-          padding: `${cssVar("--spacing-m")} 0`,
+          height: "100%",
+          padding: 0,
           border: 0,
           outline: 0,
           background: "transparent",

@@ -9,7 +9,15 @@ import React, {
 } from "react";
 import { BaseLink } from "./BaseLink";
 import { Row, type RowProps } from "./Row";
-import { JSS, Padding, Size, cssVar, getPadding, getMaterial } from "./jss";
+import {
+  JSS,
+  Padding,
+  Size,
+  cssVar,
+  getPadding,
+  getMaterial,
+  toClassnames,
+} from "./jss";
 import { Text } from "./Text";
 import { BaseButton } from "./BaseButton";
 import { IconButton } from "./IconButton";
@@ -19,11 +27,15 @@ import type { IconType } from "./IconType";
 import { InlineRename } from "./InlineRename";
 import { useKeybinding } from "./Keybindings";
 import { useRefEffect } from "./useRefEffect";
+import { updateScrollFade } from "./useScrollFade";
+import { useSlidingIndicator } from "./useSlidingIndicator";
 import { useTabReorder } from "./useTabReorder";
 import {
   segmentedGroupJSS,
   segmentedItemJSS,
   segmentedPadding,
+  slidingDocumentIndicatorJSS,
+  slidingSegmentedIndicatorJSS,
 } from "./segmentedStyles";
 
 export type TabsVariant = "segmented" | "document";
@@ -111,6 +123,24 @@ export const Tabs = React.forwardRef(function Tabs(
     },
     variant === "document",
   );
+  const sliding = !onReorder && tabMaterial !== "glass";
+  const indicatorJSS =
+    variant === "segmented"
+      ? slidingSegmentedIndicatorJSS
+      : slidingDocumentIndicatorJSS;
+  const canSwipeSelect = sliding && !tabs.some((tab) => tab.href != null);
+  const { ref: slideRef, indicatorRef } = useSlidingIndicator({
+    enabled: sliding && selectedIndex >= 0,
+    itemSelector: ":scope > [data-aidos-tab]:not([data-aidos-reorder-ghost])",
+    selectedIndex,
+    count: tabs.length,
+    onSelectIndex: canSwipeSelect
+      ? (index) => {
+          const target = tabs[index];
+          if (target && index !== selectedIndex) target.onClick?.();
+        }
+      : undefined,
+  });
   useLayoutEffect(() => {
     if (variant !== "document" || !root.current) return;
     revealTab(
@@ -119,7 +149,7 @@ export const Tabs = React.forwardRef(function Tabs(
         ':scope > [data-aidos-tab]:not([data-aidos-reorder-ghost]) [aria-selected="true"]',
       ),
     );
-    updateScrollFade(root.current);
+    updateScrollFade(root.current, { axis: "horizontal", size: 20 });
   }, [variant, selectedKey, tabs.length]);
   const [editing, setEditing] = useState<{
     id: string;
@@ -137,9 +167,10 @@ export const Tabs = React.forwardRef(function Tabs(
               ':scope > [data-aidos-tab]:not([data-aidos-reorder-ghost]) [aria-selected="true"]',
             ),
           );
-          updateScrollFade(element);
+          updateScrollFade(element, { axis: "horizontal", size: 20 });
         };
-        const fade = () => updateScrollFade(element);
+        const fade = () =>
+          updateScrollFade(element, { axis: "horizontal", size: 20 });
         const observer = new ResizeObserver(sync);
         observer.observe(element);
         const wheel = (event: WheelEvent) => {
@@ -178,10 +209,11 @@ export const Tabs = React.forwardRef(function Tabs(
       root.current = element;
       reorderRef(element);
       scroll(element);
+      slideRef(element);
       if (typeof ref === "function") ref(element);
       else if (ref) ref.current = element;
     },
-    [ref, reorderRef, scroll],
+    [ref, reorderRef, scroll, slideRef],
   );
   const elements = () =>
     Array.from(
@@ -214,8 +246,19 @@ export const Tabs = React.forwardRef(function Tabs(
         gap={gap}
         padding={padding}
         jss={[
-          { minWidth: 0, maxWidth: "100%", position: "relative" },
+          {
+            minWidth: 0,
+            maxWidth: "100%",
+            position: "relative",
+            "[data-aidos-scrubbing]": { cursor: "grabbing" },
+          },
           variant === "segmented" && segmentedGroupJSS,
+          variant === "segmented" && {
+            "[data-aidos-sliding] > [data-aidos-tab] > [role=tab]": {
+              backgroundColor: "transparent",
+              boxShadow: "none",
+            },
+          },
           variant === "document" && {
             overflowX: "auto",
             overflowY: "hidden",
@@ -227,6 +270,18 @@ export const Tabs = React.forwardRef(function Tabs(
             padding: "4px 6px",
             height: 40,
             flexShrink: 0,
+            userSelect: "none",
+            "[data-aidos-sliding] > [data-aidos-tab][data-aidos-selected=true]":
+              {
+                backgroundColor: "transparent",
+              },
+            "[data-aidos-sliding] > [data-aidos-tab][data-aidos-selected=true]:hover":
+              {
+                backgroundColor: "transparent",
+              },
+            "[data-aidos-scrubbing] > [data-aidos-tab]:hover": {
+              backgroundColor: "transparent",
+            },
           },
           material && getMaterial(material),
           jss,
@@ -298,6 +353,14 @@ export const Tabs = React.forwardRef(function Tabs(
           tabs[next]?.onClick?.();
         }}
       >
+        {sliding && (
+          <span
+            ref={indicatorRef}
+            aria-hidden="true"
+            data-aidos-tab-indicator=""
+            className={toClassnames(indicatorJSS)}
+          />
+        )}
         {tabs.map((tab, index) => {
           const {
             id,
@@ -322,7 +385,7 @@ export const Tabs = React.forwardRef(function Tabs(
               align="center"
               gap="none"
               jss={[
-                { minWidth: 0 },
+                { minWidth: 0, position: "relative", zIndex: 1 },
                 variant === "document" && {
                   height: 30,
                   minWidth: 110,
@@ -336,7 +399,7 @@ export const Tabs = React.forwardRef(function Tabs(
                   ":hover": {
                     backgroundColor: selected
                       ? cssVar("--light-highlight")
-                      : cssVar("--hovered-background"),
+                      : "color-mix(in srgb, var(--primary-text) 5%, transparent)",
                   },
                   "@media (forced-colors: active)": {
                     borderColor: selected ? "Highlight" : "transparent",
@@ -396,8 +459,10 @@ export const Tabs = React.forwardRef(function Tabs(
                 jss={[
                   {
                     minWidth: 0,
-                    touchAction: onReorder ? "pan-y" : undefined,
-                    userSelect: onReorder ? "none" : undefined,
+                    touchAction:
+                      onReorder || canSwipeSelect ? "pan-y" : undefined,
+                    userSelect:
+                      onReorder || canSwipeSelect ? "none" : undefined,
                     flex: 1,
                     alignItems: "center",
                     gap: cssVar("--spacing-s"),
@@ -504,27 +569,4 @@ function revealTab(root: HTMLElement, target: Element | null) {
       box.right - viewport.right,
       box.left - viewport.left,
     );
-}
-
-function updateScrollFade(element: HTMLElement) {
-  const max = element.scrollWidth - element.clientWidth;
-  if (max <= 1) {
-    element.style.removeProperty("mask-image");
-    element.style.removeProperty("-webkit-mask-image");
-    return;
-  }
-  const rtl = getComputedStyle(element).direction === "rtl";
-  const offset = Math.abs(element.scrollLeft);
-  const start = offset > 1;
-  const end = offset < max - 1;
-  const left = rtl ? end : start;
-  const right = rtl ? start : end;
-  if (!left && !right) {
-    element.style.removeProperty("mask-image");
-    element.style.removeProperty("-webkit-mask-image");
-    return;
-  }
-  const mask = `linear-gradient(to right, ${left ? "transparent, #000 20px" : "#000, #000"}, ${right ? "#000 calc(100% - 20px), transparent" : "#000, #000"})`;
-  element.style.maskImage = mask;
-  element.style.webkitMaskImage = mask;
 }

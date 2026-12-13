@@ -2,6 +2,8 @@ import { controlSizes } from "./controlSize";
 import React, { ReactNode } from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Column } from "./Column";
+import { Icon } from "./Icon";
+import type { IconType } from "./IconType";
 import { InputFrame } from "./InputFrame";
 import { glass } from "./glass";
 import { Gap, JSS, Padding, Size, cssVar, getPadding, getSpacing } from "./jss";
@@ -11,6 +13,7 @@ export interface TextInputProps extends Omit<BaseInputProps, "size"> {
   onValueChange?: (value: string) => void;
   jssRoot?: JSS;
   material?: "glass";
+  icon?: IconType;
   addOn?: ReactNode;
   addOnPosition?: "start" | "end";
   gap?: Gap;
@@ -26,6 +29,7 @@ export const TextInput = React.forwardRef(function TextInput(
     jssRoot,
     material,
     jss,
+    icon,
     addOn,
     gap,
     addOnPosition = "start",
@@ -38,6 +42,19 @@ export const TextInput = React.forwardRef(function TextInput(
   ref?: React.Ref<HTMLInputElement>,
 ) {
   const metrics = controlSizes[size];
+  const resolvedAddOn =
+    addOn ??
+    (icon ? (
+      <Icon
+        icon={icon}
+        size="medium"
+        color="secondary"
+        jss={{
+          width: metrics?.icon ?? 16,
+          height: metrics?.icon ?? 16,
+        }}
+      />
+    ) : undefined);
   const inputPadding =
     padding != null
       ? getPadding(padding)
@@ -58,7 +75,7 @@ export const TextInput = React.forwardRef(function TextInput(
         jssRoot,
       ]}
     >
-      {addOnPosition === "start" && addOn && (
+      {addOnPosition === "start" && resolvedAddOn && (
         <Column
           justify="center"
           align="center"
@@ -69,7 +86,7 @@ export const TextInput = React.forwardRef(function TextInput(
             { paddingRight: 0, flexShrink: 0 },
           ]}
         >
-          {addOn}
+          {resolvedAddOn}
         </Column>
       )}
       <BaseInput
@@ -103,18 +120,18 @@ export const TextInput = React.forwardRef(function TextInput(
             },
           },
           inputPadding,
-          (addOn && addOnPosition === "start") ||
+          (resolvedAddOn && addOnPosition === "start") ||
           (label && labelPosition === "start")
             ? { paddingLeft: 0 }
             : null,
-          (addOn && addOnPosition === "end") ||
+          (resolvedAddOn && addOnPosition === "end") ||
           (label && labelPosition === "end")
             ? { paddingRight: 0 }
             : null,
           jss,
         ]}
       />
-      {addOnPosition === "end" && addOn && (
+      {addOnPosition === "end" && resolvedAddOn && (
         <Column
           justify="center"
           align="center"
@@ -125,7 +142,7 @@ export const TextInput = React.forwardRef(function TextInput(
             { paddingLeft: 0, flexShrink: 0 },
           ]}
         >
-          {addOn}
+          {resolvedAddOn}
         </Column>
       )}
     </InputFrame>

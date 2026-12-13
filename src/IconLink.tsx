@@ -1,22 +1,24 @@
-import { controlSizes, type ControlSize } from "./controlSize";
 import React from "react";
+import { iconControlJSS } from "./actionContent";
+import { BaseLink, type BaseLinkProps } from "./BaseLink";
+import { controlSizes, type ControlSize } from "./controlSize";
 import { Icon } from "./Icon";
-import { IconType } from "./IconType";
-import { getGlyphColor } from "./Interactable";
-import { BaseLink, BaseLinkProps } from "./BaseLink";
+import { type IconType } from "./IconType";
+import { getGlyphColor, type InteractableColor } from "./Interactable";
 
 export interface IconLinkProps extends Omit<
   BaseLinkProps,
-  "border" | "padding"
+  "border" | "padding" | "color"
 > {
   icon: IconType;
+  color?: InteractableColor;
   size?: ControlSize;
 }
 
 export const IconLink = React.forwardRef(function IconLink(
   {
     icon,
-    color,
+    color = "secondary",
     bare,
     disabled,
     size = "medium",
@@ -30,24 +32,10 @@ export const IconLink = React.forwardRef(function IconLink(
     <BaseLink
       {...otherProps}
       bare={bare}
-      jss={[
-        {
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: metrics.height,
-          width: metrics.height,
-          minWidth: metrics.height,
-          flexShrink: 0,
-          padding: 0,
-          borderRadius: metrics.height / 2,
-          textDecoration: "none",
-        },
-        jss,
-      ]}
       color={color}
       ref={ref}
       disabled={disabled}
+      jss={[iconControlJSS(size), { textDecoration: "none" }, jss]}
     >
       <Icon
         size="medium"

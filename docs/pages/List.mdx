@@ -1,5 +1,5 @@
 import { GroupedReorderDemo } from "../examples/GroupedReorderDemo";
-import { DisclosureDemo } from "../examples/DesktopDemo";
+import { DisclosureShowcaseDemo } from "../examples/ControlsDemo";
 import { List } from "../../src/List";
 import { ListItem } from "../../src/ListItem";
 import { ListButtonItem } from "../../src/ListButtonItem";
@@ -21,7 +21,7 @@ An unframed container for displaying related items vertically. Lists provide one
 
 | Prop         | Type      | Required | Default   | Description                   |
 | ------------ | --------- | -------- | --------- | ----------------------------- |
-| `ariaLabel`  | `string`  | Yes      | -         | Accessible label for the list |
+| `aria-label` | `string`  | Yes      | -         | Accessible label for the list |
 | `navigation` | `boolean` | No       | `true`    | Enable arrow key navigation   |
 | `autofocus`  | `boolean` | No       | `false`   | Focus the first item on mount |
 | `gap`        | `Gap`     | No       | `"small"` | Vertical space between items  |
@@ -52,7 +52,7 @@ Static and interactive items share the same padding, typography, icon spacing, a
 
 Lists have no surrounding background or border. Interactive items receive a rounded hover treatment, keeping the list lightweight in cards, sidebars, popovers, and full-width layouts.
 
-<List ariaLabel="Settings">
+<List aria-label="Settings">
   <ListItem
     headline="Notifications"
     body="Manage your notification preferences"
@@ -74,7 +74,7 @@ Lists have no surrounding background or border. Interactive items receive a roun
 </List>
 
 ```js
-<List ariaLabel="Settings">
+<List aria-label="Settings">
   <ListItem
     headline="Notifications"
     body="Manage your notification preferences"
@@ -102,7 +102,7 @@ Lists have no surrounding background or border. Interactive items receive a roun
 
 `ListButtonItem` and `ListLinkItem` support semantic text colors:
 
-<List ariaLabel="Actions">
+<List aria-label="Actions">
   <ListButtonItem
     color="primary"
     headline="Create new"
@@ -150,7 +150,7 @@ Lists have no surrounding background or border. Interactive items receive a roun
 
 Custom add-on content can use `color="inherit"` to follow the item’s disabled, selected, or semantic foreground color.
 
-<List ariaLabel="Hiring">
+<List aria-label="Hiring">
   <ListButtonItem
     color="secondary"
     headline="Miner"
@@ -201,7 +201,7 @@ Custom add-on content can use `color="inherit"` to follow the item’s disabled,
 
 Interactive items support a `selected` prop. Link items also expose the state through `aria-current="page"`.
 
-<List ariaLabel="Pages">
+<List aria-label="Pages">
   <ListLinkItem href="/" color="secondary" headline="Dashboard" />
   <ListLinkItem href="/" color="secondary" headline="Analytics" selected />
   <ListLinkItem href="/" color="secondary" headline="Reports" />
@@ -217,7 +217,7 @@ Interactive items support a `selected` prop. Link items also expose the state th
 
 ### Selected body color
 
-<List ariaLabel="Selection colors">
+<List aria-label="Selection colors">
   <ListButtonItem
     headline="Unselected item"
     body="This body uses the default item color"
@@ -232,7 +232,7 @@ Interactive items support a `selected` prop. Link items also expose the state th
 </List>
 
 ```jsx
-<List ariaLabel="Selection colors">
+<List aria-label="Selection colors">
   <ListButtonItem
     headline="Unselected item"
     body="This body uses the default item color"
@@ -253,7 +253,7 @@ Interactive items support a `selected` prop. Link items also expose the state th
 
 Group related items with collapsible sections:
 
-<List ariaLabel="Documentation">
+<List aria-label="Documentation">
   <Sublist label="Getting Started">
     <ListItem headline="Installation" />
     <ListItem headline="Quick Start" />
@@ -267,7 +267,7 @@ Group related items with collapsible sections:
 </List>
 
 ```js
-<List ariaLabel="Documentation">
+<List aria-label="Documentation">
   <Sublist label="Getting Started">
     <ListItem headline="Installation" />
     <ListItem headline="Quick Start" />
@@ -289,7 +289,7 @@ Lists use arrow key navigation by default, following the [WAI-ARIA grid pattern]
 - **Enter/Space** - Activate the focused item
 - **Home/End** - Jump to the first or last item
 
-<List ariaLabel="Keyboard demo">
+<List aria-label="Keyboard demo">
   <ListButtonItem
     color="secondary"
     headline="First item (use arrow keys)"
@@ -302,7 +302,7 @@ Lists use arrow key navigation by default, following the [WAI-ARIA grid pattern]
 Disable list-managed navigation when the contents manage focus themselves:
 
 ```js
-<List ariaLabel="Form fields" navigation={false}>
+<List aria-label="Form fields" navigation={false}>
   ...
 </List>
 ```
@@ -318,7 +318,7 @@ Disable list-managed navigation when the contents manage focus themselves:
 
 `size` sets row density; `indent` supplies logical indentation. Use `jssPrimary` and `jssAddOn` instead of styling internal descendants. `ContextualActions` reveal on hover or focus and stay available on touch devices. Arrow navigation follows actual focus, including disabled actions. Hidden or inert content is skipped.
 
-<DisclosureDemo />
+<DisclosureShowcaseDemo />
 
 ## Reordering and moving between groups
 
@@ -336,7 +336,7 @@ const reorder = useListReorder(groups, (id, { groupId, beforeId }) => {
   {reorder.groups.map((group) => (
     <Column key={group.id} {...reorder.groupProps(group.id)}>
       <Text>{group.label}</Text>
-      <List ariaLabel={group.label}>
+      <List aria-label={group.label}>
         {group.items.map((item) => (
           <React.Fragment key={item.id}>
             <BaseView tag="li" {...reorder.slotProps(group.id, item.id)} />

@@ -1,0 +1,39 @@
+import { FieldDemo } from "../examples/FeedbackDemo";
+
+# Field
+
+Pairs a label, control, validation error, and description with automatic `id`, `htmlFor`, `aria-describedby`, and `aria-invalid` wiring.
+
+---
+
+## Live demo
+
+Type fewer than 3 characters in the workspace name to see invalid styling and alert wiring.
+
+<FieldDemo />
+
+```tsx
+<Field
+  label="Workspace name"
+  required
+  description="Shown in the left navigation header."
+  error={nameError}
+>
+  <TextInput value={name} onValueChange={setName} />
+</Field>
+```
+
+Also supports a render function (`({ id, ...controlProps }) => ...`) when wrapping custom inputs.
+
+---
+
+## Props
+
+| Prop          | Type                                | Default   | Description                                                 |
+| ------------- | ----------------------------------- | --------- | ----------------------------------------------------------- |
+| `label`       | `ReactNode`                         | Required  | Visible `<label>` bound to the control                      |
+| `description` | `ReactNode`                         | -         | Helper text linked via `aria-describedby`                   |
+| `error`       | `ReactNode`                         | -         | Validation message (`role="alert"`) and sets `aria-invalid` |
+| `required`    | `boolean`                           | `false`   | Displays a required indicator                               |
+| `htmlFor`     | `string`                            | Generated | Override the linked control ID                              |
+| `children`    | `ReactNode \| (props) => ReactNode` | Required  | Input element or render function                            |

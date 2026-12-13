@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { AdaptiveSplitView } from "../../src/AdaptiveSplitView";
 import {
-  AdaptiveSplitView,
   Button,
   JSSProvider,
   TextInput,

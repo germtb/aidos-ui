@@ -174,7 +174,7 @@ Buttons and links use `:focus-visible`. Text fields use an integrated indicator 
 
 There is no global custom outline or global outline reset. Unstyled native elements retain browser defaults. Remove an inner outline only when an enclosing input surface supplies a visible replacement; never rely on a shadow alone in forced colors.
 
-[Try the focus laboratory](/Desktop#focus).
+[Explore the visual system](/VisualSystem).
 
 ### CSS spacing
 
@@ -200,7 +200,7 @@ Materials are named, reusable surface treatments. The shared `Material` type kee
 ```tsx
 import { BaseView, getMaterial, type Material } from "aidos-ui";
 
-const material: Material = "aurora"; // "dawn" | "mist" | "twilight"
+const material: Material = "gradient"; // "glass" | "gradient"
 
 <BaseView jss={getMaterial(material)} />;
 ```
@@ -213,19 +213,16 @@ Prefer a component's `material` prop when it exposes one. Use `getMaterial()` wh
 
 ### Colors
 
-| Variable                 | Purpose                             |
-| ------------------------ | ----------------------------------- |
-| `--primary-background`   | Main background                     |
-| `--secondary-background` | Alternate background                |
-| `--overlay-background`   | Modal/popover background            |
-| `--material-aurora`      | Diffuse blue-green material surface |
-| `--material-dawn`        | Pale blue, peach, and gold surface  |
-| `--material-mist`        | Neutral, diffuse material surface   |
-| `--material-twilight`    | Indigo and violet material surface  |
-| `--divider`              | Border/divider color                |
-| `--highlight`            | Accent/brand color                  |
-| `--outline`              | Focus-ring color                    |
-| `--warning`              | Warning indicator                   |
+| Variable                 | Purpose                                   |
+| ------------------------ | ----------------------------------------- |
+| `--primary-background`   | Main background                           |
+| `--secondary-background` | Alternate background                      |
+| `--overlay-background`   | Modal/popover background                  |
+| `--material-gradient`    | Customizable atmospheric gradient surface |
+| `--divider`              | Border/divider color                      |
+| `--highlight`            | Accent/brand color                        |
+| `--outline`              | Focus-ring color                          |
+| `--warning`              | Warning indicator                         |
 
 ### Text colors
 

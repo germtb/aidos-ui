@@ -47,30 +47,22 @@ Card extends all FlexLayout props:
 
 ## Material
 
-Material controls the card's surface appearance independently from its elevation variant. `Material` is a shared JSS type, so surface components can use the same named treatments consistently.
+Material controls the card's surface appearance independently from its elevation variant. Aidos provides `"gradient"` (customizable via `--material-gradient`) and `"glass"`.
 
 <Row gap="large" align="stretch" wrap>
-  <Card grow basis={400} material="aurora">
-    <H3>Aurora</H3>
-    <P>Diffuse blue-green light.</P>
+  <Card grow basis={320} material="gradient">
+    <H3>Gradient</H3>
+    <P>Subtle atmospheric wash; override `--material-gradient` to customize.</P>
   </Card>
-  <Card grow basis={400} material="dawn">
-    <H3>Dawn</H3>
-    <P>Pale sky with peach and gold.</P>
-  </Card>
-  <Card grow basis={400} material="mist">
-    <H3>Mist</H3>
-    <P>Neutral, milky diffusion.</P>
-  </Card>
-  <Card grow basis={400} material="twilight">
-    <H3>Twilight</H3>
-    <P>Indigo with fading violet warmth.</P>
+  <Card grow basis={320} material="glass">
+    <H3>Glass</H3>
+    <P>Translucent surface with refractive edges.</P>
   </Card>
 </Row>
 
 ```js
-<Card material="aurora">
-  <H3>Aurora</H3>
+<Card material="gradient">
+  <H3>Gradient</H3>
   <P>Atmospheric surface content</P>
 </Card>
 ```
@@ -85,7 +77,7 @@ Use `flat` for full-bleed application regions where Card layout is useful but
 rounded corners and elevation are not:
 
 ```js
-<Card variant="flat" material="aurora">
+<Card variant="flat" material="gradient">
   Navigation
 </Card>
 ```

@@ -2,31 +2,41 @@ import { ComposerDemo } from "../examples/DesktopDemo";
 
 # Composer
 
-A controlled, auto-growing text field with an integrated footer and send action. The application owns the draft, submission, errors, and queueing policy.
+A controlled, auto-growing text field with a send action and an optional inline slot for minimal trailing controls (such as an attach button). Place pickers, modes, and status metadata in a quiet row below the composer rather than crowding the input.
 
 <ComposerDemo />
 
 ```tsx
 const [draft, setDraft] = useState("");
 
-<Composer
-  aria-label="Message"
-  value={draft}
-  onValueChange={setDraft}
-  onSubmit={() => send(draft)}
-  footer={
-    <Button size="small" bare color="secondary" onClick={openSettings}>
-      Settings
-    </Button>
-  }
-/>;
+<Column gap="small">
+  <Composer
+    aria-label="Message"
+    placeholder="Ask anything…"
+    value={draft}
+    onValueChange={setDraft}
+    onSubmit={() => send(draft)}
+    footer={
+      <IconButton
+        bare
+        size="small"
+        icon="paperclip"
+        aria-label="Attach file"
+        onClick={attach}
+      />
+    }
+  />
+  <Row align="center" gap="xsmall" jss={{ paddingInline: 6 }}>
+    {/* Model picker, mode toggle, status metadata */}
+  </Row>
+</Column>;
 ```
 
 | Prop                     | Purpose                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------- |
 | `value`, `onValueChange` | Controlled draft; never cleared implicitly                                         |
 | `onSubmit`               | Called by Send or unmodified Enter; ignored for IME composition                    |
-| `footer`                 | Compact controls below the text                                                    |
+| `footer`                 | Minimal inline trailing controls before the send action (e.g. attach icon)         |
 | `action`                 | Optional replacement for the default send button                                   |
 | `submitDisabled`         | Disable submission while leaving the draft editable                                |
 | `submitLabel`            | Accessible send label; defaults to “Send message”                                  |

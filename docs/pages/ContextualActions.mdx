@@ -1,31 +1,49 @@
-import { DisclosureDemo, ProseDemo } from "../examples/DesktopDemo";
+import { ContextualActionsDemo } from "../examples/FeedbackDemo";
 
-# Contextual actions
+# ContextualActions
 
-Reveal actions on hover or keyboard focus, without losing their layout space. Touch devices always show them.
+Reveals secondary row or card actions on hover or keyboard focus without shifting layout. Always visible on touch devices (`@media (hover: none)`) and stays open while a child menu or popover has `aria-expanded="true"`.
 
-<DisclosureDemo />
+Hover or Tab through the rows and card below:
+
+<ContextualActionsDemo />
 
 ```tsx
 <ListButtonItem
-  headline="Document"
-  size="small"
+  headline="README.md"
   onClick={openDocument}
   addOn={
     <ContextualActions>
       <IconButton
         size="xsmall"
         bare
-        color="secondary"
-        icon="ellipsis"
-        aria-label="Document actions"
-        onClick={openActions}
+        icon="pin"
+        aria-label="Pin"
+        onClick={pin}
       />
+      <PopoverTrigger
+        content={({ close }) => (
+          <Menu label="Actions" onClose={close}>
+            ...
+          </Menu>
+        )}
+      >
+        {({ toggle, expanded, id }) => (
+          <IconButton
+            size="xsmall"
+            bare
+            icon="ellipsis"
+            aria-label="More actions"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => toggle()}
+          />
+        )}
+      </PopoverTrigger>
     </ContextualActions>
   }
 />
 ```
 
-List rows are action scopes automatically. Wrap other content in `ActionScope`; place `ContextualActions` inside it. Expanded action popovers remain visible. Use 24px `xsmall` or 28px `small` icon buttons rather than private descendant selectors.
-
-<ProseDemo />
+- List rows (`BaseListItem`, `ListButtonItem`, `ListLinkItem`) and `Tabs` are action scopes automatically.
+- Wrap any non-list surface in `<ActionScope>` and place `<ContextualActions>` inside it.

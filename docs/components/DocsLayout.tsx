@@ -137,17 +137,13 @@ export function DocsLayout({ children }: { children: ReactNode }) {
       }}
     >
       <Workspace
-        jss={{
-          border: 0,
-          borderRadius: 0,
-        }}
         navigationTitle="Aidos UI"
         navigationToggleMaterial="glass"
         navigation={({ dismissNavigation }) => (
           <Pane
             tag="nav"
             aria-label="Documentation navigation"
-            padding="medium"
+            padding={["small", "medium"]}
             onClickCapture={(event) => {
               if (
                 !event.metaKey &&
@@ -161,7 +157,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
             }}
           >
             <List
-              ariaLabel="Documentation pages"
+              aria-label="Documentation pages"
               navigation
               jss={{ flexShrink: 0 }}
             >
@@ -169,7 +165,6 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                 page.type === "link" ? (
                   <ListLinkItem
                     key={page.page}
-                    size="small"
                     href={`/${page.page}`}
                     headline={page.name ?? page.page}
                     selected={router.pathname === `/${page.page}`}
@@ -179,8 +174,6 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                     {page.content.map((item) => (
                       <ListLinkItem
                         key={item.page}
-                        size="small"
-                        indent={12}
                         href={`/${item.page}`}
                         headline={item.name ?? item.page}
                         selected={router.pathname === `/${item.page}`}
@@ -207,20 +200,16 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                   actions={
                     <>
                       <IconButton
-                        size="small"
                         icon="search"
                         bare
-                        color="secondary"
                         aria-label="Search documentation"
                         aria-keyshortcuts="Meta+K Control+K"
                         title="Search documentation (⌘K / Ctrl+K)"
                         onClick={openSearch}
                       />
-                      <DarkModeToggle size="small" />
+                      <DarkModeToggle />
                       <IconLink
-                        size="small"
                         bare
-                        color="secondary"
                         aria-label="Aidos UI on GitHub"
                         target="_blank"
                         rel="noreferrer"

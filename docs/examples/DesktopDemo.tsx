@@ -217,89 +217,104 @@ export function ComposerDemo() {
   const [draft, setDraft] = useState("");
   const [model, setModel] = useState("Balanced");
   const [approval, setApproval] = useState(false);
+  const [attached, setAttached] = useState(false);
   const [sent, setSent] = useState("");
   const [comment, setComment] = useState("");
   return (
-    <Column gap="medium" jss={{ width: "100%", maxWidth: 760 }}>
+    <Column gap="small" jss={{ width: "100%", maxWidth: 760 }}>
       <Composer
         aria-label="Composer message"
         value={draft}
         onValueChange={setDraft}
-        placeholder="Write a message…"
+        placeholder="Ask anything…"
         onSubmit={() => {
           setSent(draft);
           setDraft("");
         }}
         footer={
-          <>
-            <PopoverTrigger
-              placement="top"
-              role="presentation"
-              content={({ close }) => (
-                <Menu label="Models" onClose={close}>
-                  {[
-                    "Fast",
-                    "Balanced",
-                    "Deep reasoning with a long descriptive label",
-                  ].map((name) => (
-                    <MenuItem
-                      key={name}
-                      role="menuitemradio"
-                      checked={model === name}
-                      onClick={() => setModel(name)}
-                    >
-                      {name}
-                    </MenuItem>
-                  ))}
-                </Menu>
-              )}
-            >
-              {({ toggle, expanded, id }) => (
-                <Button
-                  size="small"
-                  bare
-                  color="secondary"
-                  icon="chevron-down"
-                  iconPosition="right"
-                  aria-haspopup="menu"
-                  aria-expanded={expanded}
-                  aria-controls={id}
-                  jss={{ maxWidth: 220 }}
-                  onClick={() => toggle()}
+          <IconButton
+            bare
+            size="small"
+            icon="paperclip"
+            color={attached ? "primary" : "secondary"}
+            aria-label={attached ? "Remove attachment" : "Attach file"}
+            aria-pressed={attached}
+            onClick={() => setAttached((value) => !value)}
+          />
+        }
+      />
+      <Row align="center" gap="xsmall" wrap jss={{ paddingInline: 6 }}>
+        <PopoverTrigger
+          placement="top"
+          role="presentation"
+          content={({ close }) => (
+            <Menu label="Models" onClose={close}>
+              {[
+                "Fast",
+                "Balanced",
+                "Deep reasoning with a long descriptive label",
+              ].map((name) => (
+                <MenuItem
+                  key={name}
+                  role="menuitemradio"
+                  checked={model === name}
+                  onClick={() => setModel(name)}
                 >
-                  {model}
-                </Button>
-              )}
-            </PopoverTrigger>
+                  {name}
+                </MenuItem>
+              ))}
+            </Menu>
+          )}
+        >
+          {({ toggle, expanded, id }) => (
             <Button
               size="small"
               bare
               color="secondary"
-              icon={approval ? "shield-check" : "shield-question"}
-              aria-pressed={approval}
-              onClick={() => setApproval(!approval)}
+              icon="chevron-down"
+              iconPosition="right"
+              aria-haspopup="menu"
+              aria-expanded={expanded}
+              aria-controls={id}
+              jss={{ maxWidth: 220 }}
+              onClick={() => toggle()}
             >
-              {approval ? "Auto" : "Ask"}
+              {model}
             </Button>
-            <Tooltip
-              content="37% of the context window is used. This is not an account limit."
-              align="end"
-              jss={{ marginLeft: "auto", flexShrink: 0 }}
-            >
-              <Span
-                tabIndex={0}
-                aria-label="37% context used"
-                color="secondary"
-                size="xsmall"
-                jss={{ paddingInline: 4, fontVariantNumeric: "tabular-nums" }}
-              >
-                37%
-              </Span>
-            </Tooltip>
-          </>
-        }
-      />
-      <Row gap="small" wrap>
+          )}
+        </PopoverTrigger>
+        <Button
+          size="small"
+          bare
+          color="secondary"
+          icon={approval ? "shield-check" : "shield-question"}
+          aria-pressed={approval}
+          onClick={() => setApproval(!approval)}
+        >
+          {approval ? "Auto" : "Ask"}
+        </Button>
+        {attached && (
+          <Text size="xsmall" color="secondary" jss={{ paddingInline: 4 }}>
+            diff.patch attached
+          </Text>
+        )}
+        <Tooltip
+          content="37% of the context window is used. This is not an account limit."
+          align="end"
+          jss={{ marginLeft: "auto", flexShrink: 0 }}
+        >
+          <Span
+            tabIndex={0}
+            aria-label="37% context used"
+            color="secondary"
+            size="xsmall"
+            jss={{ paddingInline: 4, fontVariantNumeric: "tabular-nums" }}
+          >
+            37%
+          </Span>
+        </Tooltip>
+      </Row>
+      <Row gap="small" wrap jss={{ paddingTop: 4 }}>
         <Button
           size="small"
           bare
@@ -318,7 +333,7 @@ export function ComposerDemo() {
         </Button>
         <PopoverTrigger
           placement="top"
-          ariaLabel="Review comment"
+          aria-label="Review comment"
           content={({ close }) => (
             <Column jss={{ width: 360, maxWidth: "100%" }}>
               <Text size="small" color="secondary" jss={{ padding: 8 }}>
@@ -470,7 +485,7 @@ export function MenuSubmenuDemo() {
   return (
     <Column gap="medium">
       <PopoverTrigger
-        ariaLabel="Composer settings"
+        aria-label="Composer settings"
         content={({ close }) => (
           <Menu
             label="Settings"
@@ -737,7 +752,7 @@ export function DisclosureDemo() {
   const [expanded, setExpanded] = useState(true);
   return (
     <Column gap="medium">
-      <List ariaLabel="Project navigation" gap="none">
+      <List aria-label="Project navigation" gap="none">
         <Sublist
           label="Project files"
           expanded={expanded}

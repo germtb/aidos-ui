@@ -5,31 +5,17 @@ import { Card, Row, TextPairing } from "../../../src";
 export function MaterialsShowcase() {
   return (
     <Row gap="large" align="stretch" wrap>
-      <Card grow basis={320} material="aurora">
+      <Card grow basis={320} material="gradient">
         <TextPairing
-          headline="Aurora"
-          body="Diffuse blue-green light"
+          headline="Gradient"
+          body="Subtle atmospheric wash; customize via --material-gradient"
           headlineBold
         />
       </Card>
-      <Card grow basis={320} material="dawn">
+      <Card grow basis={320} material="glass">
         <TextPairing
-          headline="Dawn"
-          body="Pale sky, peach, and restrained gold"
-          headlineBold
-        />
-      </Card>
-      <Card grow basis={320} material="mist">
-        <TextPairing
-          headline="Mist"
-          body="Neutral, milky diffusion"
-          headlineBold
-        />
-      </Card>
-      <Card grow basis={320} material="twilight">
-        <TextPairing
-          headline="Twilight"
-          body="Indigo with fading violet warmth"
+          headline="Glass"
+          body="Translucent surface with refractive edges"
           headlineBold
         />
       </Card>

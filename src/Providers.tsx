@@ -2,6 +2,7 @@ import React from "react";
 import { DarkModeProvider } from "./DarkMode";
 import { DialogProvider } from "./Dialog";
 import { KeybindingsProvider, type Keybindings } from "./Keybindings";
+import { ToastProvider } from "./Toast";
 import { useCookie } from "./useCookie";
 import { JSSProvider, Theme } from "./jss";
 
@@ -27,7 +28,9 @@ export function Providers({
     <JSSProvider themes={themes}>
       <DarkModeProvider enabled={darkModeEnabled} toggle={toggleDarkMode}>
         <KeybindingsProvider keybindings={keybindings}>
-          <DialogProvider>{children}</DialogProvider>
+          <DialogProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </DialogProvider>
         </KeybindingsProvider>
       </DarkModeProvider>
     </JSSProvider>

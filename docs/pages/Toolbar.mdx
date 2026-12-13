@@ -1,69 +1,60 @@
-import { Avatar, Button, IconButton, Toolbar } from "../../src";
+import { ToolbarDemo } from "../examples/LayoutDemo";
 
 # Toolbar
 
-A title and action composition for application headers, card headers, and
-section controls. Toolbar owns title wrapping, action grouping, and responsive
-shrink behavior.
+Header composition for pages (`default`), panes (`pane`), and floating glass bars over scrolling content (`floating`).
 
----
+<ToolbarDemo />
 
-## Props
+```tsx
+{
+  /* Floating glass bar with document tabs */
+}
+<Toolbar variant="floating" actions={panelToggle}>
+  <Tabs variant="document" {...tabs} />
+</Toolbar>;
 
-| Prop           | Type                                | Default     | Description                  |
-| -------------- | ----------------------------------- | ----------- | ---------------------------- |
-| `variant`      | `"default" \| "pane" \| "floating"` | `"default"` | Visual layout preset         |
-| `headline`     | `ReactNode`                         | -           | Primary title                |
-| `body`         | `ReactNode`                         | -           | Supporting title text        |
-| `leading`      | `ReactNode`                         | -           | Leading identity or icon     |
-| `actions`      | `ReactNode`                         | -           | One or more trailing actions |
-| `headlineSize` | `Size`                              | `"xlarge"`  | Title size                   |
-| `headlineBold` | `boolean`                           | `true`      | Emphasize the title          |
-| `bodyEllipsis` | `boolean`                           | `false`     | Truncate supporting text     |
+{
+  /* Compact floating actions-only pill */
+}
+<Toolbar
+  variant="floating"
+  actions={
+    <>
+      <IconButton icon="search" bare />
+      <DarkModeToggle />
+    </>
+  }
+/>;
 
+{
+  /* Section or card header */
+}
 <Toolbar
   headline="Atlas workspace"
   body="Product planning · 8 collaborators"
   leading={<Avatar name="Atlas workspace" size="large" />}
   actions={
-    <>
-      <IconButton
-        aria-label="Share workspace"
-        icon="share-2"
-        color="secondary"
-        bare
-        onClick={() => {}}
-      />
-      <Button color="primary" icon="plus" onClick={() => {}}>
-        New task
-      </Button>
-    </>
+    <Button color="primary" icon="plus">
+      New task
+    </Button>
   }
-/>
-
-```tsx
-<Toolbar
-  headline="Atlas workspace"
-  body="Product planning · 8 collaborators"
-  leading={<Avatar name="Atlas workspace" />}
-  actions={<Button color="primary">New task</Button>}
-/>
+/>;
 ```
 
-## Pane header
+---
 
-`variant="pane"` provides an opaque 48px application header, 14px regular title, and compact horizontal insets. It works with `Pane` and `AdaptiveSplitView` without extra header CSS. Explicit padding, typography props, and `jss` still override the defaults.
+## Props
 
-```tsx
-<Toolbar variant="pane" headline="Navigation refresh" actions={panelToggle} />
-```
+| Prop           | Type                                | Default     | Description                                                        |
+| -------------- | ----------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `variant`      | `"default" \| "pane" \| "floating"` | `"default"` | Visual layout preset                                               |
+| `children`     | `ReactNode`                         | -           | Primary slot (e.g. document `Tabs`), grows to fill available space |
+| `headline`     | `ReactNode`                         | -           | Title text                                                         |
+| `body`         | `ReactNode`                         | -           | Supporting subtitle                                                |
+| `leading`      | `ReactNode`                         | -           | Leading identity or icon                                           |
+| `actions`      | `ReactNode`                         | -           | Trailing controls                                                  |
+| `headlineSize` | `Size`                              | By variant  | `"xlarge"` on `default`, `"medium"` on `pane`/`floating`           |
+| `headlineBold` | `boolean`                           | By variant  | `true` on `default`, `false` on `pane`/`floating`                  |
 
-## Floating header
-
-`variant="floating"` renders a rounded `glass("thick")` pill over scrolling content (`Pane overlay="header"`). With `children` (such as document `Tabs`) or `headline`, it fills the header width and reserves `--aidos-header-leading-inset` for `Workspace`’s stationary toggle. With `actions` only, it wraps tightly on the trailing edge.
-
-```tsx
-<Toolbar variant="floating" actions={actions}>
-  <Tabs variant="document" {...tabsProps} />
-</Toolbar>
-```
+`variant="floating"` uses `glass("thick")`, reserves `--aidos-header-leading-inset` and `--aidos-window-leading-inset` automatically inside `Workspace`, and wraps tightly on the trailing edge when given `actions` only.

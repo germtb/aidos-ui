@@ -13,6 +13,11 @@ Uses the same typography and integrated focus treatment as other text fields. De
     placeholder="Type several lines to grow…"
   />
   <TextArea
+    material="glass"
+    aria-label="Glass notes"
+    placeholder="Glass multiline field"
+  />
+  <TextArea
     aria-invalid="true"
     aria-label="Invalid notes"
     defaultValue="Invalid input retains an error-colored indicator."
@@ -21,10 +26,12 @@ Uses the same typography and integrated focus treatment as other text fields. De
 
 ```tsx
 <TextArea value={notes} onValueChange={setNotes} autoGrow aria-label="Notes" />
+<TextArea material="glass" value={notes} onValueChange={setNotes} aria-label="Notes" />
 ```
 
 - `size`: theme typography; defaults to `medium`.
-- `autoGrow`: native content sizing, one initial row, maximum height 180px.
+- `material`: `"glass"` for a translucent refractive surface.
+- `autoGrow`: native content sizing (`resize: "none"`), one initial row, maximum height `180px`. Default multiline fields use `resize: "vertical"` and `width: "100%"`.
 - `rows`: minimum line count when growing; normal native row count otherwise.
 - `padding`, `jss`: spacing and height constraints.
 - Native `disabled`, `readOnly`, `aria-invalid`, and textarea attributes are forwarded.

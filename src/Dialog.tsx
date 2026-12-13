@@ -9,12 +9,14 @@ import React, {
   type ReactNode,
 } from "react";
 import { BaseView } from "./BaseView";
+import { focusQuietly } from "./focusVisible";
 import { Text } from "./Text";
 import { Column } from "./Column";
 import { Row } from "./Row";
 import { IconButton } from "./IconButton";
 import { toClassnames, type JSS } from "./jss";
 import { useRefEffect } from "./useRefEffect";
+import { useScrollFade } from "./useScrollFade";
 
 const DialogTitleContext = createContext<string>(undefined);
 
@@ -65,7 +67,7 @@ function ModalSurface({
             (document.activeElement === document.body ||
               element.contains(document.activeElement))
           )
-            previous.current.focus({ preventScroll: true });
+            focusQuietly(previous.current);
           afterClose.current?.();
         });
       };
@@ -98,15 +100,21 @@ function ModalSurface({
       className={toClassnames([
         {
           padding: 0,
-          border: "1px solid var(--divider)",
-          borderRadius: "var(--border-radius-xl)",
+          border:
+            "1px solid color-mix(in srgb, var(--divider) 75%, transparent)",
+          borderRadius: 14,
           background: "var(--overlay-background)",
           color: "var(--primary-text)",
           maxWidth: "calc(100vw - 32px)",
           maxHeight: "calc(100dvh - 32px)",
-          boxShadow: "var(--shadow-lg)",
-          overflow: "auto",
-          "::backdrop": { background: "rgba(0, 0, 0, 0.3)" },
+          boxShadow: "0 20px 50px rgb(0 0 0 / 22%), 0 2px 10px rgb(0 0 0 / 8%)",
+          overflow: "hidden",
+          animation: "dialogFadeIn 180ms cubic-bezier(0.2, 0, 0, 1)",
+          "::backdrop": {
+            background: "rgb(0 0 0 / 28%)",
+            backdropFilter: "blur(3px)",
+            animation: "backdropFadeIn 180ms ease",
+          },
         },
         jss,
       ])}
@@ -132,43 +140,46 @@ export function Dialog({
   footer?: ReactNode;
 }) {
   const titleId = useContext(DialogTitleContext);
+  const bodyRef = useScrollFade<HTMLElement>({ axis: "vertical" });
   return (
     <Column
       gap="none"
       jss={{
-        width: "min(640px, calc(100vw - 34px))",
+        width: "min(560px, calc(100vw - 34px))",
         maxHeight: "calc(100dvh - 34px)",
       }}
     >
       {header === undefined ? (
         <Row
-          padding="medium"
           align="center"
           justify="space-between"
-          jss={{ flexShrink: 0, borderBottom: "1px solid var(--divider)" }}
+          jss={{
+            flexShrink: 0,
+            padding: "12px 12px 12px 16px",
+            borderBottom: "1px solid var(--divider)",
+          }}
         >
           <Text id={titleId} type="h2" size="medium" bold>
             {label}
           </Text>
-          <IconButton
-            aria-label="Close dialog"
-            size="small"
-            bare
-            icon="x"
-            onClick={close}
-            color="secondary"
-          />
+          <IconButton aria-label="Close dialog" bare icon="x" onClick={close} />
         </Row>
       ) : (
         header
       )}
-      <BaseView jss={{ minHeight: 0, overflowY: "auto" }}>{children}</BaseView>
+      <BaseView ref={bodyRef} jss={{ minHeight: 0, overflowY: "auto" }}>
+        {children}
+      </BaseView>
       {footer && (
         <Row
-          padding="large"
           gap="small"
           justify="flex-end"
-          jss={{ flexShrink: 0, borderTop: "1px solid var(--divider)" }}
+          jss={{
+            flexShrink: 0,
+            padding: "12px 16px",
+            borderTop: "1px solid var(--divider)",
+            backgroundColor: "var(--primary-background)",
+          }}
         >
           {footer}
         </Row>

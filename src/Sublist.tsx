@@ -3,13 +3,13 @@ import { BaseList } from "./BaseList";
 import { BaseView } from "./BaseView";
 import { Disclosure } from "./Disclosure";
 import { ListButtonItem } from "./ListButtonItem";
-import { JSS } from "./jss";
+import { JSS, type Styles } from "./jss";
 
 export function Sublist({
   children,
   label,
   labelBold,
-  initialState = { collapsed: false },
+  defaultExpanded = true,
   expanded: controlledExpanded,
   onExpandedChange,
   jss,
@@ -17,12 +17,12 @@ export function Sublist({
   children: React.ReactNode;
   label: string;
   labelBold?: boolean;
-  initialState?: { collapsed: boolean };
+  defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   jss?: JSS;
 }) {
-  const [localExpanded, setExpanded] = useState(!initialState.collapsed);
+  const [localExpanded, setExpanded] = useState(defaultExpanded);
   const expanded = controlledExpanded ?? localExpanded;
   const id = useId();
   return (
@@ -50,10 +50,13 @@ export function Sublist({
         <Disclosure id={id} tag="li" role="rowgroup" expanded={expanded}>
           <BaseList
             role="presentation"
-            jss={{
-              gap: "var(--aidos-list-gap, 0px)",
-              paddingTop: "var(--aidos-list-gap, 0px)",
-            }}
+            jss={
+              {
+                gap: "var(--aidos-list-gap, 0px)",
+                paddingTop: "var(--aidos-list-gap, 0px)",
+                "--aidos-list-indent": "8px",
+              } as Styles
+            }
           >
             {children}
           </BaseList>

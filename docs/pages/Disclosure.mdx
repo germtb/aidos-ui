@@ -1,22 +1,42 @@
-import { DisclosureDemo } from "../examples/DesktopDemo";
+import { DisclosureShowcaseDemo } from "../examples/ControlsDemo";
 
-# Disclosure and Sublist
+# Disclosure & Sublist
 
-Controlled expansion with inert closing content, an exit transition, and reduced-motion support.
+Smooth animated expand/collapse for standalone sections (`Disclosure`) and nested list groups (`Sublist`). Collapsed content becomes immediately inert and hidden from assistive technology, then unmounts after the transition.
 
-<DisclosureDemo />
+<DisclosureShowcaseDemo />
 
 ```tsx
-<Sublist label="Project" expanded={expanded} onExpandedChange={setExpanded}>
-  <ListButtonItem size="small" indent={12} headline="README.md" onClick={openReadme} />
-</Sublist>
-
-<Disclosure expanded={expanded}>
-  <TextInput aria-label="Details" />
+{/* Standalone expandable section */}
+<Button aria-expanded={open} onClick={() => setOpen(!open)}>
+  Advanced options
+</Button>
+<Disclosure expanded={open}>
+  <Field label="Max retries">
+    <TextInput value={retries} onValueChange={setRetries} />
+  </Field>
 </Disclosure>
+
+{/* Collapsible group inside List */}
+<List aria-label="Workspace sections">
+  <Sublist label="Design system" labelBold>
+    <ListButtonItem headline="Tokens" icon="sparkles" onClick={openTokens} />
+    <ListButtonItem headline="Materials" icon="sparkles" onClick={openMaterials} />
+  </Sublist>
+</List>
 ```
 
-- `Sublist` remains uncontrolled by default; `initialState.collapsed` is preserved.
-- `expanded` and `onExpandedChange` make expansion application-controlled.
-- `Disclosure` supplies only the content transition; the application supplies its trigger and `aria-expanded`/`aria-controls` relationship.
-- Closing content is immediately inert and hidden from assistive technology. It unmounts after the transition, or immediately when reduced motion is requested.
+---
+
+## Props
+
+| Component    | Prop                            | Type                         | Default  | Description                           |
+| ------------ | ------------------------------- | ---------------------------- | -------- | ------------------------------------- |
+| `Disclosure` | `expanded`                      | `boolean`                    | Required | Controls visibility and `inert` state |
+| `Sublist`    | `label`                         | `string`                     | Required | Section header text                   |
+| `Sublist`    | `labelBold`                     | `boolean`                    | `false`  | Bold section header                   |
+| `Sublist`    | `defaultExpanded`               | `boolean`                    | `true`   | Uncontrolled starting state           |
+| `Sublist`    | `expanded` / `onExpandedChange` | `boolean` / `(open) => void` | -        | Controlled expansion                  |
+
+- `Sublist` automatically indents nested items by `8px` (`--aidos-list-indent`) and inherits `<List>`’s `gap`.
+- Respects `prefers-reduced-motion` (unmounts and collapses instantly).

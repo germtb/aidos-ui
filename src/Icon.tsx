@@ -1,4 +1,4 @@
-import React, { useCallback, useSyncExternalStore } from "react";
+import React, { useCallback, useMemo, useSyncExternalStore } from "react";
 import { getIcon, getServerIcon, subscribe } from "./icons/store";
 import { BaseView } from "./BaseView";
 import { IconType } from "./IconType";
@@ -12,6 +12,7 @@ const styles = {
     " svg": {
       height: "inherit",
       width: "inherit",
+      pointerEvents: "none",
     },
   },
   xsmall: {
@@ -45,19 +46,29 @@ const styles = {
 };
 
 export interface IconProps {
-  ariaLabel?: string;
+  "aria-label"?: string;
   icon: IconType;
   size: Size;
   color: TextColor;
   jss?: JSS;
 }
 
-export function Icon({ icon, size, color, ariaLabel, jss }: IconProps) {
+export function Icon({
+  icon,
+  size,
+  color,
+  "aria-label": ariaLabel,
+  jss,
+}: IconProps) {
   // Only explicit preloads belong in SSR; lazy caches can differ across requests.
   const data = useSyncExternalStore(
     useCallback((listener) => subscribe(icon, listener), [icon]),
     () => getIcon(icon),
     () => getServerIcon(icon),
+  );
+  const markup = useMemo(
+    () => (data ? { __html: data.body } : undefined),
+    [data],
   );
   return (
     <BaseView
@@ -83,7 +94,7 @@ export function Icon({ icon, size, color, ariaLabel, jss }: IconProps) {
           viewBox={`0 0 ${data.width ?? 24} ${data.height ?? 24}`}
           aria-hidden="true"
           focusable="false"
-          dangerouslySetInnerHTML={{ __html: data.body }}
+          dangerouslySetInnerHTML={markup}
         />
       ) : (
         <span />

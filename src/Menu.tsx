@@ -19,6 +19,7 @@ import type { IconType } from "./IconType";
 import { Span } from "./Text";
 import { TooltipTrigger } from "./Tooltip";
 import { useNavigation } from "./useNavigation";
+import { useScrollFade } from "./useScrollFade";
 import { cssVar } from "./jss";
 
 const MenuContext = createContext<() => void>(() => {});
@@ -42,11 +43,15 @@ export function Menu({
     orientation: "vertical",
     autofocus: autoFocus,
   });
+  const menuRef = useScrollFade<HTMLElement>({
+    axis: "vertical",
+    ref: navigation,
+  });
   return (
     <MenuContext.Provider value={onClose ?? parentClose}>
       <Column
         {...props}
-        ref={navigation}
+        ref={menuRef}
         role="menu"
         aria-label={label}
         gap="none"

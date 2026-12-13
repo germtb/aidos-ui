@@ -21,8 +21,8 @@ export const pages: Array<Page> = [
   {
     type: "link",
     page: "Philosophy",
+    name: "Design principles",
   },
-  { type: "link", page: "Desktop", name: "Desktop laboratory" },
   { type: "link", page: "VisualSystem", name: "Visual system" },
   {
     type: "section",
@@ -34,8 +34,6 @@ export const pages: Array<Page> = [
     label: "Layout",
     content: [
       { type: "link", page: "FlexLayout" },
-      { type: "link", page: "NavigationSplitView" },
-      { type: "link", page: "AdaptiveSplitView" },
       { type: "link", page: "Workspace" },
       { type: "link", page: "Pane" },
       { type: "link", page: "Toolbar" },
@@ -59,7 +57,6 @@ export const pages: Array<Page> = [
       { type: "link", page: "ButtonGroup" },
       { type: "link", page: "Link" },
       { type: "link", page: "IconButton" },
-      { type: "link", page: "Toggle" },
       { type: "link", page: "Switch" },
       { type: "link", page: "Tabs" },
       { type: "link", page: "TabBar" },
@@ -69,6 +66,7 @@ export const pages: Array<Page> = [
     type: "section",
     label: "Inputs",
     content: [
+      { type: "link", page: "Field" },
       { type: "link", page: "Select", name: "Select (dropdown)" },
       { type: "link", page: "TextInput" },
       { type: "link", page: "InlineRename" },
@@ -107,6 +105,7 @@ export const pages: Array<Page> = [
       { type: "link", page: "Popover" },
       { type: "link", page: "Menu" },
       { type: "link", page: "SearchPalette" },
+      { type: "link", page: "Toast" },
       { type: "link", page: "Tooltip" },
     ],
   },
@@ -115,6 +114,7 @@ export const pages: Array<Page> = [
     label: "Visual indicators",
     content: [
       { type: "link", page: "Card" },
+      { type: "link", page: "Notice" },
       { type: "link", page: "Badge" },
       { type: "link", page: "ProgressBar" },
       { type: "link", page: "ProgressCircle" },
@@ -129,16 +129,10 @@ export const pages: Array<Page> = [
     type: "section",
     label: "Hooks",
     content: [
+      { type: "link", page: "Keybindings", name: "Keybindings & Kbd" },
       { type: "link", page: "useCookie" },
       { type: "link", page: "useNavigation" },
-      { type: "link", page: "useKeyboard" },
       { type: "link", page: "useRefEffect" },
-      { type: "link", page: "usePromise" },
     ],
-  },
-  {
-    type: "section",
-    label: "Utils",
-    content: [{ type: "link", page: "Hashing" }],
   },
 ];

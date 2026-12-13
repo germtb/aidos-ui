@@ -2,105 +2,62 @@ import { WorkspaceDemo } from "../examples/WorkspaceDemo";
 
 # Workspace
 
-A bounded application frame with an optional **48px rail**, **240px navigation channel**, and main surface.
-
-## Interactive example
-
-Browse files, reorder tabs, and leave a note. Use the navigation and inspector toggles to change the layout without losing your work.
+The application shell: an optional **48px rail**, **240px left navigation**, main content area, and optional **right panel**—with stationary toggles (`0px` shift), `⌘B` / `⌘⇧B` keybindings, full-width mobile panels, and touch swipes.
 
 <WorkspaceDemo />
 
-## Composition
-
 ```tsx
 <Workspace
-  navigationTitle="Atlas"
-  rail={({ showNavigation }) => (
-    <TabBar
-      variant="rail"
-      tabs={views.map((view) => ({
-        ...view,
-        onClick: () => {
-          selectView(view.id);
-          showNavigation();
-        },
-      }))}
-    />
-  )}
-  navigation={({ dismissNavigation }) => (
-    <Pane padding="medium">
-      <FileList
-        onSelect={(file) => {
-          selectFile(file);
-          dismissNavigation();
-        }}
-      />
-    </Pane>
-  )}
+  navigationTitle="Studio"
+  navigation={sidebar}
+  panelTitle="Details"
+  panel={inspector}
 >
-  <AdaptiveSplitView panelTitle="Inspector" panel={inspector}>
-    <Pane header={<Toolbar variant="pane" headline="Document" />}>
-      {document}
+  {({ panelToggle }) => (
+    <Pane
+      overlay="both"
+      header={
+        <Toolbar variant="floating" actions={panelToggle}>
+          <Tabs variant="document" {...tabs} />
+        </Toolbar>
+      }
+      footer={
+        <Composer material="glass" glassThickness="thick" {...composer} />
+      }
+    >
+      {content}
     </Pane>
-  </AdaptiveSplitView>
+  )}
 </Workspace>
 ```
 
-- Give the workspace a bounded height. It fills the available space.
-- The channel docks when at least 820px is available, plus 48px when a rail is present.
-- One toggle shows or hides the channel without removing the rail. It docks on wide layouts and floats on narrow ones; there is no separate pinning mode.
-- Main content fills the workspace directly rather than wrapping inside a second card. The navigation channel sits beside it when docked and animates in and out smoothly on narrow displays.
-- Floating navigation stays within the viewport, including inside a scrolling page.
-- Floating navigation uses a native modal dialog containing both the rail and channel, so the same toggle remains usable. Outside interaction and Escape dismiss it, focus returns to the opener, and nested Aidos popovers remain usable.
-- A focused channel stays open when the window narrows. Otherwise the document takes priority. Explicitly closing the channel is remembered across resizing.
-- Channel and main content stay mounted through layout changes. The application owns navigation selection, drafts, and persistence.
-- Use `navigationOpen` with `onNavigationOpenChange` to own channel visibility. Controlled visibility survives resizing; the shell still switches between docked and floating layouts. Omit `navigationOpen` for automatic responsive visibility.
-- `rail`, `navigation`, and `children` accept nodes or functions receiving `showNavigation` and `dismissNavigation`. Dismiss only closes floating navigation; file selection does not hide a docked channel.
-- Omit either navigation level when it is not needed. Without a rail, the navigation toggle stays pinned in place while `--aidos-header-leading-inset` reserves room inside headers (including `Toolbar variant="pane"`).
-- `navigationToggleMaterial="glass"` gives the collapsed standalone toggle a floating glass pill.
-- `navigationMaterial="glass"` diffuses the surface behind the channel. The default is `"solid"`; content, scrolling, and dismissal stay unchanged.
-- `navigationTitle` defaults to “Navigation”. `jss` and ordinary view attributes customize the frame.
+---
 
-`NavigationSplitView` remains available for page layouts with compact/bottom navigation.
+## Props
 
-## Documentation layout
+| Prop                                        | Type                                   | Default        | Description                                                                                    |
+| ------------------------------------------- | -------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| `navigation`                                | `ReactNode \| (controls) => ReactNode` | -              | Left `240px` channel (docked ≥ `820px`, full-width drawer below)                               |
+| `navigationTitle`                           | `string`                               | `"Navigation"` | Heading and accessible name for navigation                                                     |
+| `navigationOpen` / `onNavigationOpenChange` | `boolean` / `(open) => void`           | Auto           | Controlled navigation visibility                                                               |
+| `navigationToggleMaterial`                  | `"none" \| "glass"`                    | `"none"`       | Floating glass pill for standalone collapsed toggle                                            |
+| `navigationMaterial`                        | `"solid" \| "glass"`                   | `"solid"`      | Channel surface material                                                                       |
+| `rail`                                      | `ReactNode \| (controls) => ReactNode` | -              | Optional `48px` primary rail (`TabBar variant="rail"`)                                         |
+| `panel`                                     | `ReactNode \| (controls) => ReactNode` | -              | Optional right inspector pane (split when wide, full-width takeover below)                     |
+| `panelTitle`                                | `string`                               | `"Details"`    | Right panel heading and accessible name                                                        |
+| `panelWidth` / `panelMinContentWidth`       | `number \| string` / `number`          | `320` / `560`  | Split sizing and takeover breakpoint                                                           |
+| `panelOpen` / `onPanelOpenChange`           | `boolean` / `(open) => void`           | Auto           | Controlled right panel visibility                                                              |
+| `titleBarInset`                             | `boolean \| number`                    | `false`        | Reserves macOS Electron traffic-light space (`84px` when `true`) + drag region                 |
+| `children`                                  | `ReactNode \| (controls) => ReactNode` | Required       | Main working surface; receives `{ showNavigation, dismissNavigation, panelToggle, showPanel }` |
 
-The documentation site uses the same shell without a rail, document tabs, or an inspector. It removes the outer frame decoration so content fills the viewport directly. `Workspace` owns navigation; its content can be any view.
+---
 
-```tsx
-<Workspace
-  navigationTitle="Aidos UI"
-  navigationToggleMaterial="glass"
-  navigation={navigation}
-  jss={{
-    border: 0,
-    borderRadius: 0,
-  }}
->
-  <Pane
-    header={
-      <Toolbar variant="pane" headline="Documentation" actions={actions} />
-    }
-  >
-    {article}
-  </Pane>
-</Workspace>
-```
+## Behavior
 
-Routing, search, anchor links, and reading-position restoration remain application concerns.
+- **Full-bleed by default:** fills its bounded container cleanly (`border: 0`, `borderRadius: 0`). Add a border via `jss` for embedded previews.
+- **Stationary toggles:** both left (`⌘B`) and right (`⌘⇧B`) toggles stay at the exact same pixel and size across open, closed, wide, and narrow states.
+- **Touch swipes:** swipe right/left on touch devices to open and close the left navigation and right panel.
+- **Preserved state:** navigation, main content, and right panel remain mounted across layout transitions so drafts and scroll positions stay intact.
+- **macOS Electron titlebar:** pass `titleBarInset={isMac && !isFullScreen}` with `BrowserWindow` `{ titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 21 } }`.
 
-## Overlay headers and composers
-
-Use `Pane overlay="header"`, `"footer"`, or `"both"` to let content scroll beneath those slots. Their measured heights reserve space at the start/end and guide focus scrolling, including when a composer grows. Inline placement remains the default.
-
-```tsx
-<Pane
-  overlay="both"
-  header={<Tabs variant="document" tabMaterial="glass" {...tabsProps} />}
-  footer={<Composer material="glass" {...composerProps} />}
->
-  {messages}
-</Pane>
-```
-
-[Try the glass workspace](/VisualSystem#workspace-in-context).
+See also [Studio workspace](/VisualSystem#studio-workspace) and [Repository client](/VisualSystem#repository-client).

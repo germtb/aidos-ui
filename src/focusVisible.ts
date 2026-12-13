@@ -1,6 +1,33 @@
 export const focusVisible =
   ":focus-visible:not(:where([data-aidos-pointer-focus] *))";
 
+export function focusQuietly(element: HTMLElement | null | undefined) {
+  if (!element) return;
+  const quiet = document.documentElement.hasAttribute(
+    "data-aidos-pointer-focus",
+  );
+  if (quiet) element.setAttribute("data-aidos-quiet-focus", "");
+  element.focus({ preventScroll: true });
+  if (quiet) element.removeAttribute("data-aidos-quiet-focus");
+}
+
+export function restorePanelFocus(
+  target: HTMLElement | null | undefined,
+  fallback?: HTMLElement | null,
+) {
+  if (
+    target?.isConnected &&
+    !target.matches(":disabled") &&
+    !target.closest("[hidden], [inert]") &&
+    target.getClientRects().length &&
+    getComputedStyle(target).visibility !== "hidden"
+  ) {
+    focusQuietly(target);
+  } else {
+    focusQuietly(fallback);
+  }
+}
+
 const textEditable =
   'textarea, input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=hidden]), [contenteditable="true"]';
 const navKey =

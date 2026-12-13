@@ -54,7 +54,7 @@ export function ControlsShowcase() {
           body="Every component remains adjustable through typed props and JSS composition."
           headlineBold
         />
-        <List ariaLabel="Library defaults" navigation={false} gap="medium">
+        <List aria-label="Library defaults" navigation={false} gap="medium">
           <ListItem
             headline="Keyboard navigation"
             headlineColor="secondary"

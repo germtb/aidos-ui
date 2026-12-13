@@ -10,14 +10,14 @@ type StaticCheckboxProps = {
   icon?: IconType;
 };
 
-export const sizes = {
-  xsmall: 20,
-  small: 24,
-  medium: 32,
-  large: 40,
-  xlarge: 48,
-  xxlarge: 56,
-  xxxlarge: 64,
+export const sizes: Record<Size, number> = {
+  xsmall: 12,
+  small: 14,
+  medium: 16,
+  large: 20,
+  xlarge: 24,
+  xxlarge: 28,
+  xxxlarge: 32,
 };
 
 export function StaticCheckbox({
@@ -25,68 +25,59 @@ export function StaticCheckbox({
   size,
   icon = "check",
 }: StaticCheckboxProps) {
-  const control = sizes[size] / 2 + 4;
+  const control = sizes[size];
   return (
     <BaseView
       aria-hidden
+      data-aidos-checkbox
       jss={{
         display: "grid",
         placeItems: "center",
         flexShrink: 0,
-        height: sizes[size],
-        width: sizes[size],
+        height: control,
+        width: control,
+        borderRadius: Math.max(4, Math.round(control / 4)),
+        border: "1px solid transparent",
+        borderColor: checked
+          ? cssVar("--background-button-primary")
+          : "color-mix(in srgb, var(--primary-text) 40%, transparent)",
+        backgroundColor: checked
+          ? cssVar("--background-button-primary")
+          : "transparent",
+        color: cssVar("--light-text"),
+        "@media (forced-colors: active)": {
+          backgroundColor: checked ? "Highlight" : "Canvas",
+          borderColor: checked ? "Highlight" : "ButtonText",
+          color: "HighlightText",
+        },
       }}
     >
-      <BaseView
-        data-aidos-checkbox
-        jss={{
-          display: "grid",
-          placeItems: "center",
-          height: control,
-          width: control,
-          borderRadius: Math.round(control / 5),
-          border: "1px solid transparent",
-          borderColor: checked
-            ? cssVar("--background-button-primary")
-            : "color-mix(in srgb, var(--primary-text) 50%, transparent)",
-          backgroundColor: checked
-            ? cssVar("--background-button-primary")
-            : "transparent",
-          color: cssVar("--light-text"),
-          "@media (forced-colors: active)": {
-            backgroundColor: checked ? "Highlight" : "Canvas",
-            borderColor: checked ? "Highlight" : "ButtonText",
-            color: "HighlightText",
-          },
-        }}
-      >
-        {checked &&
-          (icon === "check" ? (
-            <svg
-              width={control - 2}
-              height={control - 2}
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="m3.5 8 3 3 6-6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          ) : (
-            <Icon
-              size="small"
-              color="inherit"
-              icon={icon}
-              jss={{ width: control - 4, height: control - 4 }}
+      {checked &&
+        (icon === "check" ? (
+          <svg
+            width={control - 2}
+            height={control - 2}
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m3.5 8 3 3 6-6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-          ))}
-      </BaseView>
+          </svg>
+        ) : (
+          <Icon
+            size="small"
+            color="inherit"
+            icon={icon}
+            jss={{ width: control - 4, height: control - 4 }}
+          />
+        ))}
     </BaseView>
   );
 }

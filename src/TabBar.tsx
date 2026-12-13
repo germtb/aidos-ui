@@ -1,16 +1,27 @@
 import { focusVisible } from "./focusVisible";
-import React from "react";
+import React, { useCallback } from "react";
 
 import { BaseButton } from "./BaseButton";
 import { BaseLink } from "./BaseLink";
 import { BaseView } from "./BaseView";
+import { glass } from "./glass";
 import { Icon } from "./Icon";
 import { FlexLayout, FlexLayoutProps } from "./FlexLayout";
+import { slidingIndicatorBaseJSS } from "./segmentedStyles";
 import type { Tab } from "./Tabs";
 import { Text } from "./Text";
 import { Tooltip } from "./Tooltip";
 import { useNavigation } from "./useNavigation";
-import { JSS, Padding, Size, TextColor, cssVar, getMaterial } from "./jss";
+import { useSlidingIndicator } from "./useSlidingIndicator";
+import {
+  JSS,
+  Padding,
+  Size,
+  TextColor,
+  cssVar,
+  getMaterial,
+  toClassnames,
+} from "./jss";
 
 export type TabBarVariant = "default" | "floating" | "rail";
 
@@ -31,15 +42,19 @@ const styles: { [key: string]: JSS } = {
     backgroundColor: cssVar("--nav-bar"),
   },
   floating: [
-    getMaterial("aurora"),
+    glass("thick"),
     {
       borderRadius: cssVar("--border-radius-xl"),
-      boxShadow: cssVar("--shadow-md"),
     },
   ],
   rail: { width: 48 },
-  railBar: { width: "100%", gap: 4, padding: "4px 6px" },
-  railItem: { width: 36, height: 36, padding: 0, borderRadius: 10 },
+  railBar: { width: "100%", gap: 4, padding: "4px 9px", alignItems: "center" },
+  railItem: {
+    width: 30,
+    height: 30,
+    padding: 0,
+    borderRadius: cssVar("--border-radius-m"),
+  },
   horizontal: {
     width: "100%",
   },
@@ -50,6 +65,10 @@ const styles: { [key: string]: JSS } = {
   horizontalBar: {
     width: "100%",
     minHeight: cssVar("--nav-bar-height"),
+  },
+  floatingBar: {
+    padding: 4,
+    gap: 2,
   },
   verticalBar: {
     minWidth: cssVar("--nav-bar-height"),
@@ -73,6 +92,8 @@ const styles: { [key: string]: JSS } = {
     top: 0,
   },
   item: {
+    position: "relative",
+    zIndex: 1,
     borderRadius: cssVar("--border-radius-l"),
     justifyContent: "center",
     textDecoration: "none",
@@ -117,10 +138,44 @@ export const TabBar = React.forwardRef(function TabBar(
 ) {
   const horizontal = direction === "row";
   const selectedIndex = tabs.findIndex((tab) => tab.selected === true);
-  const root = useNavigation({
+  const navRef = useNavigation({
     initialIndex: selectedIndex === -1 ? 0 : selectedIndex,
     orientation: horizontal ? "horizontal" : "vertical",
   });
+  const canSwipeSelect = !tabs.some((tab) => tab.href != null);
+  const { ref: slideRef, indicatorRef } = useSlidingIndicator({
+    enabled: selectedIndex >= 0,
+    itemSelector: "[data-aidos-tabbar-item]",
+    selectedIndex,
+    count: tabs.length,
+    orientation: horizontal ? "horizontal" : "vertical",
+    onSelectIndex: canSwipeSelect
+      ? (index) => {
+          const target = tabs[index];
+          if (target && index !== selectedIndex) target.onClick?.();
+        }
+      : undefined,
+  });
+  const root = useCallback(
+    (element: HTMLElement | null) => {
+      navRef(element);
+      slideRef(element);
+    },
+    [navRef, slideRef],
+  );
+  const indicatorJSS: JSS = {
+    ...slidingIndicatorBaseJSS,
+    backgroundColor: cssVar("--light-highlight"),
+    borderRadius:
+      variant === "rail"
+        ? cssVar("--border-radius-m")
+        : variant === "default"
+          ? 0
+          : cssVar("--border-radius-l"),
+    "@media (forced-colors: active)": {
+      border: "1px solid Highlight",
+    },
+  };
 
   return (
     <BaseView
@@ -143,36 +198,51 @@ export const TabBar = React.forwardRef(function TabBar(
         {...otherProps}
         direction={direction}
         align={align}
-        jss={
+        jss={[
+          {
+            position: "relative",
+            overflow: "hidden",
+            borderRadius: "inherit",
+            "[data-aidos-scrubbing]": { cursor: "grabbing" },
+            "[data-aidos-sliding] [data-aidos-tabbar-item]": {
+              backgroundColor: "transparent",
+            },
+          },
           variant === "rail"
             ? styles.railBar
             : horizontal
-              ? styles.horizontalBar
-              : styles.verticalBar
-        }
+              ? [
+                  styles.horizontalBar,
+                  variant === "floating" && styles.floatingBar,
+                ]
+              : [
+                  styles.verticalBar,
+                  variant === "floating" && styles.floatingBar,
+                ],
+        ]}
       >
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          data-aidos-tab-indicator=""
+          className={toClassnames(indicatorJSS)}
+        />
         {tabs.map((tab) => {
           const { label, icon, href, onClick } = tab;
           const selected = tab.selected === true;
-          const color: TextColor =
-            variant === "rail"
-              ? selected
-                ? "light"
-                : "primary"
-              : selected
-                ? "highlight"
-                : "secondary";
+          const color: TextColor = selected ? "highlight" : "secondary";
           const tabJSS: JSS = [
             styles.item,
+            canSwipeSelect && {
+              touchAction: horizontal ? "pan-y" : "pan-x",
+            },
             horizontal ? styles.horizontalItem : styles.verticalItem,
             variant === "default" && styles.defaultItem,
             variant === "floating" &&
               horizontal &&
               styles.floatingHorizontalItem,
             selected && {
-              backgroundColor: cssVar(
-                variant === "rail" ? "--highlight" : "--light-highlight",
-              ),
+              backgroundColor: cssVar("--light-highlight"),
             },
             variant === "rail" && styles.railItem,
             typeof jssTab === "function" ? jssTab({ selected }) : jssTab,
@@ -187,7 +257,18 @@ export const TabBar = React.forwardRef(function TabBar(
               {variant === "rail" && !icon && (
                 <Text color={color}>{label.slice(0, 1)}</Text>
               )}
-              {icon && <Icon icon={icon} size={iconSize} color={color} />}
+              {icon && (
+                <Icon
+                  icon={icon}
+                  size={iconSize}
+                  color={color}
+                  jss={
+                    variant === "rail" && iconSize === "medium"
+                      ? { width: 16, height: 16 }
+                      : undefined
+                  }
+                />
+              )}
               {variant !== "rail" && (
                 <Text size={labelSize} color={color} ellipsis={true}>
                   {labelRenderer ? labelRenderer(label) : label}
@@ -199,6 +280,7 @@ export const TabBar = React.forwardRef(function TabBar(
           const item =
             href != null ? (
               <BaseLink
+                data-aidos-tabbar-item=""
                 href={href}
                 onClick={onClick}
                 aria-label={variant === "rail" ? label : undefined}
@@ -212,6 +294,7 @@ export const TabBar = React.forwardRef(function TabBar(
               </BaseLink>
             ) : (
               <BaseButton
+                data-aidos-tabbar-item=""
                 onClick={() => onClick?.()}
                 aria-label={variant === "rail" ? label : undefined}
                 aria-current={selected ? "page" : undefined}

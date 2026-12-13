@@ -1,20 +1,38 @@
+import { PaneDemo } from "../examples/LayoutDemo";
+
 # Pane
 
-A non-scrolling header and footer around independently scrolling content. No surface tint or reading-pane focus ring.
+A bounded scroll container with optional pinned or floating glass `header` and `footer` slots.
+
+<PaneDemo />
 
 ```tsx
 <Pane
-  header={<Toolbar variant="pane" headline="Review" actions={actions} />}
-  footer={<Composer value={draft} onValueChange={setDraft} onSubmit={submit} />}
+  overlay="both"
+  header={
+    <Toolbar variant="floating" actions={actions}>
+      <Tabs variant="document" {...tabs} />
+    </Toolbar>
+  }
+  footer={<Composer material="glass" glassThickness="thick" {...composer} />}
 >
-  {discussion}
+  {messages}
 </Pane>
 ```
 
-- Fills a bounded flex column; use inside `Workspace` or `AdaptiveSplitView`.
-- Body padding defaults to `"xlarge"`. Use `padding="none"` for an editor or nested panes.
-- `scroll={false}` lets nested panes own scrolling.
-- `ref` and `onScroll` target the **body**; other view attributes and `jss` target the root.
-- `hidden` keeps all content mounted, including drafts and scroll position.
-- The footer has a divider and minimum height of 28px. Padding belongs to its content.
-- The body stays out of the Tab order. Interactive descendants retain their normal focus behavior.
+---
+
+## Props
+
+| Prop      | Type                             | Default    | Description                                                        |
+| --------- | -------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `header`  | `ReactNode`                      | -          | Top slot (inline by default, or absolute over body with `overlay`) |
+| `footer`  | `ReactNode`                      | -          | Bottom slot (`28px` min-height, divider when inline)               |
+| `overlay` | `"header" \| "footer" \| "both"` | -          | Lets body scroll behind slots while reserving measured padding     |
+| `padding` | `Padding`                        | `"xlarge"` | Body padding (`"none"` for full-bleed editors or nested panes)     |
+| `scroll`  | `boolean`                        | `true`     | Enables independent body scrolling + soft vertical fade edges      |
+| `hidden`  | `boolean`                        | -          | Keeps drafts and scroll position mounted while hidden              |
+
+- `ref` and `onScroll` attach to the scrollable **body**; other HTML attributes and `jss` attach to the root.
+- Scrollable edges without an `overlay` automatically fade with an `18px` alpha mask once scrolled.
+- The body stays out of the Tab order (`tabIndex={-1}`, `outline: none`) while interactive descendants keep normal focus.

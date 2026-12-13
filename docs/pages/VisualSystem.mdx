@@ -2,6 +2,10 @@ import { Button } from "../../src/Button";
 import { Card } from "../../src/Card";
 import { Column } from "../../src/Column";
 import { GlassWorkspaceDemo } from "../examples/GlassWorkspaceDemo";
+import { MobileAppDemo } from "../examples/MobileAppDemo";
+import { PlannerWorkspaceDemo } from "../examples/PlannerWorkspaceDemo";
+import { RepositoryWorkspaceDemo } from "../examples/RepositoryWorkspaceDemo";
+import { WorkspaceDemo } from "../examples/WorkspaceDemo";
 import { Row } from "../../src/Row";
 import { TextPairing } from "../../src/TextPairing";
 import {
@@ -9,27 +13,56 @@ import {
   ComposerStyleDemo,
   GlassMaterialDemo,
   ListStyleDemo,
-  SwitchStyleDemo,
   TabBarStyleDemo,
   TabsStyleDemo,
   TextInputStyleDemo,
 } from "../examples/VisualSystemDemo";
 
-# Visual system laboratory
+# Visual system
 
-Compare Aidos's surfaces, materials, inputs, navigation, and controls. Each example uses library components and public props. Use the documentation theme toggle to compare light and dark appearances.
-
-The [Desktop laboratory](/Desktop) covers additional workflows, menus, and palettes.
+Full composed workspaces built from default Aidos props with zero custom CSS, followed by narrower comparisons of surfaces, materials, and controls. Use the theme toggle to compare light and dark appearances.
 
 ---
 
-## Workspace in context
+## Studio workspace
 
-Scroll the conversation: content continues **under the shared glass header and composer**. The sidebar stays solid. Selection is a flat tint, not an outlined field. When navigation is collapsed, its toggle joins the same rounded rail and aligns with the other header controls.
+Scroll the conversation: content continues **under the shared glass header and composer**. The sidebar stays solid, selection uses a flat tint, and the inspector exercises `Field`, `Select`, `Checkbox`, `Badge`, `Notice`, `Kbd`, and `Toast`.
 
 <GlassWorkspaceDemo />
 
 `Pane overlay="both"` keeps the full reading surface behind its header and footer, while measuring their heights so the first and last content remain reachable.
+
+---
+
+## Code review workspace
+
+A four-column desktop shell (`rail` + `navigation` + document `Tabs` with reorder/close + right `panel` inspector) demonstrating density separation: aligned top chrome (`cy: 29px`), compact rail/sidebar/inspector chrome, and generous reading room for the main document.
+
+<WorkspaceDemo />
+
+---
+
+## Repository client
+
+An encrypted repository workspace demonstrating integrated macOS window controls (`titleBarInset`), `Toolbar variant="floating"`, aligned `30px` segmented `Tabs` / `TextInput icon="search"` / `Button`, `TextPairing align="center"`, `Text mono`, `Notice`, and `Toast`. Switch between **Pull Requests** and **Team & Security**.
+
+<RepositoryWorkspaceDemo />
+
+---
+
+## Release planner
+
+A desktop planning and scheduling shell exercising `Table`, `DateInput`, `TimeInput`, `Calendar`, `TextArea`, `RangeInput`, `Switch`, `ButtonGroup`, `Disclosure`, `InlineRename`, `Popover`, `Modal`/`Dialog`, `SearchPalette`, `ListHeaderItem`, `ListDivider`, and `ContextualActions`.
+
+<PlannerWorkspaceDemo />
+
+---
+
+## Mobile companion
+
+A `390px` mobile shell pairing `Pane overlay="both"`, `Toolbar variant="floating"`, and `TabBar variant="floating"` across Inbox, Plan, and Settings tabs.
+
+<MobileAppDemo />
 
 ---
 
@@ -96,30 +129,13 @@ The default card is the baseline. Tonal cards separate content through color, fl
 
 ## Materials
 
-Materials describe a surface's appearance independently from its role. Atmospheric presets add a tint; glass shares one treatment for diffusion, highlights, and elevation across components. All treatments follow light and dark themes.
+Materials describe a surface's appearance independently from its role: `"gradient"` (customizable via `--material-gradient`) and `"glass"` (refractive diffusion with adjustable thickness). Both follow light and dark themes.
 
 <Row gap="large" align="stretch" wrap>
-  <Card grow basis={400} material="aurora">
+  <Card grow basis={400} material="gradient">
     <TextPairing
-      headline="Aurora"
-      body="Diffuse blue-green light"
-      headlineBold
-    />
-  </Card>
-  <Card grow basis={400} material="dawn">
-    <TextPairing
-      headline="Dawn"
-      body="Pale sky, peach, and restrained gold"
-      headlineBold
-    />
-  </Card>
-  <Card grow basis={400} material="mist">
-    <TextPairing headline="Mist" body="Neutral, milky diffusion" headlineBold />
-  </Card>
-  <Card grow basis={400} material="twilight">
-    <TextPairing
-      headline="Twilight"
-      body="Deep indigo with fading violet warmth"
+      headline="Gradient"
+      body="Customizable atmospheric wash (--material-gradient)"
       headlineBold
     />
   </Card>
@@ -131,8 +147,7 @@ Materials describe a surface's appearance independently from its role. Atmospher
 - **Thick:** 80% light/dark tint, 12px blur, and a softer shadow; suited to desktop bars over text.
 - Reduced motion keeps highlights still. Reduced transparency and forced colors replace glass with an opaque surface.
 
-<details>
-<summary>Using glass</summary>
+### Using glass
 
 Use `material="glass"` on standard components. Their geometry, selection, and focus behavior stay intact; the shared material supplies tint, refraction, highlights, and shadow.
 
@@ -151,13 +166,11 @@ import { Box, glass } from "aidos-ui";
 <Box jss={glass("regular")}>{content}</Box>
 ```
 
-`Button`, `IconButton`, `Card`, `TextInput`, `List`, `Tabs`, and `TabBar` accept `material="glass"`. List rows retain their ordinary styling. `Tabs tabMaterial="glass"` applies glass to individual tabs instead of the strip. Switches use glass by default.
+`Button`, `IconButton`, `Card`, `TextInput`, `List`, `Tabs`, and `TabBar` accept `material="glass"`. List rows retain their ordinary styling. `Tabs tabMaterial="glass"` applies glass to individual tabs instead of the strip.
 
 Append JSS overrides after `glass()` when needed. Changing material keeps the same mounted surface and refs. `Composer material="glass"` uses the same helper; `glassThickness` defaults to `"thin"`.
 
 The refraction map is adapted from [Shu Ding's liquid-glass](https://github.com/shuding/liquid-glass) under the MIT license. Browsers without SVG backdrop filters retain the CSS blur.
-
-</details>
 
 ---
 
@@ -188,23 +201,6 @@ Default and glass fields share the same dimensions and soft accent-colored focus
   <Card grow basis={320} variant="tonal" padding="large" gap="large">
     <TextPairing headline="Glass" headlineBold />
     <ActionStyleDemo glass />
-  </Card>
-</Row>
-
----
-
-## Switches
-
-Switches use glass by default, sharing the composer’s surface treatment. The solid option retains the same on-state tint, thumb, and keyboard behavior.
-
-<Row gap="large" align="stretch" wrap>
-  <Card grow basis={320} variant="tonal" padding="large" gap="large">
-    <TextPairing headline="Solid" headlineBold />
-    <SwitchStyleDemo />
-  </Card>
-  <Card grow basis={320} variant="tonal" padding="large" gap="large">
-    <TextPairing headline="Glass (default)" headlineBold />
-    <SwitchStyleDemo glass />
   </Card>
 </Row>
 

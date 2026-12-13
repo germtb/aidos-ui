@@ -31,7 +31,7 @@ function Example({
           <Icon
             key={index}
             icon={icon}
-            ariaLabel={icon}
+            aria-label={icon}
             size="medium"
             color="primary"
           />

@@ -42,7 +42,7 @@ export function Prose({ jss, ...props }: BaseViewProps) {
             color: "var(--secondary-text)",
           },
           " code": {
-            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            fontFamily: "var(--font-mono)",
             fontSize: "0.92em",
             padding: "1px 4px",
             borderRadius: 4,

@@ -69,9 +69,10 @@ export function TextPairing({
     >
       <Row
         align="center"
+        justify={align === "center" ? "center" : undefined}
         gap="small"
         jss={{
-          textAlign: "start",
+          textAlign: align === "center" ? "center" : "start",
           minWidth: 0,
         }}
       >
@@ -85,9 +86,10 @@ export function TextPairing({
       {body && (
         <Row
           align="center"
+          justify={align === "center" ? "center" : undefined}
           jss={{
             marginTop: cssVar("--spacing-xs"),
-            textAlign: "start",
+            textAlign: align === "center" ? "center" : "start",
           }}
         >
           <Text ellipsis={bodyEllipsis} color={bodyColor} size={bodySize}>

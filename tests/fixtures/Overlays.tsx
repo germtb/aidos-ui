@@ -28,7 +28,7 @@ function SubmenuFixture() {
   const [choice, setChoice] = useState("one");
   return (
     <PopoverTrigger
-      ariaLabel="Settings pages"
+      aria-label="Settings pages"
       content={({ close }) => (
         <Column gap="small" jss={{ width: 300, maxWidth: "100%" }}>
           <TextInput aria-label="Settings filter" defaultValue="" />
@@ -128,7 +128,7 @@ function Fixture() {
         <SubmenuFixture />
         <div style={{ position: "fixed", bottom: 20, right: 20 }}>
           <PopoverTrigger
-            ariaLabel="Folder picker"
+            aria-label="Folder picker"
             placement="top"
             align="end"
             content={({ close }) => (
@@ -238,7 +238,7 @@ function Fixture() {
             <Button color="secondary">Commit title</Button>
           </Tooltip>
           <PopoverTrigger
-            ariaLabel="Options"
+            aria-label="Options"
             content={<span>Update {count}</span>}
           >
             {({ toggle, expanded }) => (

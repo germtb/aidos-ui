@@ -6,7 +6,7 @@ import { Material, desktop, laptop, mobile, tablet } from "../../../src/jss";
 export function PreviewFrame({
   children,
   header,
-  headerMaterial = "aurora",
+  headerMaterial = "gradient",
   height,
   maxWidth,
   desktopOnly = false,

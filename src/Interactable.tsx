@@ -25,7 +25,7 @@ const styles = {
     },
     [focusVisible]: {
       outline: `2px solid ${cssVar("--outline")}`,
-      outlineOffset: 2,
+      outlineOffset: 1,
     },
   },
   primary: {

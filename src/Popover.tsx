@@ -1,4 +1,4 @@
-import { focusVisible } from "./focusVisible";
+import { focusQuietly, focusVisible } from "./focusVisible";
 import React, {
   useCallback,
   useId,
@@ -12,6 +12,7 @@ import { PopoverNavigationContext } from "./popoverNavigation";
 import { BaseView } from "./BaseView";
 import { Card } from "./Card";
 import { useRefEffect } from "./useRefEffect";
+import { useScrollFade } from "./useScrollFade";
 import {
   useFloatingPosition,
   type Placement,
@@ -81,7 +82,7 @@ export function Popover({
           element.contains(document.activeElement) &&
           previous.current?.isConnected
         )
-          previous.current.focus({ preventScroll: true });
+          focusQuietly(previous.current);
       };
     }, []),
   );
@@ -194,12 +195,9 @@ export function Popover({
   );
 }
 
-export interface PopoverTriggerProps<Input = object> {
-  PopoverComponent?: (
-    props: { close: () => void } & Input,
-  ) => React.JSX.Element;
-  content?: ReactNode | ((props: { close: () => void }) => ReactNode);
-  ariaLabel?: string;
+export interface PopoverTriggerProps {
+  content: ReactNode | ((props: { close: () => void }) => ReactNode);
+  "aria-label"?: string;
   placement?: Placement;
   align?: OverlayAlign;
   role?: "dialog" | "presentation";
@@ -210,16 +208,15 @@ export interface PopoverTriggerProps<Input = object> {
   shrink?: boolean;
   tag?: keyof HTMLElementTagNameMap;
   children: (props: {
-    toggle: (input?: Input) => void;
+    toggle: () => void;
     expanded: boolean;
     id: string;
   }) => React.JSX.Element;
 }
 
-export function PopoverTrigger<Input = object>({
-  PopoverComponent,
+export function PopoverTrigger({
   content,
-  ariaLabel,
+  "aria-label": ariaLabel,
   placement = "bottom",
   align = "start",
   role = "dialog",
@@ -229,14 +226,15 @@ export function PopoverTrigger<Input = object>({
   shrink,
   tag,
   children,
-}: PopoverTriggerProps<Input>) {
-  const [open, setOpen] = useState<{ element?: ReactNode }>(null);
+}: PopoverTriggerProps) {
+  const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLElement>(null);
   const surface = useRef<HTMLElement>(null);
   const pointerOpen = useRef(false);
   const id = useId();
-  const close = useCallback(() => setOpen(null), []);
+  const close = useCallback(() => setOpen(false), []);
   const position = useFloatingPosition(anchor, placement, align, close);
+  const scrollFade = useScrollFade<HTMLDivElement>({ axis: "vertical" });
   const mount = useCallback(
     (element: HTMLDivElement | null) => {
       surface.current = element;
@@ -244,14 +242,9 @@ export function PopoverTrigger<Input = object>({
     },
     [position],
   );
-  const toggle = (input?: Input) => {
+  const toggle = () => {
     if (open || pointerOpen.current) close();
-    else
-      setOpen({
-        element: PopoverComponent ? (
-          <PopoverComponent {...input} close={close} />
-        ) : null,
-      });
+    else setOpen(true);
     pointerOpen.current = false;
   };
   return (
@@ -263,10 +256,10 @@ export function PopoverTrigger<Input = object>({
       jss={[{ display: "inline-block", minWidth: 0 }, jss]}
       onPointerDown={(event) => {
         if (!surface.current?.contains(event.target as Node))
-          pointerOpen.current = Boolean(open);
+          pointerOpen.current = open;
       }}
     >
-      {children({ toggle, expanded: open != null, id })}
+      {children({ toggle, expanded: open, id })}
       {open &&
         createPortal(
           <div
@@ -287,9 +280,10 @@ export function PopoverTrigger<Input = object>({
                 width: "max-content",
                 maxWidth: "var(--aidos-overlay-width, calc(100vw - 24px))",
                 maxHeight: "var(--aidos-overlay-height, calc(100dvh - 24px))",
-                overflow: "auto",
+                overflow: "hidden",
                 background: "var(--overlay-background)",
                 color: "var(--primary-text)",
+                pointerEvents: "auto",
                 borderRadius:
                   "calc(var(--border-radius-s) + var(--spacing-s) + 1px)",
                 " [data-aidos-popover]": { boxShadow: "none" },
@@ -297,13 +291,18 @@ export function PopoverTrigger<Input = object>({
               jssDialog,
             ])}
           >
-            {content != null ? (
+            <div
+              ref={scrollFade}
+              style={{
+                overflow: "auto",
+                minHeight: 0,
+                maxHeight: "inherit",
+              }}
+            >
               <Popover close={close}>
                 {typeof content === "function" ? content({ close }) : content}
               </Popover>
-            ) : (
-              open.element
-            )}
+            </div>
           </div>,
           anchor.current.closest("dialog[open], [popover]") ?? document.body,
         )}

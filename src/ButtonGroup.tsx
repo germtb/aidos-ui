@@ -1,15 +1,18 @@
+import { useCallback } from "react";
 import { BaseButton } from "./BaseButton";
 import { Icon } from "./Icon";
 import { IconType } from "./IconType";
-import { JSS, cssVar } from "./jss";
+import { JSS, cssVar, toClassnames } from "./jss";
 import { Row } from "./Row";
 import {
   segmentedGroupJSS,
   segmentedItemJSS,
   segmentedPadding,
+  slidingSegmentedIndicatorJSS,
 } from "./segmentedStyles";
 import { Text } from "./Text";
 import { useNavigation } from "./useNavigation";
+import { useSlidingIndicator } from "./useSlidingIndicator";
 
 export type ButtonGroupValue = string | number;
 
@@ -37,7 +40,24 @@ export function ButtonGroup<Value extends ButtonGroupValue>({
   jss,
 }: ButtonGroupProps<Value>) {
   const selectedIndex = options.findIndex((option) => option.value === value);
-  const rootRef = useNavigation({ initialIndex: selectedIndex });
+  const navigationRef = useNavigation({ initialIndex: selectedIndex });
+  const { ref: slideRef, indicatorRef } = useSlidingIndicator({
+    enabled: !disabled && selectedIndex >= 0,
+    itemSelector: ':scope > [role="radio"]',
+    selectedIndex,
+    count: options.length,
+    onSelectIndex: (index) => {
+      const target = options[index];
+      if (target && target.value !== value) onValueChange(target.value);
+    },
+  });
+  const rootRef = useCallback(
+    (element: HTMLElement | null) => {
+      navigationRef(element);
+      slideRef(element);
+    },
+    [navigationRef, slideRef],
+  );
 
   return (
     <Row
@@ -46,8 +66,24 @@ export function ButtonGroup<Value extends ButtonGroupValue>({
       aria-label={label}
       aria-disabled={disabled || undefined}
       gap="xsmall"
-      jss={[segmentedGroupJSS, jss]}
+      jss={[
+        segmentedGroupJSS,
+        {
+          "[data-aidos-scrubbing]": { cursor: "grabbing" },
+          "[data-aidos-sliding] > [role=radio]": {
+            backgroundColor: "transparent",
+            boxShadow: "none",
+          },
+        },
+        jss,
+      ]}
     >
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        data-aidos-tab-indicator=""
+        className={toClassnames(slidingSegmentedIndicatorJSS)}
+      />
       {options.map((option) => {
         const selected = option.value === value;
         const color = disabled ? "subtle" : selected ? "primary" : "secondary";
@@ -62,7 +98,12 @@ export function ButtonGroup<Value extends ButtonGroupValue>({
             animateInteraction={false}
             padding={segmentedPadding}
             jss={[
-              { minWidth: 0, flexGrow: 1, gap: cssVar("--spacing-s") },
+              {
+                minWidth: 0,
+                flexGrow: 1,
+                gap: cssVar("--spacing-s"),
+                touchAction: disabled ? undefined : "pan-y",
+              },
               segmentedItemJSS(selected),
             ]}
             onFocus={() => {

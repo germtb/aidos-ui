@@ -13,7 +13,6 @@ import {
   List,
   ListItem,
   ListLinkItem,
-  NavigationSplitView,
   ProgressBar,
   ProgressCircle,
   Row,
@@ -29,99 +28,75 @@ const noop = () => {};
 export function DesktopInterface() {
   return (
     <PreviewFrame label="Desktop workspace preview" height={500} desktopOnly>
-      <NavigationSplitView
-        navigationWidth="240px"
-        navigationInset="0px"
-        jss={{ height: "100%", minHeight: 0, overflow: "hidden" }}
-        compactHeader={
-          <Toolbar
-            padding="large"
-            headline="Atlas"
-            body="Launch workspace"
-            headlineSize="medium"
-            actions={
-              <IconButton
-                aria-label="Workspace menu"
-                icon="ellipsis"
-                color="secondary"
-                bare
-                onClick={noop}
-              />
-            }
-          />
-        }
-        navigation={
-          <Card
-            material="aurora"
-            variant="flat"
-            padding="none"
-            gap="none"
-            jss={{ height: "100%" }}
-          >
-            <Column padding="large" gap="large">
-              <Toolbar
-                headline="Atlas"
-                body="Launch workspace"
-                headlineSize="medium"
-                leading={<Avatar name="Atlas" size="small" />}
-                actions={
-                  <IconButton
-                    aria-label="Add workspace item"
-                    icon="plus"
-                    color="secondary"
-                    bare
-                    onClick={noop}
-                  />
-                }
-              />
-              <TextInput
-                placeholder="Search workspace"
-                value=""
-                onValueChange={noop}
-                addOn={<Icon icon="search" size="medium" color="secondary" />}
-              />
-            </Column>
-
-            <List ariaLabel="Workspace navigation" padding={["none", "large"]}>
-              <ListLinkItem
-                href="#desktop-overview"
-                headline="Overview"
-                icon="layout-dashboard"
-                selected
-              />
-              <ListLinkItem
-                href="#desktop-overview"
-                headline="Projects"
-                body="8 active"
-                icon="folder"
-              />
-              <ListLinkItem
-                href="#desktop-overview"
-                headline="Field reports"
-                body="3 need review"
-                icon="map"
-              />
-              <ListLinkItem
-                href="#desktop-overview"
-                headline="Team"
-                body="8 collaborators"
-                icon="users"
-              />
-            </List>
-
-            <Column padding="large">
-              <Card variant="tonal" gap="medium">
-                <TextPairing
-                  headline="Release readiness"
-                  body="12 of 16 milestones"
-                  headlineBold
+      <Row jss={{ height: "100%", minHeight: 0, overflow: "hidden" }}>
+        <Card
+          material="gradient"
+          variant="flat"
+          padding="none"
+          gap="none"
+          jss={{ width: 240, flexShrink: 0, height: "100%" }}
+        >
+          <Column padding="large" gap="large">
+            <Toolbar
+              headline="Atlas"
+              body="Launch workspace"
+              headlineSize="medium"
+              leading={<Avatar name="Atlas" size="small" />}
+              actions={
+                <IconButton
+                  aria-label="Add workspace item"
+                  icon="plus"
+                  bare
+                  onClick={noop}
                 />
-                <ProgressBar progress={0.75} aria-label="Release readiness" />
-              </Card>
-            </Column>
-          </Card>
-        }
-      >
+              }
+            />
+            <TextInput
+              placeholder="Search workspace"
+              value=""
+              onValueChange={noop}
+              addOn={<Icon icon="search" size="medium" color="secondary" />}
+            />
+          </Column>
+
+          <List aria-label="Workspace navigation" padding={["none", "large"]}>
+            <ListLinkItem
+              href="#desktop-overview"
+              headline="Overview"
+              icon="layout-dashboard"
+              selected
+            />
+            <ListLinkItem
+              href="#desktop-overview"
+              headline="Projects"
+              body="8 active"
+              icon="folder"
+            />
+            <ListLinkItem
+              href="#desktop-overview"
+              headline="Field reports"
+              body="3 need review"
+              icon="map"
+            />
+            <ListLinkItem
+              href="#desktop-overview"
+              headline="Team"
+              body="8 collaborators"
+              icon="users"
+            />
+          </List>
+
+          <Column padding="large">
+            <Card variant="tonal" gap="medium">
+              <TextPairing
+                headline="Release readiness"
+                body="12 of 16 milestones"
+                headlineBold
+              />
+              <ProgressBar progress={0.75} aria-label="Release readiness" />
+            </Card>
+          </Column>
+        </Card>
         <Column
           id="desktop-overview"
           grow
@@ -150,13 +125,13 @@ export function DesktopInterface() {
           />
 
           <Row gap="large" align="stretch" wrap>
-            <Card grow basis={220} material="dawn" padding="xlarge">
+            <Card grow basis={220} material="gradient" padding="xlarge">
               <TextPairing
                 headline="This week"
                 body="The launch is moving steadily"
                 headlineBold
               />
-              <List ariaLabel="Weekly progress" navigation={false}>
+              <List aria-label="Weekly progress" navigation={false}>
                 <ListItem
                   addOn={
                     <ProgressCircle
@@ -202,7 +177,7 @@ export function DesktopInterface() {
               }
             />
             <List
-              ariaLabel="Items needing attention"
+              aria-label="Items needing attention"
               navigation={false}
               gap="large"
             >
@@ -233,7 +208,7 @@ export function DesktopInterface() {
             </List>
           </Card>
         </Column>
-      </NavigationSplitView>
+      </Row>
     </PreviewFrame>
   );
 }

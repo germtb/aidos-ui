@@ -9,7 +9,7 @@ An opinionated selection control that combines a button with a floating list of 
 
 ## Basic usage
 
-The trigger uses the secondary button style: a neutral surface, subtle border, and strong text. Open it to choose an option; the current selection is marked with a check.
+The trigger shares `InputFrame`’s surface, sizing, border, and soft focus halo. Open it to choose an option; the current selection is marked with a check.
 
 <SelectDemo />
 
@@ -34,15 +34,18 @@ const [frequency, setFrequency] = useState("weekly");
 
 ## Props
 
-| Prop            | Type                    | Required | Description                                     |
-| --------------- | ----------------------- | -------- | ----------------------------------------------- |
-| `label`         | `string`                | Yes      | Accessible name for the control and option list |
-| `options`       | `SelectOption<Value>[]` | Yes      | Available `{ value, label }` choices            |
-| `value`         | `string \| number`      | Yes      | Currently selected value                        |
-| `onValueChange` | `(value) => void`       | Yes      | Called after an option is chosen                |
-| `disabled`      | `boolean`               | No       | Disables the trigger                            |
-| `jss`           | `JSS`                   | No       | Styles the control wrapper                      |
-| `jssButton`     | `JSS`                   | No       | Styles the trigger button                       |
+| Prop            | Type                    | Required | Description                                               |
+| --------------- | ----------------------- | -------- | --------------------------------------------------------- |
+| `label`         | `string`                | Yes      | Accessible name for the control and option list           |
+| `options`       | `SelectOption<Value>[]` | Yes      | Available `{ value, label }` choices                      |
+| `value`         | `string \| number`      | Yes      | Currently selected value                                  |
+| `onValueChange` | `(value) => void`       | Yes      | Called after an option is chosen                          |
+| `size`          | `ControlSize`           | No       | Control height (`"xsmall"`–`"large"`; default `"medium"`) |
+| `material`      | `"glass"`               | No       | Translucent glass trigger surface                         |
+| `invalid`       | `boolean`               | No       | Marks the trigger invalid (`aria-invalid`)                |
+| `disabled`      | `boolean`               | No       | Disables the trigger                                      |
+| `jss`           | `JSS`                   | No       | Styles the control wrapper                                |
+| `jssButton`     | `JSS`                   | No       | Styles the trigger button                                 |
 
 ---
 

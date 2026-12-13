@@ -21,7 +21,7 @@ const noop = () => {};
 
 export function CompleteInterface() {
   return (
-    <Card material="aurora" variant="floating" padding="xlarge" gap="xlarge">
+    <Card material="gradient" variant="floating" padding="xlarge" gap="xlarge">
       <Toolbar
         headline="Atlas workspace"
         body="Product planning · 8 collaborators"
@@ -82,7 +82,7 @@ export function CompleteInterface() {
             body="A focused view of what needs attention"
             headlineBold
           />
-          <List ariaLabel="Today's progress" navigation={false} gap="large">
+          <List aria-label="Today's progress" navigation={false} gap="large">
             <ListItem
               addOn={
                 <ProgressCircle

@@ -61,7 +61,7 @@ export function MobileInterface() {
           headlineBold
         />
 
-        <Card material="dawn" padding="xlarge">
+        <Card material="gradient" padding="xlarge">
           <Toolbar
             headline="Weekly focus"
             body="Three field reports left to review"
@@ -95,7 +95,7 @@ export function MobileInterface() {
         </Row>
 
         <Card gap="medium">
-          <List ariaLabel="Upcoming survey" navigation={false}>
+          <List aria-label="Upcoming survey" navigation={false}>
             <ListItem
               icon="calendar-days"
               iconSize="large"

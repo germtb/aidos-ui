@@ -1,0 +1,30 @@
+import { NoticeDemo } from "../examples/FeedbackDemo";
+
+# Notice
+
+Calm inline status callouts for `neutral`, `info`, `positive`, `warning`, and `negative` states. Warnings and errors announce with `role="alert"`; other tones use `role="status"`.
+
+<NoticeDemo />
+
+```tsx
+<Notice tone="positive" title="Workspace synced">
+  Local edits are up to date with the remote branch.
+</Notice>
+
+<Notice tone="negative" title="Connection lost" onDismiss={dismiss}>
+  Unable to reach the local server.
+</Notice>
+```
+
+---
+
+## Props
+
+| Prop        | Type                                                           | Default     | Description                       |
+| ----------- | -------------------------------------------------------------- | ----------- | --------------------------------- |
+| `tone`      | `"neutral" \| "info" \| "positive" \| "warning" \| "negative"` | `"neutral"` | Semantic tint and default icon    |
+| `title`     | `ReactNode`                                                    | -           | Optional bold heading             |
+| `children`  | `ReactNode`                                                    | -           | Supporting message                |
+| `icon`      | `IconType \| false`                                            | By tone     | Override icon, or `false` to omit |
+| `action`    | `ReactNode`                                                    | -           | Trailing action control           |
+| `onDismiss` | `() => void`                                                   | -           | Renders a compact dismiss button  |

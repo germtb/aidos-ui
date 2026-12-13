@@ -3,7 +3,7 @@ import React, { ReactNode } from "react";
 import { glass } from "./glass";
 import { Row, RowProps } from "./Row";
 import { TextPairing } from "./TextPairing";
-import { Gap, Size, TextColor } from "./jss";
+import { Gap, Size, TextColor, type Styles } from "./jss";
 
 export interface ToolbarProps extends RowProps {
   variant?: "default" | "pane" | "floating";
@@ -47,6 +47,8 @@ export const Toolbar = React.forwardRef(function Toolbar(
   if (variant === "floating") {
     const hasContent =
       children != null || headline != null || body != null || leading != null;
+    const textLeading =
+      children == null && leading == null && (headline != null || body != null);
     return (
       <Row
         ref={ref}
@@ -56,11 +58,16 @@ export const Toolbar = React.forwardRef(function Toolbar(
         jss={[
           {
             height: 56,
-            paddingInline: 12,
+            paddingInlineStart:
+              "calc(12px + var(--aidos-window-leading-inset, 0px))",
+            paddingInlineEnd: 12,
             flexShrink: 0,
             minWidth: 0,
             pointerEvents: "none",
-          },
+            "-webkit-app-region": "var(--aidos-titlebar-drag, no-drag)",
+            transition: "padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          } as Styles,
           jss,
         ]}
       >
@@ -75,14 +82,15 @@ export const Toolbar = React.forwardRef(function Toolbar(
               height: 40,
               borderRadius: 12,
               paddingInlineStart: hasContent
-                ? "calc(5px + var(--aidos-header-leading-inset, 0px))"
+                ? `calc(${textLeading ? 12 : 5}px + var(--aidos-header-leading-inset, 0px))`
                 : 5,
               paddingInlineEnd: 5,
               pointerEvents: "auto",
+              "-webkit-app-region": "no-drag",
               transition:
                 "padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
               "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-            },
+            } as Styles,
           ]}
         >
           {children != null && (
@@ -133,8 +141,10 @@ export const Toolbar = React.forwardRef(function Toolbar(
         variant === "pane" &&
           padding === undefined && {
             paddingInlineStart:
-              "calc(20px + var(--aidos-header-leading-inset, 0px))",
+              "calc(20px + var(--aidos-window-leading-inset, 0px) + var(--aidos-header-leading-inset, 0px))",
             paddingInlineEnd: 12,
+            transition: "padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
           },
         jss,
       ]}

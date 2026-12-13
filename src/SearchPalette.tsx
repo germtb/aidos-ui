@@ -7,6 +7,7 @@ import type { IconType } from "./IconType";
 import { Modal } from "./Dialog";
 import { Row } from "./Row";
 import { Text } from "./Text";
+import { useScrollFade } from "./useScrollFade";
 
 export interface SearchOption<Value extends string = string> {
   value: Value;
@@ -67,6 +68,18 @@ export function SearchList<Value extends string>({
         selection?.query === query && option.value === selection.value,
     ) ?? results[0];
   const optionId = (value: Value) => `${id}-${encodeURIComponent(value)}`;
+  const reveal = useScrollFade<HTMLElement>({
+    axis: "vertical",
+    ref: (element) => {
+      const row = element?.querySelector('[aria-selected="true"]');
+      if (!row || !element) return;
+      const box = row.getBoundingClientRect();
+      const viewport = element.getBoundingClientRect();
+      if (box.top < viewport.top) element.scrollTop -= viewport.top - box.top;
+      else if (box.bottom > viewport.bottom)
+        element.scrollTop += box.bottom - viewport.bottom;
+    },
+  });
   return (
     <Column gap="none" jss={{ width: "100%", minHeight: 0 }}>
       <Row
@@ -147,16 +160,7 @@ export function SearchList<Value extends string>({
           overflowY: "auto",
           padding: 6,
         }}
-        ref={(element) => {
-          const row = element?.querySelector('[aria-selected="true"]');
-          if (!row) return;
-          const box = row.getBoundingClientRect();
-          const viewport = element.getBoundingClientRect();
-          if (box.top < viewport.top)
-            element.scrollTop -= viewport.top - box.top;
-          else if (box.bottom > viewport.bottom)
-            element.scrollTop += box.bottom - viewport.bottom;
-        }}
+        ref={reveal}
       >
         {results.map((option) => (
           <Row

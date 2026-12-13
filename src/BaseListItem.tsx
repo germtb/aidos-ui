@@ -1,4 +1,4 @@
-import { type ControlSize } from "./controlSize";
+import { controlSizes, type ControlSize } from "./controlSize";
 import React, { ReactNode } from "react";
 
 import { BaseListAddOn } from "./BaseListAddOn";
@@ -56,13 +56,11 @@ export const BaseListItem = React.forwardRef(function BaseListItem(
     bodyEllipsis = true,
     icon,
     iconPosition = "start",
-    iconSize = "medium",
+    iconSize,
     iconJss,
     addOn,
     disabled = false,
-    padding = size === "medium" || size === "large"
-      ? "medium"
-      : ["small", "medium"],
+    padding = size === "large" ? "medium" : ["small", "medium"],
     gap = "medium",
     selected,
     headlineBold,
@@ -84,9 +82,15 @@ export const BaseListItem = React.forwardRef(function BaseListItem(
         icon ? (
           <Icon
             icon={icon}
-            size={iconSize}
+            size={iconSize ?? "medium"}
             color={contentColor}
-            jss={iconJss}
+            jss={[
+              !iconSize && {
+                width: controlSizes[size].icon,
+                height: controlSizes[size].icon,
+              },
+              iconJss,
+            ]}
           />
         ) : undefined
       }
@@ -115,8 +119,11 @@ export const BaseListItem = React.forwardRef(function BaseListItem(
       role="row"
       jss={[
         getTextColor(contentColor),
-        { minHeight: { xsmall: 28, small: 32, medium: 36, large: 44 }[size] },
-        indent != null && { paddingInlineStart: indent },
+        { minHeight: { xsmall: 26, small: 28, medium: 32, large: 40 }[size] },
+        {
+          paddingInlineStart:
+            indent != null ? indent : "var(--aidos-list-indent, 0px)",
+        },
         jss,
       ]}
     >

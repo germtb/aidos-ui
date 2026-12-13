@@ -2,7 +2,7 @@ import { MenuDemo, DialogDemo } from "../examples/DesktopDemo";
 
 # Popover
 
-An anchored, non-modal floating surface. Native popovers escape clipping and provide light dismissal; Aidos supplies positioning and focus behavior.
+An anchored, non-modal floating **container** for any content—forms, pickers, detail cards, or a [Menu](/Menu). Native popovers escape clipping and provide light dismissal; Aidos supplies positioning, scroll fade, and focus behavior.
 
 <MenuDemo />
 
@@ -10,7 +10,7 @@ An anchored, non-modal floating surface. Native popovers escape clipping and pro
 
 ```tsx
 <PopoverTrigger
-  ariaLabel="Quick settings"
+  aria-label="Quick settings"
   placement="top"
   align="end"
   content={({ close }) => (
@@ -41,7 +41,7 @@ An anchored, non-modal floating surface. Native popovers escape clipping and pro
 | `content`          | —        | React content or `({ close }) => content`; floating card and focus management are included |
 | `placement`        | `bottom` | `top`, `bottom`, `left`, or `right`; flips when needed                                     |
 | `align`            | `start`  | `start`, `center`, or `end`                                                                |
-| `ariaLabel`        | —        | Name for dialog content                                                                    |
+| `aria-label`       | —        | Name for dialog content                                                                    |
 | `role`             | `dialog` | Use `presentation` when content supplies its own menu/listbox semantics                    |
 | `children`         | —        | Trigger render function receiving `toggle`, `expanded`, and popup `id`                     |
 | `jss`, `jssDialog` | —        | Trigger wrapper and floating surface styles                                                |
@@ -57,9 +57,5 @@ The viewport constrains width and height; long content scrolls. Popovers inside 
 - Prefer [Menu](/Menu) for actions and choices, [SearchList](/SearchPalette) for searchable selection.
 
 <DialogDemo />
-
-## Existing component API
-
-`PopoverComponent` remains supported for callers passing typed input to `toggle(input)`. That component should wrap its content in `<Popover close={close}>`. New callers can use `content` directly; do not wrap that content in another `Popover`.
 
 Use [Modal](/Dialog) for blocking workflows and [Tooltip](/Tooltip) for non-interactive hints.

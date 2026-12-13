@@ -28,12 +28,32 @@ export function reorderBounds(element: HTMLElement) {
   );
 }
 
+const liftedShadow = "0 2px 8px rgb(0 0 0 / 14%)";
+const flatShadow = "0 0 0 rgb(0 0 0 / 0%)";
+
+function isVisibleColor(color: string) {
+  return Boolean(
+    color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)",
+  );
+}
+
+function ghostSurface(source: HTMLElement) {
+  const bg = getComputedStyle(source).backgroundColor;
+  return {
+    resting: isVisibleColor(bg) ? bg : "transparent",
+    lifted: isVisibleColor(bg)
+      ? bg
+      : "var(--reorder-background, var(--selected-background))",
+  };
+}
+
 function createReorderGhost(
   root: HTMLElement,
   source: HTMLElement,
   box = source.getBoundingClientRect(),
 ) {
   const style = getComputedStyle(source);
+  const surface = ghostSurface(source);
   const ghost = source.cloneNode(true) as HTMLElement;
   ghost.removeAttribute("data-aidos-reorder-item");
   ghost.removeAttribute("id");
@@ -60,9 +80,12 @@ function createReorderGhost(
     zIndex: 1,
     overflow: "hidden",
     transition: "none",
-    background: "var(--reorder-background, var(--selected-background))",
-    borderRadius: "var(--border-radius-m)",
-    boxShadow: "0 2px 6px rgb(0 0 0 / 16%)",
+    backgroundColor: surface.lifted,
+    borderRadius:
+      style.borderRadius && style.borderRadius !== "0px"
+        ? style.borderRadius
+        : "var(--border-radius-m)",
+    boxShadow: liftedShadow,
   });
   root.append(ghost);
   ghost.showPopover?.();
@@ -185,21 +208,24 @@ export function reorderMotion(
     if (!pressed) return;
     const { source, id, pointerId } = pressed;
     const moved = dragging;
-    let image = ghost!;
+    pressed = null;
+    dragging = false;
+    cancelAnimationFrame(frame);
+    if (!moved || !ghost) return;
+    let image = ghost;
     const previousOpacity = opacity;
     const scale = getComputedStyle(image).scale;
+    const currentBg = getComputedStyle(image).backgroundColor;
+    const currentShadow = getComputedStyle(image).boxShadow;
     let translate = image.style.translate || "0px 0px";
     lift?.cancel();
     image.style.scale = scale;
     const released = image.getBoundingClientRect();
-    pressed = null;
     ghost = null;
-    dragging = false;
-    cancelAnimationFrame(frame);
     if (root.hasPointerCapture(pointerId))
       root.releasePointerCapture(pointerId);
     if (canceled) suppressClick = true;
-    const layout = moved ? render(() => onEnd(id, canceled), id) : undefined;
+    const layout = render(() => onEnd(id, canceled), id);
     delete root.dataset.aidosReordering;
     // A cross-group move replaces the React node; settle and focus its replacement.
     const destination = find(id) ?? source;
@@ -218,8 +244,9 @@ export function reorderMotion(
       translate = `${released.left - placed.left}px ${released.top - placed.top}px`;
       image.style.translate = translate;
     }
+    const targetSurface = ghostSurface(destination);
     destination.style.opacity = "0";
-    if (moved) focus(destination);
+    focus(destination);
     let movement: Animation | undefined;
     let settle: Animation | undefined;
     let restored = false;
@@ -234,22 +261,35 @@ export function reorderMotion(
     };
     settling.set(root, restore);
     if (destination.isConnected && !reducedMotion.matches) {
-      if (moved)
-        movement = image.animate(
-          [
-            { translate },
-            {
-              translate: `${box.left - parseFloat(image.style.left)}px ${box.top - parseFloat(image.style.top)}px`,
-            },
-          ],
-          { ...transition, fill: "forwards" },
-        );
-      settle = image.animate([{ scale }, { scale: "1" }], {
-        duration: 160,
-        easing: "ease-out",
-        fill: "forwards",
-      });
-      void Promise.all([movement?.finished, settle.finished]).then(
+      movement = image.animate(
+        [
+          { translate },
+          {
+            translate: `${box.left - parseFloat(image.style.left)}px ${box.top - parseFloat(image.style.top)}px`,
+          },
+        ],
+        { ...transition, fill: "forwards" },
+      );
+      settle = image.animate(
+        [
+          {
+            scale,
+            backgroundColor: currentBg,
+            boxShadow: currentShadow,
+          },
+          {
+            scale: "1",
+            backgroundColor: targetSurface.resting,
+            boxShadow: flatShadow,
+          },
+        ],
+        {
+          duration: 160,
+          easing: "ease-out",
+          fill: "forwards",
+        },
+      );
+      void Promise.all([movement.finished, settle.finished]).then(
         restore,
         restore,
       );
@@ -312,11 +352,6 @@ export function reorderMotion(
     )
       return;
     settling.get(root)?.();
-    origin = source.getBoundingClientRect();
-    grab = horizontal
-      ? event.clientX - origin.left
-      : event.clientY - origin.top;
-    opacity = source.style.opacity;
     const point = { x: event.clientX, y: event.clientY };
     pressed = {
       id: source.dataset.aidosReorderItem!,
@@ -325,21 +360,6 @@ export function reorderMotion(
       point,
       source,
     };
-    ghost = createReorderGhost(root, source);
-    source.style.opacity = "0";
-    if (!reducedMotion.matches)
-      lift = ghost.animate(
-        [
-          { scale: "1", easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
-          {
-            scale: "1.025",
-            offset: 0.55,
-            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-          },
-          { scale: "1.015" },
-        ],
-        { duration: 180, fill: "forwards" },
-      );
   };
   const drag = (event: PointerEvent) => {
     if (!pressed || event.pointerId !== pressed.pointerId) return;
@@ -347,8 +367,41 @@ export function reorderMotion(
     if (!dragging) {
       if (Math.abs(coordinate(pressed.point) - coordinate(pressed.start)) < 5)
         return;
+      const { source, start: pressStart } = pressed;
+      const surface = ghostSurface(source);
+      origin = source.getBoundingClientRect();
+      grab = horizontal
+        ? pressStart.x - origin.left
+        : pressStart.y - origin.top;
+      opacity = source.style.opacity;
       dragging = true;
       root.dataset.aidosReordering = "";
+      ghost = createReorderGhost(root, source, origin);
+      source.style.opacity = "0";
+      if (!reducedMotion.matches)
+        lift = ghost.animate(
+          [
+            {
+              scale: "1",
+              backgroundColor: surface.resting,
+              boxShadow: flatShadow,
+              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+            },
+            {
+              scale: "1.02",
+              backgroundColor: surface.lifted,
+              boxShadow: liftedShadow,
+              offset: 0.6,
+              easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            },
+            {
+              scale: "1.015",
+              backgroundColor: surface.lifted,
+              boxShadow: liftedShadow,
+            },
+          ],
+          { duration: 160, fill: "forwards" },
+        );
       root.setPointerCapture(event.pointerId);
       suppressClick = true;
       previousTime = 0;
@@ -411,7 +464,7 @@ export function reorderMotion(
     listeners.abort();
     cancelAnimationFrame(frame);
     if (pressed) {
-      pressed.source.style.opacity = opacity;
+      if (dragging) pressed.source.style.opacity = opacity;
       if (root.hasPointerCapture(pressed.pointerId))
         root.releasePointerCapture(pressed.pointerId);
     }

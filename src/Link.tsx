@@ -1,35 +1,25 @@
-import { controlSizes, type ControlSize } from "./controlSize";
-import React, { ReactNode } from "react";
+import React from "react";
+import {
+  ActionContent,
+  actionFrameJSS,
+  type ActionContentProps,
+} from "./actionContent";
+import { BaseLink, type BaseLinkProps } from "./BaseLink";
+import { getCSSColor, type InteractableColor } from "./Interactable";
 
-import { BaseLink, BaseLinkProps } from "./BaseLink";
-import { Text } from "./Text";
-import { IconType } from "./IconType";
-import { Row } from "./Row";
-import { Icon } from "./Icon";
-import { FlexLayoutProps } from "./FlexLayout";
-import { InteractableColor, getCSSColor } from "./Interactable";
-import { Align, Gap, Justify, cssVar } from "./jss";
-
-export interface LinkProps extends Omit<BaseLinkProps, "border" | "padding"> {
-  children?: ReactNode;
-  color: InteractableColor;
-  size?: ControlSize;
-  leading?: React.ReactNode;
-  trailing?: React.ReactNode;
-  icon?: IconType;
+export interface LinkProps
+  extends
+    Omit<BaseLinkProps, "border" | "padding" | "color">,
+    ActionContentProps {
+  color?: InteractableColor;
   underline?: boolean;
-  iconPosition?: "left" | "right";
-  rowProps?: FlexLayoutProps;
-  align?: Align;
-  gap?: Gap;
-  justify?: Justify;
   inline?: boolean;
 }
 
 export const Link = React.forwardRef(function Link(
   {
     children,
-    color,
+    color = "secondary",
     bare,
     disabled,
     icon,
@@ -48,7 +38,6 @@ export const Link = React.forwardRef(function Link(
   }: LinkProps,
   ref?: React.Ref<HTMLAnchorElement>,
 ) {
-  const metrics = controlSizes[size];
   return (
     <BaseLink
       {...otherProps}
@@ -58,14 +47,8 @@ export const Link = React.forwardRef(function Link(
       disabled={disabled}
       padding="none"
       jss={[
+        actionFrameJSS(size),
         {
-          height: metrics.height,
-          minWidth: 0,
-          maxWidth: "100%",
-          padding: `0 ${metrics.padding}px`,
-          borderRadius: cssVar("--border-radius-l"),
-          justifyContent: "center",
-          userSelect: "none",
           display: inline ? "inline-flex" : "flex",
           textDecoration: "none",
         },
@@ -78,51 +61,20 @@ export const Link = React.forwardRef(function Link(
         jss,
       ]}
     >
-      <Row
-        {...rowProps}
-        direction="row"
-        jss={[
-          {
-            display: inline ? "inline-flex" : "flex",
-            minWidth: 0,
-          },
-          rowProps?.jss,
-        ]}
-        grow={true}
+      <ActionContent
+        size={size}
+        leading={leading}
+        trailing={trailing}
+        icon={icon}
+        iconPosition={iconPosition}
+        rowProps={rowProps}
         align={align}
         gap={gap}
         justify={justify}
+        inline={inline}
       >
-        {leading}
-        {icon && iconPosition === "left" && (
-          <Icon
-            icon={icon}
-            size="medium"
-            jss={{ width: metrics.icon, height: metrics.icon, flexShrink: 0 }}
-            color="inherit"
-          />
-        )}
-        <Text
-          size={metrics.text}
-          color="inherit"
-          jss={{
-            minWidth: 0,
-            fontWeight: 600,
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {children}
-        </Text>
-        {icon && iconPosition === "right" && (
-          <Icon
-            icon={icon}
-            size="medium"
-            jss={{ width: metrics.icon, height: metrics.icon, flexShrink: 0 }}
-            color="inherit"
-          />
-        )}
-        {trailing}
-      </Row>
+        {children}
+      </ActionContent>
     </BaseLink>
   );
 });

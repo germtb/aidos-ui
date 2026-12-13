@@ -1,11 +1,11 @@
 import React from "react";
 
-import { Color, JSS, cssVar, getColorValue, toClassnames } from "./jss";
+import { Color, JSS, getColorValue, toClassnames } from "./jss";
 
-export type ProgressCircleSize = "small" | "medium";
+export type ProgressCircleSize = "xsmall" | "small" | "medium" | "large";
 
 export interface ProgressCircleProps {
-  progress: number;
+  progress?: number;
   color?: Color;
   size?: ProgressCircleSize;
   jss?: JSS;
@@ -16,16 +16,23 @@ export interface ProgressCircleProps {
 const styles: { [key: string]: JSS } = {
   root: {
     display: "block",
+    flexShrink: 0,
+  },
+  spinning: {
+    animation: "aidosSpin 700ms linear infinite",
+    "@media (prefers-reduced-motion: reduce)": {
+      animationDuration: "1800ms",
+    },
   },
   track: {
     fill: "none",
-    stroke: cssVar("--secondary-background"),
+    stroke: "color-mix(in srgb, var(--primary-text) 10%, transparent)",
   },
   fill: {
     fill: "none",
     transform: "rotate(-90deg)",
     transformOrigin: "50% 50%",
-    transition: `stroke-dashoffset ${cssVar("--transition-normal")}`,
+    transition: "stroke-dashoffset 220ms cubic-bezier(0.2, 0, 0, 1)",
     "@media (prefers-reduced-motion: reduce)": {
       transition: "none",
     },
@@ -35,8 +42,10 @@ const styles: { [key: string]: JSS } = {
 const sizes: {
   [size in ProgressCircleSize]: { diameter: number; stroke: number };
 } = {
+  xsmall: { diameter: 14, stroke: 1.75 },
   small: { diameter: 16, stroke: 2 },
-  medium: { diameter: 32, stroke: 4 },
+  medium: { diameter: 24, stroke: 2.5 },
+  large: { diameter: 32, stroke: 3 },
 };
 
 export function ProgressCircle({
@@ -47,9 +56,12 @@ export function ProgressCircle({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
 }: ProgressCircleProps) {
-  const value = Number.isFinite(progress)
-    ? Math.min(1, Math.max(0, progress))
-    : 0;
+  const indeterminate = progress === undefined;
+  const value = indeterminate
+    ? 0.28
+    : Number.isFinite(progress)
+      ? Math.min(1, Math.max(0, progress))
+      : 0;
   const { diameter, stroke } = sizes[size];
   const radius = (diameter - stroke) / 2;
   const center = diameter / 2;
@@ -57,13 +69,21 @@ export function ProgressCircle({
 
   return (
     <svg
-      role="progressbar"
-      aria-label={ariaLabelledby ? undefined : (ariaLabel ?? "Progress")}
+      role={indeterminate ? "status" : "progressbar"}
+      aria-label={
+        ariaLabelledby
+          ? undefined
+          : (ariaLabel ?? (indeterminate ? "Loading" : "Progress"))
+      }
       aria-labelledby={ariaLabelledby}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(value * 100)}
-      className={toClassnames([styles.root, jss])}
+      aria-valuemin={indeterminate ? undefined : 0}
+      aria-valuemax={indeterminate ? undefined : 100}
+      aria-valuenow={indeterminate ? undefined : Math.round(value * 100)}
+      className={toClassnames([
+        styles.root,
+        indeterminate && styles.spinning,
+        jss,
+      ])}
       width={diameter}
       height={diameter}
       viewBox={`0 0 ${diameter} ${diameter}`}

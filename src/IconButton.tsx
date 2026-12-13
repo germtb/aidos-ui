@@ -1,28 +1,28 @@
-import { controlSizes, type ControlSize } from "./controlSize";
 import React from "react";
-import { BaseButton, BaseButtonProps } from "./BaseButton";
+import { iconControlJSS } from "./actionContent";
+import { BaseButton, type BaseButtonProps } from "./BaseButton";
+import { controlSizes, type ControlSize } from "./controlSize";
 import { Icon } from "./Icon";
-import { IconType } from "./IconType";
-import { Span } from "./Text";
+import { type IconType } from "./IconType";
+import type { InteractableColor } from "./Interactable";
 
 export interface IconButtonProps extends Omit<
   BaseButtonProps,
-  "border" | "padding"
+  "border" | "padding" | "color"
 > {
   icon: IconType;
+  color?: InteractableColor;
   size?: ControlSize;
-  label?: string;
 }
 
 export const IconButton = React.forwardRef(function IconButton(
   {
     icon,
-    color,
+    color = "secondary",
     bare,
     disabled,
     size = "medium",
     jss,
-    label,
     ...buttonProps
   }: IconButtonProps,
   ref?: React.Ref<HTMLButtonElement>,
@@ -31,25 +31,11 @@ export const IconButton = React.forwardRef(function IconButton(
   return (
     <BaseButton
       {...buttonProps}
-      aria-label={buttonProps["aria-label"] ?? label}
       bare={bare}
-      jss={[
-        {
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: metrics.height,
-          width: metrics.height,
-          minWidth: metrics.height,
-          flexShrink: 0,
-          padding: 0,
-          borderRadius: metrics.height / 2,
-        },
-        jss,
-      ]}
       color={color}
       ref={ref}
       disabled={disabled}
+      jss={[iconControlJSS(size), jss]}
     >
       <Icon
         size="medium"
@@ -57,11 +43,6 @@ export const IconButton = React.forwardRef(function IconButton(
         icon={icon}
         color="inherit"
       />
-      {label && (
-        <Span size="medium" color="inherit">
-          {label}
-        </Span>
-      )}
     </BaseButton>
   );
 });

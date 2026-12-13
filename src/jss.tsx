@@ -321,7 +321,7 @@ export type Padding = Spacing | [Spacing, Spacing];
 
 export type Margin = Spacing | [Spacing, Spacing];
 
-export type Material = "aurora" | "dawn" | "mist" | "twilight" | "glass";
+export type Material = "glass" | "gradient";
 
 export type Surface = "primary" | "secondary" | "overlay";
 
@@ -340,6 +340,7 @@ export type Color =
   | "none"
   | "light"
   | "dark"
+  | "positive"
   | "negative"
   | "warning"
   | "highlight"
@@ -352,6 +353,7 @@ export type TextColor =
   | "primary"
   | "secondary"
   | "highlight"
+  | "positive"
   | "warning"
   | "negative"
   | "subtle"
@@ -367,25 +369,9 @@ export function getMaterial(material: Material): Styles {
   switch (material) {
     case "glass":
       return glass();
-    case "aurora":
+    case "gradient":
       return {
-        background: cssVar("--material-aurora"),
-        backdropFilter: "blur(20px) saturate(115%)",
-      };
-    case "dawn":
-      return {
-        background: cssVar("--material-dawn"),
-        backdropFilter: "blur(20px) saturate(115%)",
-      };
-    case "mist":
-      return {
-        background: cssVar("--material-mist"),
-        backdropFilter: "blur(24px) saturate(90%)",
-      };
-    case "twilight":
-      return {
-        background: cssVar("--material-twilight"),
-        backdropFilter: "blur(20px) saturate(115%)",
+        background: cssVar("--material-gradient"),
       };
   }
 }
@@ -467,10 +453,7 @@ export type Theme = {
   ["--selected-background"]: string;
   ["--reorder-background"]?: string;
   ["--nav-bar"]: string;
-  ["--material-aurora"]: string;
-  ["--material-dawn"]: string;
-  ["--material-mist"]: string;
-  ["--material-twilight"]: string;
+  ["--material-gradient"]: string;
   /* Effects */
   ["--warning"]: string;
   ["--highlight"]: string;
@@ -484,6 +467,7 @@ export type Theme = {
   ["--secondary-text"]: string;
   ["--subtle-text"]: string;
   ["--highlight-text"]: string;
+  ["--positive-text"]: string;
   ["--negative-text"]: string;
   ["--light-text"]: string;
   ["--inverse-text"]: string;
@@ -495,6 +479,7 @@ export type Theme = {
   ["--font-xlarge"]: string;
   ["--font-xxlarge"]: string;
   ["--font-xxxlarge"]: string;
+  ["--font-mono"]: string;
 
   /* Buttons */
   ["--background-button-primary"]: string;
@@ -534,20 +519,14 @@ export const lightTheme: Theme = {
   ["--pressed-background"]: "rgb(224, 227, 234)",
   ["--hovered-background"]: "rgb(235, 238, 244)",
   ["--selected-background"]: "rgb(228, 232, 240)",
-  ["--reorder-background"]: "#e9e9e7",
+  ["--reorder-background"]: "rgb(241, 243, 247)",
   ["--nav-bar"]: "rgb(242, 244, 248)",
-  ["--material-aurora"]:
+  ["--material-gradient"]:
     "radial-gradient(120% 90% at 0% 10%, rgba(66, 184, 131, 0.04), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(70, 132, 255, 0.055), transparent 62%), linear-gradient(145deg, rgba(248, 249, 252, 0.96), rgba(236, 240, 245, 0.92))",
-  ["--material-dawn"]:
-    "radial-gradient(110% 90% at 10% 100%, rgba(255, 162, 105, 0.13), transparent 60%), radial-gradient(100% 85% at 90% 0%, rgba(120, 166, 255, 0.09), transparent 60%), linear-gradient(145deg, rgba(252, 248, 246, 0.96), rgba(244, 238, 242, 0.92))",
-  ["--material-mist"]:
-    "radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 65%), linear-gradient(145deg, rgba(247, 248, 250, 0.82), rgba(235, 237, 241, 0.78))",
-  ["--material-twilight"]:
-    "radial-gradient(115% 95% at 0% 10%, rgba(103, 91, 214, 0.1), transparent 60%), radial-gradient(110% 90% at 100% 100%, rgba(196, 105, 151, 0.07), transparent 62%), linear-gradient(145deg, rgba(243, 242, 249, 0.97), rgba(229, 231, 241, 0.93))",
   /* Effects */
   ["--warning"]: "rgb(166, 107, 0)",
   ["--highlight"]: "rgb(0, 122, 255)",
-  ["--outline"]: "rgb(100, 100, 100)",
+  ["--outline"]: "color-mix(in srgb, var(--highlight) 50%, transparent)",
   ["--composer-outline"]:
     "color-mix(in srgb, var(--strong-divider) 60%, var(--divider))",
   ["--light-highlight"]: "rgb(220, 232, 245)",
@@ -558,6 +537,7 @@ export const lightTheme: Theme = {
   ["--secondary-text"]: "rgb(100, 100, 100)",
   ["--subtle-text"]: "rgb(180, 180, 180)",
   ["--highlight-text"]: "rgb(0, 122, 255)",
+  ["--positive-text"]: "rgb(24, 138, 66)",
   ["--negative-text"]: "rgb(255, 59, 48)",
   ["--light-text"]: "rgb(255, 255, 255)",
   ["--inverse-text"]: "rgb(255, 255, 255)",
@@ -568,6 +548,8 @@ export const lightTheme: Theme = {
   ["--font-xlarge"]: "22px",
   ["--font-xxlarge"]: "28px",
   ["--font-xxxlarge"]: "36px",
+  ["--font-mono"]:
+    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
   ["--background-button-primary"]: "rgb(0, 122, 255)",
   ["--background-button-secondary"]: "rgb(255, 255, 255)",
@@ -609,20 +591,14 @@ export const darkTheme: Theme = {
   ["--pressed-background"]: "rgb(70, 75, 86)",
   ["--hovered-background"]: "rgb(48, 52, 61)",
   ["--selected-background"]: "rgb(56, 61, 72)",
-  ["--reorder-background"]: "#333",
+  ["--reorder-background"]: "rgb(54, 58, 68)",
   ["--nav-bar"]: "rgb(29, 31, 37)",
-  ["--material-aurora"]:
+  ["--material-gradient"]:
     "radial-gradient(120% 90% at 0% 10%, rgba(45, 160, 112, 0.065), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(66, 126, 245, 0.08), transparent 62%), linear-gradient(145deg, rgba(39, 41, 43, 0.96), rgba(27, 30, 33, 0.94))",
-  ["--material-dawn"]:
-    "radial-gradient(110% 90% at 10% 100%, rgba(255, 139, 92, 0.095), transparent 60%), radial-gradient(100% 85% at 90% 0%, rgba(104, 145, 235, 0.08), transparent 60%), linear-gradient(145deg, rgba(43, 38, 39, 0.96), rgba(30, 30, 36, 0.94))",
-  ["--material-mist"]:
-    "radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.025), transparent 65%), linear-gradient(145deg, rgba(48, 50, 53, 0.82), rgba(30, 32, 35, 0.8))",
-  ["--material-twilight"]:
-    "radial-gradient(115% 95% at 0% 10%, rgba(103, 91, 214, 0.13), transparent 60%), radial-gradient(110% 90% at 100% 100%, rgba(196, 105, 151, 0.065), transparent 62%), linear-gradient(145deg, rgba(35, 34, 47, 0.97), rgba(24, 27, 38, 0.94))",
   /* Effects */
   ["--warning"]: "rgb(255, 204, 0)",
   ["--highlight"]: "rgb(50, 140, 220)",
-  ["--outline"]: "rgb(170, 174, 183)",
+  ["--outline"]: "color-mix(in srgb, var(--highlight) 55%, transparent)",
   ["--composer-outline"]: "var(--strong-divider)",
   ["--light-highlight"]: "rgba(49, 57, 63)",
   ["--light-highlight-hovered"]: "rgb(54, 68, 80)",
@@ -632,6 +608,7 @@ export const darkTheme: Theme = {
   ["--secondary-text"]: "rgb(200, 200, 200)",
   ["--subtle-text"]: "rgb(140, 140, 140)",
   ["--highlight-text"]: "#4ca7f8",
+  ["--positive-text"]: "rgb(68, 204, 110)",
   ["--negative-text"]: "rgb(255, 59, 48)",
   ["--light-text"]: "rgb(255, 255, 255)",
   ["--inverse-text"]: "rgb(0, 0, 0)",
@@ -642,6 +619,8 @@ export const darkTheme: Theme = {
   ["--font-xlarge"]: "22px",
   ["--font-xxlarge"]: "28px",
   ["--font-xxxlarge"]: "36px",
+  ["--font-mono"]:
+    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
   ["--background-button-primary"]: "rgb(50, 140, 220)",
   ["--background-button-secondary"]: "rgb(47, 50, 58)",
@@ -745,10 +724,37 @@ body {
   }
 }
 
+@keyframes aidosSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aidosToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aidosProgressSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @keyframes dialogFadeIn { from { opacity: 1; } to { opacity: 1; } }
   @keyframes popoverFadeIn { from { opacity: 1; } to { opacity: 1; } }
   @keyframes backdropFadeIn { from { opacity: 1; } to { opacity: 1; } }
+  @keyframes aidosToastIn { from { opacity: 1; } to { opacity: 1; } }
 }
 
 [data-aidos-action-scope]:is(:hover, :focus-within) [data-aidos-actions] {
@@ -774,6 +780,9 @@ const backgroundStyles = {
   "primary-background": {
     backgroundColor: cssVar("--primary-background"),
   },
+  positive: {
+    backgroundColor: cssVar("--positive-text"),
+  },
   negative: {
     backgroundColor: cssVar("--negative-text"),
   },
@@ -795,6 +804,7 @@ const colorValues: { [color in Color]: string } = {
   dark: cssVar("--primary-text"),
   warning: cssVar("--warning"),
   "primary-background": cssVar("--primary-background"),
+  positive: cssVar("--positive-text"),
   negative: cssVar("--negative-text"),
   "secondary-background": cssVar("--secondary-background"),
   divider: cssVar("--divider"),
@@ -849,6 +859,9 @@ const textColorStyles = {
   },
   highlight: {
     color: cssVar("--highlight-text"),
+  },
+  positive: {
+    color: cssVar("--positive-text"),
   },
   warning: {
     color: cssVar("--warning"),

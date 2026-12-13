@@ -10,7 +10,6 @@ import {
   List,
   ListButtonItem,
   Row,
-  Switch,
   TabBar,
   Tabs,
   Text,
@@ -162,40 +161,6 @@ export function TabBarStyleDemo({
   );
 }
 
-export function SwitchStyleDemo({ glass = false }: { glass?: boolean }) {
-  const [notifications, setNotifications] = useState(true);
-  const [sync, setSync] = useState(false);
-  return (
-    <Column gap="large">
-      {[
-        {
-          label: "Notifications",
-          checked: notifications,
-          change: setNotifications,
-        },
-        { label: "Sync across devices", checked: sync, change: setSync },
-        {
-          label: "Managed setting",
-          checked: true,
-          change: setNotifications,
-          disabled: true,
-        },
-      ].map(({ label, checked, change, disabled }) => (
-        <Row key={label} align="center" justify="space-between" gap="medium">
-          <Text color={disabled ? "subtle" : "primary"}>{label}</Text>
-          <Switch
-            material={glass ? undefined : "solid"}
-            label={`${glass ? "Glass" : "Solid"} ${label.toLowerCase()}`}
-            checked={checked}
-            onCheckedChange={change}
-            disabled={disabled}
-          />
-        </Row>
-      ))}
-    </Column>
-  );
-}
-
 export function ListStyleDemo({
   background,
 }: {
@@ -227,7 +192,7 @@ export function ListStyleDemo({
                 material={glass ? "glass" : undefined}
                 padding="medium"
                 jss={{ borderRadius: 12 }}
-                ariaLabel={`${glass ? "Glass surface" : "Default"} list on ${background} background`}
+                aria-label={`${glass ? "Glass surface" : "Default"} list on ${background} background`}
               >
                 <ListButtonItem
                   headline="Files"
@@ -318,11 +283,6 @@ export function ComposerStyleDemo({ glass = false }: { glass?: boolean }) {
           setSent(draft);
           setDraft("");
         }}
-        footer={
-          <Text size="small" color="secondary" jss={{ paddingInline: 6 }}>
-            Local draft
-          </Text>
-        }
       />
       <Text size="small" color="secondary" role="status" ellipsis={false}>
         {sent ? `Sent: ${sent}` : "Enter sends · Shift+Enter adds a line"}

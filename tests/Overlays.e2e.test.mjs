@@ -457,7 +457,7 @@ test("submenu forms keep editing keys and nested overlays dismiss before pages",
       getComputedStyle(element).paddingRight,
       getComputedStyle(element.labels[0]).paddingRight,
     ]),
-    ["0px", "14px"],
+    ["0px", "10px"],
   );
   await popover.getByRole("button", { name: "Done", exact: true }).focus();
   await popover.locator("label", { hasText: "Custom model ID" }).click();

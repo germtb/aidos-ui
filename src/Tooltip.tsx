@@ -50,6 +50,7 @@ export function TooltipTrigger({
     : undefined;
   const anchor = useRef<HTMLElement>(null);
   const surface = useRef<HTMLElement>(null);
+  const pointerFocused = useRef(false);
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const position = useFloatingPosition(anchor, placement, align, () =>
     setHint(null),
@@ -77,7 +78,8 @@ export function TooltipTrigger({
     clearTimeout(timeout.current);
     timeout.current = setTimeout(() => {
       if (
-        !anchor.current?.contains(document.activeElement) &&
+        (!anchor.current?.contains(document.activeElement) ||
+          pointerFocused.current) &&
         !surface.current?.matches(":hover")
       )
         setHint(null);
@@ -88,11 +90,28 @@ export function TooltipTrigger({
       ref={mountAnchor}
       tag={tag}
       jss={[{ display: "inline-flex", alignItems: "center", minWidth: 0 }, jss]}
-      onFocus={show}
+      onPointerDown={() => {
+        pointerFocused.current = true;
+        clearTimeout(timeout.current);
+        setHint(null);
+      }}
+      onFocus={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.hasAttribute("data-aidos-quiet-focus")
+        ) {
+          pointerFocused.current = true;
+          return;
+        }
+        if (pointerFocused.current) return;
+        show();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Tab") setHint(null);
       }}
       onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          pointerFocused.current = false;
         if (
           !event.currentTarget.contains(event.relatedTarget) &&
           !event.currentTarget.matches(":hover") &&

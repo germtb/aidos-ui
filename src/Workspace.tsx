@@ -6,18 +6,25 @@ import React, {
   type ReactNode,
 } from "react";
 import { queryFocusables } from "./aria";
+import { restorePanelFocus } from "./focusVisible";
+import {
+  AdaptiveSplitView,
+  type AdaptiveSplitViewControls,
+} from "./AdaptiveSplitView";
 import { BaseView, type BaseViewProps } from "./BaseView";
 import { IconButton } from "./IconButton";
 import { glass } from "./glass";
 import { useKeybinding } from "./Keybindings";
 import { Toolbar } from "./Toolbar";
-import { toClassnames } from "./jss";
+import { toClassnames, type Styles } from "./jss";
 import { useRefEffect } from "./useRefEffect";
 import { useSwipeDrawer } from "./useSwipeDrawer";
 
 export interface WorkspaceControls {
   showNavigation: () => void;
   dismissNavigation: () => void;
+  panelToggle: ReactNode;
+  showPanel: () => void;
 }
 
 type WorkspaceSlot = ReactNode | ((controls: WorkspaceControls) => ReactNode);
@@ -31,8 +38,18 @@ export interface WorkspaceProps extends Omit<
   navigationTitle?: string;
   navigationMaterial?: "solid" | "glass";
   navigationToggleMaterial?: "none" | "glass";
+  titleBarInset?: number | boolean;
   navigationOpen?: boolean;
   onNavigationOpenChange?: (open: boolean) => void;
+  panel?: WorkspaceSlot;
+  panelTitle?: string;
+  panelHeader?: ReactNode;
+  panelWidth?: number | `${number}%`;
+  panelMinContentWidth?: number;
+  panelTransitionKey?: string | number;
+  panelOpen?: boolean;
+  panelDefaultOpen?: boolean;
+  onPanelOpenChange?: (open: boolean) => void;
   children: WorkspaceSlot;
 }
 
@@ -42,8 +59,18 @@ export function Workspace({
   navigationTitle = "Navigation",
   navigationMaterial = "solid",
   navigationToggleMaterial = "none",
+  titleBarInset = false,
   navigationOpen,
   onNavigationOpenChange,
+  panel,
+  panelTitle = "Details",
+  panelHeader,
+  panelWidth,
+  panelMinContentWidth,
+  panelTransitionKey,
+  panelOpen,
+  panelDefaultOpen,
+  onPanelOpenChange,
   children,
   jss,
   dir,
@@ -73,6 +100,8 @@ export function Workspace({
   const docked = visible && !compact;
   const floating = visible && compact;
   const railWidth = hasRail ? 48 : 0;
+  const titleInset = titleBarInset === true ? 84 : titleBarInset || 0;
+  const windowShift = Math.max(0, titleInset - 12);
   const changeNavigation = (open: boolean) => {
     animating.current = true;
     if (navigationOpen === undefined) setIntent(open ? "open" : "closed");
@@ -85,33 +114,19 @@ export function Workspace({
       changeNavigation(true);
     }
   };
-  const restoreFocus = useCallback(() => {
-    const target = returnTo.current;
-    if (
-      target?.isConnected &&
-      !target.closest("[hidden], [inert]") &&
-      !target.matches(":disabled") &&
-      target.getClientRects().length &&
-      getComputedStyle(target).visibility !== "hidden"
-    )
-      target.focus({ preventScroll: true });
-    else toggle.current?.focus({ preventScroll: true });
-  }, []);
+  const restoreFocus = useCallback(
+    () => restorePanelFocus(returnTo.current, toggle.current),
+    [],
+  );
   const measure = useRefEffect(
     useCallback(
       (element: HTMLElement) => {
         const position = () => {
-          const next = element.clientWidth < 820 + railWidth;
-          const startOffset = next || hasRail ? 0 : 8;
+          const railTotal = hasRail ? railWidth + 8 : 0;
+          const next = element.clientWidth < 820 + railTotal;
           const width = next
-            ? Math.max(0, element.clientWidth - railWidth)
-            : Math.max(
-                0,
-                Math.min(
-                  240,
-                  element.clientWidth - railWidth - startOffset - 8,
-                ),
-              );
+            ? Math.max(0, element.clientWidth - railTotal)
+            : Math.max(0, Math.min(240, element.clientWidth - railTotal - 16));
           element.style.setProperty("--aidos-navigation-width", `${width}px`);
           if (next === measured.current) return;
           if (measured.current !== null) animating.current = true;
@@ -249,8 +264,6 @@ export function Workspace({
     <IconButton
       ref={toggle}
       bare
-      size="small"
-      color="secondary"
       icon={visible ? "panel-left-close" : "panel-left-open"}
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       aria-expanded={visible}
@@ -258,14 +271,21 @@ export function Workspace({
       onClick={() => (visible ? hideNavigation() : showNavigation())}
     />
   );
-  const controls: WorkspaceControls = {
+  const baseControls: WorkspaceControls = {
     showNavigation,
     dismissNavigation: () => {
       if (floating) hideNavigation();
     },
+    panelToggle: null,
+    showPanel: () => {},
   };
-  const render = (slot: WorkspaceSlot) =>
-    typeof slot === "function" ? slot(controls) : slot;
+  const render = (slot: WorkspaceSlot, extra?: Partial<WorkspaceControls>) =>
+    typeof slot === "function" ? slot({ ...baseControls, ...extra }) : slot;
+  const renderWithSplit = (split: AdaptiveSplitViewControls) =>
+    render(children, {
+      panelToggle: split.panelToggle,
+      showPanel: split.showPanel,
+    });
 
   return (
     <BaseView
@@ -284,8 +304,6 @@ export function Workspace({
           minWidth: 0,
           minHeight: 0,
           overflow: "hidden",
-          border: "1px solid var(--divider)",
-          borderRadius: 16,
           backgroundColor: "var(--overlay-background)",
           ":has([data-aidos-adaptive-split-view][data-mode=takeover]) [data-aidos-workspace-floating-toggle]":
             {
@@ -351,7 +369,7 @@ export function Workspace({
               position: "absolute",
               zIndex: 2,
               inset: compact ? "0 auto 0" : "8px auto 8px",
-              insetInlineStart: compact || hasRail ? 0 : 8,
+              insetInlineStart: compact ? 0 : 8,
               width: visible
                 ? `calc(${railWidth}px + var(--aidos-navigation-width, 240px))`
                 : 48,
@@ -375,13 +393,13 @@ export function Workspace({
             },
           ])}
         >
-          {hasRail ? (
+          {hasRail && (
             <BaseView
               data-aidos-workspace-rail
               jss={{
                 position: "absolute",
                 insetBlock: 0,
-                insetInlineStart: 0,
+                insetInlineStart: compact ? 8 : 0,
                 width: 48,
                 display: "flex",
                 flexDirection: "column",
@@ -395,24 +413,13 @@ export function Workspace({
                   : undefined,
               }}
             >
-              {hasNavigation && (
-                <BaseView
-                  jss={{
-                    height: compact ? 56 : 40,
-                    display: "flex",
-                    alignItems: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  {navigationToggle}
-                </BaseView>
-              )}
               <BaseView
                 tabIndex={-1}
                 jss={{
                   flex: 1,
                   minHeight: 0,
                   width: "100%",
+                  paddingTop: compact ? 56 : 48,
                   overflowY: "auto",
                   outline: "none",
                 }}
@@ -420,7 +427,8 @@ export function Workspace({
                 {render(rail)}
               </BaseView>
             </BaseView>
-          ) : (
+          )}
+          {hasNavigation && (
             <BaseView
               data-aidos-workspace-floating-toggle={visible ? undefined : ""}
               jss={[
@@ -431,15 +439,16 @@ export function Workspace({
                   position: "absolute",
                   zIndex: 1,
                   top: compact ? 8 : 0,
-                  insetInlineStart: compact ? 12 : 4,
-                  width: 38,
+                  insetInlineStart: (compact ? 12 : 4) + windowShift,
+                  width: 40,
                   height: 40,
                   borderRadius: 12,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   pointerEvents: "auto",
-                },
+                  ...(titleInset > 0 && { "-webkit-app-region": "no-drag" }),
+                } as Styles,
               ]}
             >
               {navigationToggle}
@@ -471,7 +480,8 @@ export function Workspace({
                 {
                   position: "absolute",
                   insetBlock: 0,
-                  insetInlineStart: railWidth,
+                  insetInlineStart:
+                    compact && hasRail ? railWidth + 8 : railWidth,
                   width: "var(--aidos-navigation-width, 240px)",
                   display: "flex",
                   flexDirection: "column",
@@ -508,11 +518,14 @@ export function Workspace({
                 headline={<span id={`${id}-title`}>{navigationTitle}</span>}
                 headlineBold
                 padding="medium"
-                jss={{
-                  height: compact ? 56 : 40,
-                  backgroundColor: "transparent",
-                  paddingInlineStart: hasRail ? 16 : 44,
-                }}
+                jss={
+                  {
+                    height: compact ? 56 : 40,
+                    backgroundColor: "transparent",
+                    paddingInlineStart: hasRail ? 16 : 44 + windowShift,
+                    ...(titleInset > 0 && { "-webkit-app-region": "drag" }),
+                  } as Styles
+                }
               />
               {render(navigation)}
             </BaseView>
@@ -525,15 +538,20 @@ export function Workspace({
         style={
           {
             "--aidos-header-leading-inset":
-              hasNavigation && !railWidth && !docked ? "34px" : "0px",
+              hasNavigation && !docked ? "34px" : "0px",
+            "--aidos-rail-inset":
+              hasRail && !docked ? `${railWidth + 8}px` : "0px",
+            "--aidos-window-leading-inset":
+              !docked && !railWidth && titleInset > 0
+                ? `${windowShift}px`
+                : "0px",
+            ...(titleInset > 0 && { "--aidos-titlebar-drag": "drag" }),
           } as React.CSSProperties
         }
         jss={{
           position: "absolute",
           inset: 0,
-          insetInlineStart: docked
-            ? (hasRail ? railWidth : 8) + 240
-            : railWidth,
+          insetInlineStart: docked ? 8 + railWidth + 240 : 0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
@@ -542,7 +560,24 @@ export function Workspace({
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         }}
       >
-        {render(children)}
+        {panel != null ? (
+          <AdaptiveSplitView
+            panelTitle={panelTitle}
+            panelHeader={panelHeader}
+            panelWidth={panelWidth}
+            minContentWidth={panelMinContentWidth}
+            transitionKey={panelTransitionKey}
+            open={panelOpen}
+            defaultOpen={panelDefaultOpen}
+            onOpenChange={onPanelOpenChange}
+            header={() => null}
+            panel={render(panel)}
+          >
+            {renderWithSplit}
+          </AdaptiveSplitView>
+        ) : (
+          render(children)
+        )}
       </BaseView>
     </BaseView>
   );

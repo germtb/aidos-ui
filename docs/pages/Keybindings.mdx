@@ -1,0 +1,55 @@
+import { KeybindingsDemo } from "../examples/FeedbackDemo";
+import { Kbd } from "../../src/Kbd";
+
+# Keybindings & Kbd
+
+Default application shortcuts for `Workspace` (navigation and right panel) and document `Tabs`. Included in `Providers` via `KeybindingsProvider` and customizable per app or subtree.
+
+---
+
+## Active defaults
+
+Try pressing <Kbd keys={["⌘", "B"]} /> on this page to toggle the docs sidebar.
+
+<KeybindingsDemo />
+
+- **`mod`** maps to `⌘` on macOS/iOS and `Ctrl` on Windows/Linux.
+- Shortcuts target the focused workspace (or outermost shell when unfocused) and stay suppressed while a modal dialog is open.
+- `selectTab` defaults to `false` so web apps never hijack browser tab switching (`⌘1`–`⌘9`).
+
+---
+
+## Customizing
+
+Pass `keybindings` to `Providers`, or wrap a subtree in `KeybindingsProvider`. Set any binding to `false` to disable it, or pass `keybindings={false}` to disable all defaults.
+
+```tsx
+// Opt into Cmd+1..9 tab switching for an Electron app
+<Providers
+  themes={{ light: lightTheme, dark: darkTheme }}
+  keybindings={{ selectTab: "mod+digit" }}
+>
+  <App />
+</Providers>
+
+// Remap or disable per action
+<KeybindingsProvider
+  keybindings={{
+    toggleNavigation: "mod+\\",
+    togglePanel: false,
+  }}
+>
+  {children}
+</KeybindingsProvider>
+```
+
+---
+
+## Kbd
+
+Compact keycap hints for shortcuts inside menus, notices, and tooltips.
+
+```tsx
+<Kbd>Esc</Kbd>
+<Kbd keys={["⌘", "⇧", "B"]} />
+```

@@ -1,210 +1,30 @@
-import { Column } from "../../src/Column";
-import { Row } from "../../src/Row";
-import { Icon } from "../../src/Icon";
-import { TextInput } from "../../src/TextInput";
+import { TextInputDemo } from "../examples/ControlsDemo";
 
 # TextInput
 
-A restrained, rounded text field with support for icons and add-ons. Built on the native HTML input element with clear interaction and validation states.
+A rounded text field sharing `InputFrame`’s border, sizing, glass option, and unified soft-accent focus halo.
+
+<TextInputDemo />
+
+```tsx
+<TextInput icon="search" placeholder="Search…" value={query} onValueChange={setQuery} />
+<TextInput material="glass" icon="sparkles" value={prompt} onValueChange={setPrompt} />
+```
 
 ---
 
 ## Props
 
-| Prop            | Type                      | Required | Default    | Description                                            |
-| --------------- | ------------------------- | -------- | ---------- | ------------------------------------------------------ |
-| `value`         | `string`                  | Yes      | -          | Input value (controlled)                               |
-| `onValueChange` | `(value: string) => void` | No       | -          | Callback when value changes                            |
-| `placeholder`   | `string`                  | No       | -          | Placeholder text                                       |
-| `addOn`         | `ReactNode`               | No       | -          | Element displayed inside the input (typically an icon) |
-| `addOnPosition` | `"start"` \| `"end"`      | No       | `"start"`  | Add-on placement                                       |
-| `size`          | `Size`                    | No       | `"medium"` | Typography and height (matches Button sizing)          |
-| `padding`       | `Padding`                 | No       | By size    | Internal padding                                       |
-| `gap`           | `Gap`                     | No       | By size    | Add-on gap: 4px for small sizes, otherwise 8px         |
-| `disabled`      | `boolean`                 | No       | `false`    | Disables the input                                     |
-| `type`          | `string`                  | No       | `"text"`   | HTML input type                                        |
-| `jss`           | `JSS`                     | No       | -          | Custom styles for the input element                    |
-| `jssRoot`       | `JSS`                     | No       | -          | Custom styles for the container                        |
+| Prop              | Type                      | Default    | Description                                                                      |
+| ----------------- | ------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| `value`           | `string`                  | -          | Controlled input value                                                           |
+| `onValueChange`   | `(value: string) => void` | -          | Called on change                                                                 |
+| `icon`            | `IconType`                | -          | Auto-sized leading (or trailing) icon                                            |
+| `addOn`           | `ReactNode`               | -          | Custom add-on element inside the frame                                           |
+| `addOnPosition`   | `"start" \| "end"`        | `"start"`  | Placement for `icon` / `addOn`                                                   |
+| `size`            | `ControlSize`             | `"medium"` | `"xsmall"` (`22px`), `"small"` (`26px`), `"medium"` (`30px`), `"large"` (`38px`) |
+| `material`        | `"glass"`                 | -          | Translucent refractive surface                                                   |
+| `disabled`        | `boolean`                 | `false`    | Disables the input                                                               |
+| `jss` / `jssRoot` | `JSS`                     | -          | Styles the `<input>` or outer frame                                              |
 
-Also accepts all standard HTML input attributes (`name`, `id`, `autoFocus`, `maxLength`, etc.).
-
----
-
-## Basic usage
-
-The resting field uses a flat surface and a subtle rounded boundary. It has no elevation shadow; focus and validation states provide the stronger visual emphasis.
-
-<Column gap="medium" jss={{ maxWidth: 420 }}>
-  <TextInput value="" placeholder="Enter your name" onValueChange={() => {}} />
-  <TextInput value="John Doe" onValueChange={() => {}} />
-</Column>
-
-```js
-const [name, setName] = useState("");
-
-<TextInput
-  value={name}
-  placeholder="Enter your name"
-  onValueChange={setName}
-/>;
-```
-
----
-
-## With add-on
-
-Add icons to provide visual context. Icons can be placed at the start or end of the input.
-
-<Column gap="medium" jss={{ maxWidth: 420 }}>
-  <TextInput
-    value="john@example.com"
-    addOn={<Icon icon="mail" color="primary" size="medium" />}
-    onValueChange={() => {}}
-  />
-  <TextInput
-    value=""
-    placeholder="Search..."
-    addOn={<Icon icon="search" color="secondary" size="medium" />}
-    onValueChange={() => {}}
-  />
-  <TextInput
-    value="Secret"
-    placeholder="Password"
-    addOn={<Icon icon="lock" color="secondary" size="medium" />}
-    addOnPosition="end"
-    type="password"
-    onValueChange={() => {}}
-  />
-</Column>
-
-```js
-// Icon at start (default)
-<TextInput
-  value={email}
-  addOn={<Icon icon="mail" color="primary" size="medium" />}
-  onValueChange={setEmail}
-/>
-
-// Icon at end
-<TextInput
-  value={password}
-  addOn={<Icon icon="lock" color="secondary" size="medium" />}
-  addOnPosition="end"
-  type="password"
-  onValueChange={setPassword}
-/>
-```
-
----
-
-## Sizes
-
-The `size` prop controls font size and matches the Button component's sizing system.
-
-<Column gap="medium" jss={{ maxWidth: 420 }}>
-  <TextInput
-    size="small"
-    value=""
-    placeholder="Small input"
-    onValueChange={() => {}}
-  />
-  <TextInput
-    size="medium"
-    value=""
-    placeholder="Medium input (default)"
-    onValueChange={() => {}}
-  />
-  <TextInput
-    size="large"
-    value=""
-    placeholder="Large input"
-    onValueChange={() => {}}
-  />
-</Column>
-
-```js
-<TextInput size="small" ... />
-<TextInput size="medium" ... />  // default
-<TextInput size="large" ... />
-```
-
----
-
-## States
-
-The boundary becomes stronger on hover and a crisp two-pixel outer ring marks keyboard focus. Disabled fields use a muted surface. Set `aria-invalid="true"` to use the negative validation boundary and text color.
-
-<Column gap="medium" jss={{ maxWidth: 420 }}>
-  <TextInput value="Ready to edit" onValueChange={() => {}} />
-  <TextInput value="Disabled input" disabled onValueChange={() => {}} />
-  <TextInput
-    value="Invalid value"
-    aria-invalid="true"
-    onValueChange={() => {}}
-  />
-</Column>
-
-```js
-<TextInput value="Cannot edit" disabled onValueChange={() => {}} />
-
-<TextInput
-  value={email}
-  aria-invalid={hasError}
-  aria-describedby={hasError ? "email-error" : undefined}
-  onValueChange={setEmail}
-/>
-```
-
----
-
-## Form integration
-
-TextInput works with standard form patterns and can be used with refs for form libraries.
-
-```js
-import { useRef } from "react";
-
-function Form() {
-  const inputRef = useRef < HTMLInputElement > null;
-  const [value, setValue] = useState("");
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <TextInput
-        ref={inputRef}
-        name="email"
-        type="email"
-        value={value}
-        placeholder="Email address"
-        onValueChange={setValue}
-        addOn={<Icon icon="mail" color="primary" size="medium" />}
-      />
-    </form>
-  );
-}
-```
-
----
-
-## Accessibility
-
-- Uses native `<input>` element for full accessibility support
-- Uses a visible two-pixel keyboard focus indicator
-- Supports native `disabled`, `readOnly`, and `aria-invalid` states
-- Placeholder text is styled with sufficient contrast
-- Works with form labels using `id` and `htmlFor`
-
-```js
-<label htmlFor="email">Email</label>
-<TextInput
-  id="email"
-  name="email"
-  type="email"
-  value={email}
-  onValueChange={setEmail}
-/>
-```
-
-## Compact controls and focus
-
-`size` coordinates field height and typography with buttons. Action add-ons have their own keyboard indicator; the containing field does not get a second ring. [Try the size and focus laboratory](/Desktop).
+Also accepts standard HTML input attributes (`type`, `placeholder`, `aria-invalid`, `autoFocus`, etc.). Pair with [Field](/Field) for automatic label, error, and description wiring.

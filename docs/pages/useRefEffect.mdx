@@ -8,16 +8,16 @@ A React hook that reliably runs an effect once when an element is mounted. Unlik
 
 ```ts
 function useRefEffect<T>(
-  callback: (root: T) => (() => void) | void
-): (root: T) => void
+  callback: (root: T) => (() => void) | void,
+): (root: T) => void;
 ```
 
 ---
 
 ## Parameters
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Parameter  | Type                                | Description                                                             |
+| ---------- | ----------------------------------- | ----------------------------------------------------------------------- |
 | `callback` | `(root: T) => (() => void) \| void` | Function called when the element mounts. Can return a cleanup function. |
 
 ---
@@ -31,11 +31,13 @@ A ref callback function that should be passed to the element's `ref` prop.
 ## Why use this?
 
 React's `useEffect` with an empty dependency array doesn't reliably run only once due to:
+
 - Strict Mode double-invocation in development
 - Concurrent rendering behaviors
 - Fast refresh during development
 
 `useRefEffect` solves this by using a ref callback pattern that guarantees:
+
 - The effect runs exactly once when the element mounts
 - Cleanup runs exactly once when the element unmounts
 - No dependency array needed
@@ -179,21 +181,13 @@ const ref = useRefEffect((element) => {
 
 `useRefEffect` is the foundation for other hooks in this library:
 
-```js
-// useKeyboard is built on useRefEffect
-export function useKeyboard<T extends HTMLElement>(
-  shortcuts: Array<KeyboardShortcut<T>>
-) {
-  return useRefEffect<T>((root: T) => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      // Handle shortcuts...
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-    };
+```ts
+// Custom resize observer hook built on useRefEffect
+export function useElementWidth(onResize: (width: number) => void) {
+  return useRefEffect<HTMLElement>((element) => {
+    const observer = new ResizeObserver(() => onResize(element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
   });
 }
 ```

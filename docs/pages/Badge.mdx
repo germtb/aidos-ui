@@ -3,23 +3,39 @@ import { Row } from "../../src/Row";
 import { Column } from "../../src/Column";
 import { Span } from "../../src/Text";
 import { IconButton } from "../../src/IconButton";
+import { BadgePillDemo } from "../examples/FeedbackDemo";
 
 # Badge
 
-A small circular indicator used to draw attention to specific UI elements. Common uses include notification counts, status indicators, and visual markers.
+A compact status indicator. Render without children for a circular dot, or pass text/icons for a rounded pill badge.
 
 ---
 
 ## Props
 
-| Prop    | Type    | Default       | Description                                                                                           |
-| ------- | ------- | ------------- | ----------------------------------------------------------------------------------------------------- |
-| `size`  | `Size`  | `"medium"`    | Badge size: `"xsmall"` (4px), `"small"` (6px), `"medium"` (12px), `"large"` (18px), `"xlarge"` (24px) |
-| `color` | `Color` | `"highlight"` | Background color from theme                                                                           |
+| Prop       | Type                                                           | Default       | Description                                                                            |
+| ---------- | -------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `children` | `ReactNode`                                                    | -             | When provided, renders a rounded pill instead of a dot                                 |
+| `size`     | `Size`                                                         | `"medium"`    | Dot diameter (`4 / 6 / 8 / 12 / 16px`) or pill height (`20px` compact / `24px` medium) |
+| `color`    | `Color`                                                        | `"highlight"` | Dot background color from theme                                                        |
+| `tone`     | `"neutral" \| "info" \| "positive" \| "warning" \| "negative"` | `"neutral"`   | Semantic tint for pill badges                                                          |
+| `icon`     | `IconType`                                                     | -             | Optional leading icon in pill mode                                                     |
+| `onRemove` | `() => void`                                                   | -             | Renders a compact remove button in pill mode                                           |
 
 ---
 
-## Sizes
+## Pills
+
+<BadgePillDemo />
+
+```tsx
+<Badge tone="positive" icon="circle-check">Ready</Badge>
+<Badge tone="info" onRemove={remove}>Design</Badge>
+```
+
+---
+
+## Dot sizes
 
 <Row gap="large" align="center" justify="center" padding="medium">
   <Column align="center" gap="small">
@@ -57,9 +73,9 @@ A small circular indicator used to draw attention to specific UI elements. Commo
 ```js
 <Badge size="xsmall" />  // 4px
 <Badge size="small" />   // 6px
-<Badge size="medium" />  // 12px (default)
-<Badge size="large" />   // 18px
-<Badge size="xlarge" />  // 24px
+<Badge size="medium" />  // 8px (default)
+<Badge size="large" />   // 12px
+<Badge size="xlarge" />  // 16px
 ```
 
 ---

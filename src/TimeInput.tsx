@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from "react";
 
 import { Column } from "./Column";
+import { controlSizes } from "./controlSize";
 import { Icon } from "./Icon";
 import { InputFrame } from "./InputFrame";
 import { NumericInputSegment } from "./NumericInputSegment";
@@ -115,9 +116,14 @@ export const TimeInput = React.forwardRef(function TimeInput(
       aria-labelledby={label ? labelId : undefined}
       aria-label={label ? undefined : (ariaLabel ?? "Time")}
       aria-describedby={ariaDescribedBy}
-      jss={jss}
+      jss={[{ width: "100%", height: controlSizes.medium.height }, jss]}
     >
-      <Row align="center" padding={["none", "medium"]} grow>
+      <Row
+        align="center"
+        padding={["none", "medium"]}
+        grow
+        jss={{ height: "100%" }}
+      >
         <NumericInputSegment
           id={id}
           ref={(element) => {
@@ -159,7 +165,12 @@ export const TimeInput = React.forwardRef(function TimeInput(
         />
       </Row>
       <Column justify="center" padding={["none", "medium"]}>
-        <Icon icon="clock" color="secondary" size="medium" />
+        <Icon
+          icon="clock"
+          color="secondary"
+          size="small"
+          jss={{ width: 15, height: 15 }}
+        />
       </Column>
       {name && (
         <input

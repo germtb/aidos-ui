@@ -5,8 +5,8 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { type ControlSize } from "./controlSize";
+import { IconButton } from "./IconButton";
 import { isServer } from "./isServer";
-import { Toggle } from "./Toggle";
 
 type State = {
   enabled: boolean;
@@ -85,15 +85,15 @@ export function DarkModeToggle({ size }: { size?: ControlSize } = {}) {
     () => false,
   );
 
+  const active = isClient && darkMode.enabled;
   return (
-    <Toggle
+    <IconButton
       size={size}
-      label="Toggle dark mode"
+      aria-label="Toggle dark mode"
       // The server cannot read the browser's persisted preference.
-      value={isClient && darkMode.enabled}
-      onValueChange={darkMode.toggle}
-      onIcon="sun"
-      offIcon="moon"
+      aria-pressed={active}
+      icon={active ? "sun" : "moon"}
+      onClick={darkMode.toggle}
       bare
     />
   );

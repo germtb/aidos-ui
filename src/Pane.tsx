@@ -1,7 +1,8 @@
 import React, { useCallback, type ReactNode } from "react";
 import { BaseView, type BaseViewProps } from "./BaseView";
-import { getPadding, getSpacing, type Padding } from "./jss";
+import { getPadding, getSpacing, type Padding, type Styles } from "./jss";
 import { useRefEffect } from "./useRefEffect";
+import { useScrollFade } from "./useScrollFade";
 
 export interface PaneProps extends BaseViewProps {
   header?: ReactNode;
@@ -32,11 +33,21 @@ export const Pane = React.forwardRef(function Pane(
     footer != null && (overlay === "footer" || overlay === "both");
   const headerRef = useOverlaySize(headerOverlay, "header");
   const footerRef = useOverlaySize(footerOverlay, "footer");
+  const bodyRef = useScrollFade({
+    axis: "vertical",
+    enabled: scroll,
+    start: !headerOverlay,
+    end: !footerOverlay,
+    ref,
+  });
   const verticalPadding = getSpacing(
     Array.isArray(padding) ? padding[0] : padding,
   );
-  const top = `calc(var(--aidos-pane-header-height, 48px) + ${verticalPadding})`;
-  const bottom = `calc(var(--aidos-pane-footer-height, 64px) + ${verticalPadding})`;
+  const horizontalPadding = getSpacing(
+    Array.isArray(padding) ? padding[1] : padding,
+  );
+  const top = `calc(var(--aidos-pane-header-height, 56px) + ${verticalPadding})`;
+  const bottom = `calc(var(--aidos-pane-footer-height, 70px) + ${verticalPadding})`;
   return (
     <BaseView
       {...props}
@@ -74,7 +85,7 @@ export const Pane = React.forwardRef(function Pane(
         </BaseView>
       )}
       <BaseView
-        ref={ref}
+        ref={bodyRef}
         onScroll={onScroll}
         tabIndex={-1}
         data-aidos-pane-body
@@ -91,6 +102,12 @@ export const Pane = React.forwardRef(function Pane(
             outline: "none",
           },
           getPadding(padding),
+          {
+            paddingInlineStart: `calc(${horizontalPadding} + var(--aidos-rail-inset, 0px))`,
+            transition: "padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            " > *": { "--aidos-rail-inset": "0px" },
+          } as Styles,
           headerOverlay && { paddingTop: top, scrollPaddingTop: top },
           footerOverlay && {
             paddingBottom: bottom,
@@ -113,6 +130,10 @@ export const Pane = React.forwardRef(function Pane(
               flexDirection: "column",
               justifyContent: "center",
               borderTop: footerOverlay ? undefined : "1px solid var(--divider)",
+              paddingInlineStart: "var(--aidos-rail-inset, 0px)",
+              transition:
+                "padding-inline-start 180ms cubic-bezier(0.2, 0, 0, 1)",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             },
             footerOverlay && {
               position: "absolute",

@@ -133,6 +133,11 @@ export const Composer = React.forwardRef(function Composer(
             backgroundColor: "transparent",
             padding: embedded ? "14px 16px 10px" : "12px 16px",
             outline: "none",
+            "::placeholder": {
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            },
             ":focus-visible": { outline: "none" },
           },
           jss,

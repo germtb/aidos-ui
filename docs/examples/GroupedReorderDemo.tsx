@@ -92,7 +92,7 @@ export function GroupedReorderDemo() {
           const panelId = `reorder-demo-${group.id}`;
           return (
             <Column key={group.id} {...reorder.groupProps(group.id)} gap="none">
-              <List ariaLabel={group.label} gap="none">
+              <List aria-label={group.label} gap="none">
                 <ListButtonItem
                   headline={group.label}
                   headlineBold
@@ -158,7 +158,7 @@ export function GroupedReorderDemo() {
                           addOn={
                             <ContextualActions>
                               <PopoverTrigger
-                                ariaLabel={`Move ${item.label}`}
+                                aria-label={`Move ${item.label}`}
                                 placement="right"
                                 content={({ close }) => {
                                   const move = (

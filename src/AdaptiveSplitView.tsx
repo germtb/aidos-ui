@@ -7,10 +7,11 @@ import React, {
   type ReactNode,
 } from "react";
 import { BaseView } from "./BaseView";
+import { restorePanelFocus } from "./focusVisible";
 import { IconButton } from "./IconButton";
 import { Row } from "./Row";
 import { Text } from "./Text";
-import { cssVar, type JSS } from "./jss";
+import { cssVar, type JSS, type Styles } from "./jss";
 import { useKeybinding } from "./Keybindings";
 import { useRefEffect } from "./useRefEffect";
 import { useSwipeDrawer } from "./useSwipeDrawer";
@@ -31,6 +32,7 @@ export interface AdaptiveSplitViewProps {
   children: ReactNode | ((controls: AdaptiveSplitViewControls) => ReactNode);
   header?: (controls: AdaptiveSplitViewControls) => ReactNode;
   open?: boolean;
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   jss?: JSS;
 }
@@ -53,6 +55,7 @@ export function AdaptiveSplitView({
   children,
   header,
   open,
+  defaultOpen,
   onOpenChange,
   jss,
 }: AdaptiveSplitViewProps) {
@@ -62,7 +65,9 @@ export function AdaptiveSplitView({
   useLayoutEffect(() => {
     previousTransitionKey.current = transitionKey;
   }, [transitionKey]);
-  const [intent, setIntent] = useState<"auto" | "open" | "closed">("auto");
+  const [intent, setIntent] = useState<"auto" | "open" | "closed">(
+    defaultOpen === false ? "closed" : "auto",
+  );
   const [compact, setCompact] = useState(false);
   const measuredCompact = useRef<boolean | null>(null);
   const splitRef = useRef<HTMLElement>(null);
@@ -123,20 +128,10 @@ export function AdaptiveSplitView({
     ),
   );
 
-  const restoreFocus = useCallback(() => {
-    const target = returnTo.current;
-    if (
-      target?.isConnected &&
-      !target.matches(":disabled") &&
-      !target.closest("[hidden], [inert]") &&
-      target.getClientRects().length &&
-      getComputedStyle(target).visibility !== "hidden"
-    ) {
-      target.focus({ preventScroll: true });
-    } else {
-      toggle.current?.focus({ preventScroll: true });
-    }
-  }, []);
+  const restoreFocus = useCallback(
+    () => restorePanelFocus(returnTo.current, toggle.current),
+    [],
+  );
 
   const mountPanel = useRefEffect(
     useCallback(
@@ -224,8 +219,6 @@ export function AdaptiveSplitView({
       <IconButton
         ref={toggle}
         bare
-        size="small"
-        color="secondary"
         icon={visible ? "panel-right-close" : "panel-right-open"}
         aria-label={`${visible ? "Hide" : "Show"} ${panelTitle}`}
         aria-expanded={visible}
@@ -299,7 +292,13 @@ export function AdaptiveSplitView({
             takeover && { display: "none" },
           ]}
         >
-          {typeof children === "function" ? children(controls) : children}
+          {typeof children === "function"
+            ? children(
+                headerElement == null && showPanelCloseButton && visible
+                  ? { ...controls, panelToggle: null }
+                  : controls,
+              )
+            : children}
         </BaseView>
         <BaseView
           ref={mountPanel}
@@ -336,6 +335,7 @@ export function AdaptiveSplitView({
             },
             {
               width: "100%",
+              "--aidos-rail-inset": "0px",
               outline: "none",
               boxSizing: "border-box",
               overflow: "hidden",
@@ -347,7 +347,7 @@ export function AdaptiveSplitView({
                 ? `opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0, 0, 1), visibility 0s ${visible ? "0s" : "180ms"}`
                 : "none",
               "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-            },
+            } as Styles,
             compact && {
               position: "absolute",
               inset: 0,
@@ -379,8 +379,6 @@ export function AdaptiveSplitView({
               <IconButton
                 ref={close}
                 bare
-                color="secondary"
-                size="small"
                 icon="panel-right-close"
                 aria-label={`Hide ${panelTitle}`}
                 aria-expanded={visible}

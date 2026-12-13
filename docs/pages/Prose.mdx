@@ -2,13 +2,14 @@ import { ProseDemo } from "../examples/DesktopDemo";
 
 # Prose
 
-Consistent headings, lists, quotations, inline code, code blocks, and tables. Presentation only: no parser, sanitizer, syntax highlighter, or link policy.
+Styles raw HTML elements—most commonly rendered **Markdown** (`<h1>`–`<h6>`, `<p>`, lists, blockquotes, inline `<code>`, `<pre>`, links, and `<table>`)—with Aidos theme tokens. Presentation only: no parser, sanitizer, or syntax highlighter.
 
 <ProseDemo />
 
 ```tsx
 <Prose>
-  <h2>Notes</h2>
+  {/* Rendered Markdown or trusted HTML */}
+  <h2>Release notes</h2>
   <p>
     Use <code>Composer</code> for message entry.
   </p>
@@ -18,4 +19,4 @@ Consistent headings, lists, quotations, inline code, code blocks, and tables. Pr
 </Prose>
 ```
 
-Supply trusted React content or sanitized renderer output. Code blocks and tables scroll horizontally rather than widening the page. Native links retain browser focus feedback.
+Code blocks and tables scroll horizontally rather than widening the page. Native links retain browser focus feedback.

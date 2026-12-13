@@ -3,6 +3,7 @@ import {
   JSS,
   Size,
   TextColor,
+  cssVar,
   getTextColor,
   toClassnames,
 } from "./jss";
@@ -16,6 +17,7 @@ export interface TextProps extends Omit<
   color?: TextColor;
   size?: Size;
   bold?: boolean;
+  mono?: boolean;
   ellipsis?: boolean | "default";
   align?: "center" | "none";
   type?: TextType;
@@ -26,14 +28,7 @@ export interface TextProps extends Omit<
 }
 
 export type TextType =
-  | "label"
-  | "span"
-  | "p"
-  | "h1"
-  | "h2"
-  | "h3"
-  | "h4"
-  | "li";
+  "label" | "span" | "p" | "h1" | "h2" | "h3" | "h4" | "li";
 
 export function Text({
   children,
@@ -41,6 +36,7 @@ export function Text({
   size = "medium",
   align = "none",
   bold = false,
+  mono = false,
   ellipsis = "default",
   grow,
   type: Type = "span",
@@ -60,6 +56,7 @@ export function Text({
     { ...getTypography(size), padding: 0, margin: 0 },
     isHeading && { fontWeight: "inherit" },
     bold && { fontWeight: 600 },
+    mono && { fontFamily: cssVar("--font-mono") },
     align === "center" && { textAlign: "center" },
     ellipsis && {
       overflow: "hidden",

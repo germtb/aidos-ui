@@ -1,4 +1,5 @@
 import { DocumentTabsDemo } from "../examples/DesktopDemo";
+import { SegmentedTabsDemo } from "../examples/ControlsDemo";
 import { Column } from "../../src/Column";
 import { Row } from "../../src/Row";
 import { Tabs } from "../../src/Tabs";
@@ -8,9 +9,13 @@ import { cssVar } from "../../src/jss";
 
 # Tabs
 
-A horizontal tab navigation component with full keyboard support and ARIA compliance. Tabs can render as links or buttons and support custom styling, add-ons, and label rendering.
+Horizontal tab navigation with ARIA compliance, arrow-key navigation, a traveling selection pill, and press-and-drag scrubbing across tabs.
 
-The default `variant="segmented"` is for a few peer views. It shares its appearance with [ButtonGroup](/ButtonGroup), but controls content panels rather than a setting. Segmented tabs default to medium labels, medium/large padding, and an xsmall gap.
+<SegmentedTabsDemo />
+
+`variant="segmented"` (default) matches `30px` controls and [ButtonGroup](/ButtonGroup). `variant="document"` renders a borderless `40px` horizontally scrolling strip with edge scroll fade, optional close actions, inline renaming, and drag reordering:
+
+<DocumentTabsDemo />
 
 ---
 
@@ -48,7 +53,7 @@ The default `variant="segmented"` is for a few peer views. It shares its appeara
 
 ---
 
-Document tabs default to 14px labels, small icons, and a 39px scrolling strip with a bottom divider. They can be used directly as a `Pane` header.
+Document tabs default to 14px labels, small icons, and a borderless 40px scrolling strip with directional fade edges. They drop directly into `Toolbar variant="floating"`.
 
 ## Basic usage
 
@@ -368,4 +373,4 @@ For vertical reordering and moving items between projects, see the [grouped list
 
 For dense desktop interfaces, prefer a shared surface around the tabs and header actions. Individual glass shadows can be clipped by the scrolling strip, and text behind thin glass competes with tab labels.
 
-[See the workspace composition](/VisualSystem#workspace-in-context).
+[See the workspace composition](/VisualSystem#studio-workspace).

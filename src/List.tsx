@@ -5,7 +5,7 @@ import { useRefEffect } from "./useRefEffect";
 import { getMaterial, getSpacing, type Styles } from "./jss";
 
 export interface ListProps extends BaseListProps {
-  ariaLabel: string;
+  "aria-label": string;
   autofocus?: boolean;
   role?: undefined;
   navigation?: boolean;
@@ -13,7 +13,7 @@ export interface ListProps extends BaseListProps {
 
 export const List = React.forwardRef(function List(
   {
-    ariaLabel,
+    "aria-label": ariaLabel,
     jss,
     material,
     gap = "small",

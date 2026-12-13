@@ -19,10 +19,10 @@
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
-  padding: 40px clamp(24px, 4vw, 48px) 64px;
+  padding: 24px clamp(24px, 3vw, 36px) 56px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 32px;
 }
 
 .activity {
@@ -66,7 +66,7 @@
   width: 100%;
   max-width: 960px;
   margin-inline: auto;
-  padding: 36px 28px 48px;
+  padding: 24px 28px 48px;
 }
 
 .diffToolbar {
@@ -177,18 +177,6 @@
 
 .composer > :last-child {
   padding-inline: 4px;
-}
-
-.reviewChecks {
-  margin-top: 28px;
-  padding-top: 16px;
-  border-top: 1px solid var(--divider);
-  font-size: var(--font-medium);
-}
-
-.reviewChecks summary {
-  cursor: pointer;
-  margin-bottom: 12px;
 }
 
 @media (max-width: 540px) {

@@ -1,167 +1,29 @@
-import { Checkbox } from "../../src/Checkbox";
-import { StaticCheckbox } from "../../src/StaticCheckbox";
-import { Column } from "../../src/Column";
-import { Row } from "../../src/Row";
-import { Span } from "../../src/Text";
+import { CheckboxDemo } from "../examples/ControlsDemo";
 
 # Checkbox
 
-A compact rounded-square checkbox with a native input. The mark is smaller than its hit target; keyboard focus outlines the mark, not the surrounding row.
+A native `<input type="checkbox">` with a flush-left `16px` mark, optional built-in `label`, and unified soft-accent focus ring.
 
----
+<CheckboxDemo />
 
-## Props
-
-### Checkbox
-
-| Prop      | Type         | Required | Default | Description                                                                            |
-| --------- | ------------ | -------- | ------- | -------------------------------------------------------------------------------------- |
-| `checked` | `boolean`    | Yes      | -       | Whether the checkbox is checked                                                        |
-| `onClick` | `() => void` | Yes      | -       | Called when checkbox is toggled                                                        |
-| `size`    | `Size`       | Yes      | -       | `"small"` (16px mark / 24px target), `"medium"` (20px / 32px), `"large"` (24px / 40px) |
-
-Also accepts standard HTML input attributes.
-
-### StaticCheckbox
-
-| Prop      | Type      | Required | Default | Description                          |
-| --------- | --------- | -------- | ------- | ------------------------------------ |
-| `checked` | `boolean` | Yes      | -       | Whether the checkbox appears checked |
-| `size`    | `Size`    | Yes      | -       | `"small"`, `"medium"`, `"large"`     |
-
----
-
-## Sizes
-
-<Row padding="medium" gap="xlarge" justify="center" align="center">
-  <Column gap="small" align="center">
-    <Checkbox
-      size="small"
-      aria-label="Small checkbox"
-      checked={true}
-      onClick={() => {}}
-    />
-    <Span size="small" color="secondary">
-      small
-    </Span>
-  </Column>
-  <Column gap="small" align="center">
-    <Checkbox
-      size="medium"
-      aria-label="Checked checkbox"
-      checked={true}
-      onClick={() => {}}
-    />
-    <Span size="small" color="secondary">
-      medium
-    </Span>
-  </Column>
-  <Column gap="small" align="center">
-    <Checkbox
-      size="large"
-      aria-label="Large checkbox"
-      checked={true}
-      onClick={() => {}}
-    />
-    <Span size="small" color="secondary">
-      large
-    </Span>
-  </Column>
-</Row>
-
-```js
-<Checkbox size="small" checked={checked} onClick={toggle} />
-<Checkbox size="medium" checked={checked} onClick={toggle} />
-<Checkbox size="large" checked={checked} onClick={toggle} />
-```
-
----
-
-## States
-
-<Row padding="medium" gap="xlarge" justify="center" align="center">
-  <Column gap="small" align="center">
-    <Checkbox
-      size="medium"
-      aria-label="Unchecked checkbox"
-      checked={false}
-      onClick={() => {}}
-    />
-    <Span size="small" color="secondary">
-      unchecked
-    </Span>
-  </Column>
-  <Column gap="small" align="center">
-    <Checkbox
-      size="medium"
-      aria-label="Checked checkbox"
-      checked={true}
-      onClick={() => {}}
-    />
-    <Span size="small" color="secondary">
-      checked
-    </Span>
-  </Column>
-</Row>
-
-```js
-const [checked, setChecked] = useState(false);
-
+```tsx
 <Checkbox
-  size="medium"
-  checked={checked}
-  onClick={() => setChecked(!checked)}
-/>;
-```
-
----
-
-## StaticCheckbox
-
-Use `StaticCheckbox` when you need just the visual appearance without the underlying `<input>` element. Useful when the checkbox is part of a larger interactive component.
-
-<Row padding="medium" gap="large" justify="center" align="center">
-  <StaticCheckbox size="small" checked={true} />
-  <StaticCheckbox size="medium" checked={true} />
-  <StaticCheckbox size="large" checked={true} />
-</Row>
-
-```js
-// Visual only - no input element
-<StaticCheckbox size="medium" checked={isSelected} />
-
-// Used within a custom list item
-<ListButtonItem
-  headline="Option"
-  addOn={<StaticCheckbox size="medium" checked={selected} />}
-  onClick={toggleSelection}
+  checked={enabled}
+  onCheckedChange={setEnabled}
+  label="Notify on mentions"
 />
 ```
 
 ---
 
-## With label
+## Props
 
-Checkboxes are typically paired with labels for better UX:
+| Prop              | Type                         | Default    | Description                                                      |
+| ----------------- | ---------------------------- | ---------- | ---------------------------------------------------------------- |
+| `checked`         | `boolean`                    | Required   | Controlled checked state                                         |
+| `onCheckedChange` | `(checked: boolean) => void` | Required   | Called with the next checked state                               |
+| `label`           | `ReactNode`                  | -          | Optional aligned label beside the mark                           |
+| `size`            | `Size`                       | `"medium"` | `"small"` (`14px` mark), `"medium"` (`16px`), `"large"` (`20px`) |
+| `disabled`        | `boolean`                    | `false`    | Disables the checkbox                                            |
 
-```js
-<Row gap="small" align="center">
-  <Checkbox
-    id="terms"
-    size="medium"
-    checked={agreed}
-    onClick={() => setAgreed(!agreed)}
-  />
-  <label htmlFor="terms">I agree to the terms and conditions</label>
-</Row>
-```
-
----
-
-## Accessibility
-
-- Uses native `<input type="checkbox">` for full keyboard and screen reader support
-- Visual checkbox is layered over the hidden input
-- Focus ring appears on keyboard navigation
-- The default checkmark renders immediately, without loading an icon
-- `aria-checked` attribute reflects current state
+Also accepts standard HTML input attributes (`aria-label`, `name`, `id`, etc.).

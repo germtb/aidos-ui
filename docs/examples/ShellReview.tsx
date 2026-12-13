@@ -9,9 +9,12 @@ import {
   ContextualActions,
   Icon,
   IconButton,
+  List,
+  ListDivider,
   Prose,
   Pane,
   Row,
+  Sublist,
   Tabs,
   Text,
 } from "../../src";
@@ -322,8 +325,8 @@ export function ReviewContent({
                     id={id}
                     size="small"
                     checked={Boolean(checked[id])}
-                    onClick={() =>
-                      setChecked((items) => ({ ...items, [id]: !items[id] }))
+                    onCheckedChange={(next) =>
+                      setChecked((items) => ({ ...items, [id]: next }))
                     }
                   />
                   <Text type="label" htmlFor={id} ellipsis={false}>
@@ -453,7 +456,7 @@ export function ReviewInspector({
             panelId: "review-activity",
           },
         ]}
-        jss={{ flexShrink: 0, margin: "8px 16px 0" }}
+        jss={{ flexShrink: 0, margin: "0 16px" }}
       />
       <Pane
         id="review-details"
@@ -489,11 +492,6 @@ export function ReviewInspector({
                   body.current?.scrollTo({ top: body.current.scrollHeight }),
                 );
               }}
-              footer={
-                <Text size="small" color="secondary">
-                  Only in this demo
-                </Text>
-              }
               jss={{ maxHeight: 140 }}
             />
             <Text size="small" color="secondary">
@@ -521,7 +519,7 @@ export function ReviewInspector({
                 id="file-reviewed"
                 size="small"
                 checked={reviewed}
-                onClick={onReviewed}
+                onCheckedChange={() => onReviewed()}
               />
               <Text type="label" htmlFor="file-reviewed" bold>
                 Mark as reviewed
@@ -648,17 +646,19 @@ export function ReviewInspector({
             </Column>
           ))}
         </div>
-        <details className={styles.reviewChecks}>
-          <summary>Manual review guide</summary>
-          <Prose>
-            <ul>
-              <li>Scroll both working areas independently.</li>
-              <li>Leave a draft and switch to Compact.</li>
-              <li>Close the inspector with Escape.</li>
-              <li>Reorder the open files with Alt + Shift + Arrow.</li>
-            </ul>
-          </Prose>
-        </details>
+        <List aria-label="Review guide" jss={{ marginTop: 20 }}>
+          <ListDivider />
+          <Sublist label="Manual review guide" defaultExpanded={false}>
+            <Prose jss={{ padding: "4px 8px 8px" }}>
+              <ul>
+                <li>Scroll both working areas independently.</li>
+                <li>Leave a draft and switch to Compact.</li>
+                <li>Close the inspector with Escape.</li>
+                <li>Reorder the open files with Alt + Shift + Arrow.</li>
+              </ul>
+            </Prose>
+          </Sublist>
+        </List>
       </Pane>
     </>
   );
