@@ -460,7 +460,9 @@ export const Tabs = React.forwardRef(function Tabs(
                   {
                     minWidth: 0,
                     touchAction:
-                      onReorder || canSwipeSelect ? "pan-y" : undefined,
+                      onReorder || (canSwipeSelect && variant !== "document")
+                        ? "pan-y"
+                        : undefined,
                     userSelect:
                       onReorder || canSwipeSelect ? "none" : undefined,
                     flex: 1,
@@ -559,14 +561,31 @@ export const Tabs = React.forwardRef(function Tabs(
 
 function revealTab(root: HTMLElement, target: Element | null) {
   if (root.hasAttribute("data-aidos-reordering")) return;
-  const item = target?.closest("[data-aidos-tab]");
+  const item = target?.closest<HTMLElement>("[data-aidos-tab]");
   if (!item || !root.contains(item)) return;
+  const maxScroll = root.scrollWidth - root.clientWidth;
+  if (maxScroll <= 1) return;
+  const items = Array.from(
+    root.querySelectorAll<HTMLElement>(
+      ":scope > [data-aidos-tab]:not([data-aidos-reorder-ghost])",
+    ),
+  );
+  const index = items.indexOf(item);
+  const rtl = getComputedStyle(root).direction === "rtl";
+  if (index === 0) {
+    root.scrollLeft = 0;
+    return;
+  }
+  if (index === items.length - 1) {
+    root.scrollLeft = rtl ? -maxScroll : maxScroll;
+    return;
+  }
+  // Clear both track padding and the 20px scroll-fade edge.
+  const margin = 24;
   const box = item.getBoundingClientRect();
   const viewport = root.getBoundingClientRect();
-  if (box.left < viewport.left) root.scrollLeft += box.left - viewport.left;
-  else if (box.right > viewport.right)
-    root.scrollLeft += Math.min(
-      box.right - viewport.right,
-      box.left - viewport.left,
-    );
+  if (box.left < viewport.left + margin)
+    root.scrollLeft += box.left - (viewport.left + margin);
+  else if (box.right > viewport.right - margin)
+    root.scrollLeft += box.right - (viewport.right - margin);
 }

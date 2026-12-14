@@ -71,7 +71,12 @@ export function useSwipeDrawer({
             return;
           }
           const target = event.target instanceof Element ? event.target : null;
-          if (target?.closest('input[type="range"]')) return;
+          if (
+            target?.closest(
+              'input[type="range"], [role="tablist"], [role="radiogroup"], [data-aidos-sliding], [data-aidos-reorder-root]',
+            )
+          )
+            return;
           const touch = event.touches[0];
           startX = lastX = touch.clientX;
           startY = touch.clientY;

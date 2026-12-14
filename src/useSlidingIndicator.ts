@@ -191,6 +191,11 @@ export function useSlidingIndicator({
         event.target.closest("[data-aidos-actions]")
       )
         return;
+      // Yield drag gestures to native scrolling when the tab strip overflows.
+      const scrollable = horizontal
+        ? root.scrollWidth > root.clientWidth + 1
+        : root.scrollHeight > root.clientHeight + 1;
+      if (scrollable) return;
       const items = getItems();
       const hitIndex = items.findIndex((node) =>
         node.contains(event.target as Node),
