@@ -510,37 +510,37 @@ export type Theme = {
 };
 
 export const lightTheme: Theme = {
-  /* Background */
-  ["--overlay-background"]: "rgb(255, 255, 255)",
-  ["--primary-background"]: "rgb(247, 248, 251)",
-  ["--secondary-background"]: "rgb(240, 242, 246)",
-  ["--divider"]: "rgb(216, 219, 226)",
-  ["--strong-divider"]: "rgb(100, 100, 100)",
-  ["--pressed-background"]: "rgb(224, 227, 234)",
-  ["--hovered-background"]: "rgb(235, 238, 244)",
-  ["--selected-background"]: "rgb(228, 232, 240)",
-  ["--reorder-background"]: "rgb(241, 243, 247)",
-  ["--nav-bar"]: "rgb(242, 244, 248)",
+  /* Background — Montjuïc limestone */
+  ["--overlay-background"]: "rgb(252, 251, 247)",
+  ["--primary-background"]: "rgb(238, 235, 225)",
+  ["--secondary-background"]: "rgb(228, 224, 212)",
+  ["--divider"]: "rgb(211, 206, 192)",
+  ["--strong-divider"]: "rgb(104, 111, 106)",
+  ["--pressed-background"]: "rgb(214, 209, 195)",
+  ["--hovered-background"]: "rgb(227, 223, 211)",
+  ["--selected-background"]: "rgb(218, 214, 201)",
+  ["--reorder-background"]: "rgb(232, 228, 217)",
+  ["--nav-bar"]: "rgb(233, 229, 218)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(66, 184, 131, 0.04), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(70, 132, 255, 0.055), transparent 62%), linear-gradient(145deg, rgba(248, 249, 252, 0.96), rgba(236, 240, 245, 0.92))",
-  /* Effects */
-  ["--warning"]: "rgb(166, 107, 0)",
-  ["--highlight"]: "rgb(0, 122, 255)",
+    "radial-gradient(120% 90% at 0% 10%, rgba(23, 109, 97, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(196, 152, 74, 0.06), transparent 62%), linear-gradient(145deg, rgba(251, 249, 243, 0.96), rgba(235, 238, 231, 0.92))",
+  /* Effects — ceramic verdigris */
+  ["--warning"]: "rgb(154, 93, 12)",
+  ["--highlight"]: "rgb(23, 109, 97)",
   ["--outline"]: "color-mix(in srgb, var(--highlight) 50%, transparent)",
   ["--composer-outline"]:
     "color-mix(in srgb, var(--strong-divider) 60%, var(--divider))",
-  ["--light-highlight"]: "rgb(220, 232, 245)",
-  ["--light-highlight-hovered"]: "rgb(209, 226, 244)",
-  ["--light-highlight-pressed"]: "rgb(197, 218, 240)",
-  /* Text */
-  ["--primary-text"]: "rgb(0, 0, 0)",
-  ["--secondary-text"]: "rgb(100, 100, 100)",
-  ["--subtle-text"]: "rgb(180, 180, 180)",
-  ["--highlight-text"]: "rgb(0, 122, 255)",
-  ["--positive-text"]: "rgb(24, 138, 66)",
-  ["--negative-text"]: "rgb(255, 59, 48)",
+  ["--light-highlight"]: "rgb(220, 238, 233)",
+  ["--light-highlight-hovered"]: "rgb(205, 229, 222)",
+  ["--light-highlight-pressed"]: "rgb(188, 219, 210)",
+  /* Text — forged iron */
+  ["--primary-text"]: "rgb(25, 29, 26)",
+  ["--secondary-text"]: "rgb(88, 97, 91)",
+  ["--subtle-text"]: "rgb(148, 156, 150)",
+  ["--highlight-text"]: "rgb(20, 95, 85)",
+  ["--positive-text"]: "rgb(34, 117, 65)",
+  ["--negative-text"]: "rgb(194, 59, 43)",
   ["--light-text"]: "rgb(255, 255, 255)",
-  ["--inverse-text"]: "rgb(255, 255, 255)",
+  ["--inverse-text"]: "rgb(252, 251, 247)",
   ["--font-xsmall"]: "10px",
   ["--font-small"]: "12px",
   ["--font-medium"]: "14px",
@@ -551,11 +551,11 @@ export const lightTheme: Theme = {
   ["--font-mono"]:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
-  ["--background-button-primary"]: "rgb(0, 122, 255)",
-  ["--background-button-secondary"]: "rgb(255, 255, 255)",
-  ["--background-button-negative"]: "rgb(255, 59, 48)",
-  ["--background-button-inverse"]: "rgb(0, 0, 0)",
-  ["--background-button-disabled"]: "rgb(218, 218, 223)",
+  ["--background-button-primary"]: "rgb(23, 109, 97)",
+  ["--background-button-secondary"]: "rgb(252, 251, 247)",
+  ["--background-button-negative"]: "rgb(194, 59, 43)",
+  ["--background-button-inverse"]: "rgb(25, 29, 26)",
+  ["--background-button-disabled"]: "rgb(218, 215, 205)",
   /* Spacing */
   ["--spacing-xs"]: "2px",
   ["--spacing-s"]: "4px",
@@ -564,54 +564,54 @@ export const lightTheme: Theme = {
   ["--spacing-xl"]: "16px",
   ["--spacing-xxl"]: "24px",
   ["--spacing-xxxl"]: "32px",
-  ["--border-radius-s"]: "4px",
-  ["--border-radius-m"]: "8px",
-  ["--border-radius-l"]: "12px",
-  ["--border-radius-xl"]: "16px",
+  ["--border-radius-s"]: "5px",
+  ["--border-radius-m"]: "10px",
+  ["--border-radius-l"]: "14px",
+  ["--border-radius-xl"]: "18px",
   ["--nav-bar-height"]: "50px",
-  /* Shadows */
+  /* Shadows — warm mineral depth */
   ["--shadow-sm"]:
-    "0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1)",
+    "0 1px 2px rgba(24, 34, 28, 0.05), 0 1px 3px rgba(24, 34, 28, 0.08)",
   ["--shadow-md"]:
-    "0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05)",
+    "0 4px 10px -2px rgba(24, 34, 28, 0.08), 0 2px 4px -1px rgba(24, 34, 28, 0.05)",
   ["--shadow-lg"]:
-    "0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1)",
+    "0 12px 28px -4px rgba(24, 34, 28, 0.14), 0 4px 10px -2px rgba(24, 34, 28, 0.08)",
   /* Transitions */
   ["--transition-fast"]: "0.15s ease",
   ["--transition-normal"]: "0.2s ease",
 };
 
 export const darkTheme: Theme = {
-  /* Background */
-  ["--overlay-background"]: "rgb(42, 45, 52)",
-  ["--primary-background"]: "rgb(34, 36, 42)",
-  ["--secondary-background"]: "rgb(47, 50, 58)",
-  ["--divider"]: "rgb(61, 65, 75)",
-  ["--strong-divider"]: "rgb(100, 100, 100)",
-  ["--pressed-background"]: "rgb(70, 75, 86)",
-  ["--hovered-background"]: "rgb(48, 52, 61)",
-  ["--selected-background"]: "rgb(56, 61, 72)",
-  ["--reorder-background"]: "rgb(54, 58, 68)",
-  ["--nav-bar"]: "rgb(29, 31, 37)",
+  /* Background — warm twilight stone (same warm R > G > B cast as light limestone) */
+  ["--overlay-background"]: "rgb(31, 30, 27)",
+  ["--primary-background"]: "rgb(22, 21, 19)",
+  ["--secondary-background"]: "rgb(41, 39, 36)",
+  ["--divider"]: "rgb(58, 55, 50)",
+  ["--strong-divider"]: "rgb(118, 114, 106)",
+  ["--pressed-background"]: "rgb(61, 58, 53)",
+  ["--hovered-background"]: "rgb(43, 41, 37)",
+  ["--selected-background"]: "rgb(51, 49, 44)",
+  ["--reorder-background"]: "rgb(49, 47, 43)",
+  ["--nav-bar"]: "rgb(19, 18, 16)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(45, 160, 112, 0.065), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(66, 126, 245, 0.08), transparent 62%), linear-gradient(145deg, rgba(39, 41, 43, 0.96), rgba(27, 30, 33, 0.94))",
-  /* Effects */
-  ["--warning"]: "rgb(255, 204, 0)",
-  ["--highlight"]: "rgb(50, 140, 220)",
+    "radial-gradient(120% 90% at 0% 10%, rgba(212, 178, 120, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(75, 168, 154, 0.045), transparent 62%), linear-gradient(145deg, rgba(35, 33, 30, 0.96), rgba(22, 21, 19, 0.94))",
+  /* Effects — restrained ceramic verdigris */
+  ["--warning"]: "rgb(232, 175, 79)",
+  ["--highlight"]: "rgb(64, 168, 154)",
   ["--outline"]: "color-mix(in srgb, var(--highlight) 55%, transparent)",
   ["--composer-outline"]: "var(--strong-divider)",
-  ["--light-highlight"]: "rgba(49, 57, 63)",
-  ["--light-highlight-hovered"]: "rgb(54, 68, 80)",
-  ["--light-highlight-pressed"]: "rgb(60, 78, 96)",
-  /* Text */
-  ["--primary-text"]: "rgb(255, 255, 255)",
-  ["--secondary-text"]: "rgb(200, 200, 200)",
-  ["--subtle-text"]: "rgb(140, 140, 140)",
-  ["--highlight-text"]: "#4ca7f8",
-  ["--positive-text"]: "rgb(68, 204, 110)",
-  ["--negative-text"]: "rgb(255, 59, 48)",
+  ["--light-highlight"]: "rgb(37, 46, 43)",
+  ["--light-highlight-hovered"]: "rgb(43, 55, 51)",
+  ["--light-highlight-pressed"]: "rgb(49, 64, 59)",
+  /* Text — warm pale limestone */
+  ["--primary-text"]: "rgb(242, 240, 234)",
+  ["--secondary-text"]: "rgb(172, 168, 159)",
+  ["--subtle-text"]: "rgb(116, 112, 105)",
+  ["--highlight-text"]: "rgb(104, 198, 182)",
+  ["--positive-text"]: "rgb(102, 196, 132)",
+  ["--negative-text"]: "rgb(238, 112, 98)",
   ["--light-text"]: "rgb(255, 255, 255)",
-  ["--inverse-text"]: "rgb(0, 0, 0)",
+  ["--inverse-text"]: "rgb(22, 21, 19)",
   ["--font-xsmall"]: "10px",
   ["--font-small"]: "12px",
   ["--font-medium"]: "14px",
@@ -622,11 +622,11 @@ export const darkTheme: Theme = {
   ["--font-mono"]:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
-  ["--background-button-primary"]: "rgb(50, 140, 220)",
-  ["--background-button-secondary"]: "rgb(47, 50, 58)",
-  ["--background-button-negative"]: "rgb(255, 59, 48)",
-  ["--background-button-inverse"]: "rgb(255, 255, 255)",
-  ["--background-button-disabled"]: "rgb(70, 72, 73)",
+  ["--background-button-primary"]: "rgb(29, 122, 108)",
+  ["--background-button-secondary"]: "rgb(41, 39, 36)",
+  ["--background-button-negative"]: "rgb(212, 78, 62)",
+  ["--background-button-inverse"]: "rgb(242, 240, 234)",
+  ["--background-button-disabled"]: "rgb(60, 58, 54)",
   /* Spacing */
   ["--spacing-xs"]: "2px",
   ["--spacing-s"]: "4px",
@@ -635,17 +635,18 @@ export const darkTheme: Theme = {
   ["--spacing-xl"]: "16px",
   ["--spacing-xxl"]: "24px",
   ["--spacing-xxxl"]: "32px",
-  ["--border-radius-s"]: "4px",
-  ["--border-radius-m"]: "8px",
-  ["--border-radius-l"]: "12px",
-  ["--border-radius-xl"]: "16px",
+  ["--border-radius-s"]: "5px",
+  ["--border-radius-m"]: "10px",
+  ["--border-radius-l"]: "14px",
+  ["--border-radius-xl"]: "18px",
   ["--nav-bar-height"]: "50px",
-  /* Shadows - stronger for dark mode to be visible */
-  ["--shadow-sm"]: "0 1px 2px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.3)",
+  /* Shadows */
+  ["--shadow-sm"]:
+    "0 1px 2px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.34)",
   ["--shadow-md"]:
-    "0 4px 6px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.2)",
+    "0 4px 10px -2px rgba(0, 0, 0, 0.32), 0 2px 4px -1px rgba(0, 0, 0, 0.22)",
   ["--shadow-lg"]:
-    "0 10px 25px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25)",
+    "0 12px 28px -4px rgba(0, 0, 0, 0.42), 0 4px 10px -2px rgba(0, 0, 0, 0.3)",
   /* Transitions */
   ["--transition-fast"]: "0.15s ease",
   ["--transition-normal"]: "0.2s ease",
@@ -686,11 +687,17 @@ html {
 
 body {
   color: ${cssVar("--primary-text")};
+  accent-color: ${cssVar("--highlight")};
   margin: 0;
   min-height: 100%;
   width: 100%;
   overflow: visible;
   background-color: ${cssVar("--primary-background")};
+}
+
+::selection {
+  background: ${cssVar("--light-highlight")};
+  color: ${cssVar("--highlight-text")};
 }
 
 @keyframes dialogFadeIn {
@@ -741,12 +748,36 @@ body {
   }
 }
 
-@keyframes aidosProgressSlide {
+@keyframes aidosSpiralFlow {
   from {
-    transform: translateX(-100%);
+    stroke-dashoffset: 100;
   }
   to {
-    transform: translateX(250%);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aidosWavePrimary {
+  0% {
+    inset-inline-start: -35%;
+    width: 32%;
+  }
+  60%,
+  100% {
+    inset-inline-start: 100%;
+    width: 55%;
+  }
+}
+
+@keyframes aidosWaveSecondary {
+  0%,
+  42% {
+    inset-inline-start: -45%;
+    width: 40%;
+  }
+  100% {
+    inset-inline-start: 105%;
+    width: 18%;
   }
 }
 
@@ -760,6 +791,126 @@ body {
 [data-aidos-action-scope]:is(:hover, :focus-within) [data-aidos-actions] {
   opacity: 1;
   pointer-events: auto;
+}
+
+input[data-aidos-range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+input[data-aidos-range]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input[data-aidos-range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgb(24 34 28 / 12%);
+  background: linear-gradient(
+    to right,
+    var(--highlight) 0%,
+    var(--highlight) calc(9px + (100% - 18px) * var(--aidos-range-ratio, 0)),
+    color-mix(in srgb, var(--primary-text) 14%, transparent) calc(9px + (100% - 18px) * var(--aidos-range-ratio, 0)),
+    color-mix(in srgb, var(--primary-text) 14%, transparent) 100%
+  );
+}
+
+input[data-aidos-range]:dir(rtl)::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to left,
+    var(--highlight) 0%,
+    var(--highlight) calc(9px + (100% - 18px) * var(--aidos-range-ratio, 0)),
+    color-mix(in srgb, var(--primary-text) 14%, transparent) calc(9px + (100% - 18px) * var(--aidos-range-ratio, 0)),
+    color-mix(in srgb, var(--primary-text) 14%, transparent) 100%
+  );
+}
+
+input[data-aidos-range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: var(--light-text);
+  border: 0.5px solid color-mix(in srgb, var(--primary-text) 14%, transparent);
+  box-shadow:
+    0 1px 3px rgb(24 34 28 / 22%),
+    0 0.5px 1px rgb(24 34 28 / 12%);
+  transition: transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 150ms ease;
+}
+
+input[data-aidos-range]:not(:disabled):hover::-webkit-slider-thumb {
+  box-shadow:
+    0 2px 6px rgb(24 34 28 / 26%),
+    0 0.5px 1.5px rgb(24 34 28 / 14%);
+}
+
+input[data-aidos-range]:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(1.14, 0.96);
+}
+
+input[data-aidos-range]:focus-visible:not(:where([data-aidos-pointer-focus] *))::-webkit-slider-thumb {
+  outline: 2px solid var(--outline);
+  outline-offset: 2px;
+}
+
+input[data-aidos-range]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgb(24 34 28 / 12%);
+  background: color-mix(in srgb, var(--primary-text) 14%, transparent);
+}
+
+input[data-aidos-range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--highlight);
+}
+
+input[data-aidos-range]::-moz-range-thumb {
+  width: 18px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--light-text);
+  border: 0.5px solid color-mix(in srgb, var(--primary-text) 14%, transparent);
+  box-shadow:
+    0 1px 3px rgb(24 34 28 / 22%),
+    0 0.5px 1px rgb(24 34 28 / 12%);
+  transition: transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 150ms ease;
+}
+
+input[data-aidos-range]:not(:disabled):active::-moz-range-thumb {
+  transform: scale(1.14, 0.96);
+}
+
+input[data-aidos-range]:focus-visible:not(:where([data-aidos-pointer-focus] *))::-moz-range-thumb {
+  outline: 2px solid var(--outline);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[data-aidos-range]::-webkit-slider-thumb,
+  input[data-aidos-range]::-moz-range-thumb {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  input[data-aidos-range]::-webkit-slider-runnable-track,
+  input[data-aidos-range]::-moz-range-track {
+    background: ButtonText;
+  }
+  input[data-aidos-range]::-webkit-slider-thumb,
+  input[data-aidos-range]::-moz-range-thumb {
+    background: Highlight;
+    border-color: HighlightText;
+  }
 }
 
 `;

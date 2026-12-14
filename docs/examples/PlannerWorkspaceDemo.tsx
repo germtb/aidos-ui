@@ -335,7 +335,14 @@ export function PlannerWorkspaceDemo() {
                   />
                 </Row>
 
-                <Table>
+                <Table fixed>
+                  <colgroup>
+                    <col style={{ width: "26%" }} />
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "16%" }} />
+                    <col />
+                    <col style={{ width: 44 }} />
+                  </colgroup>
                   <thead>
                     <tr>
                       <th>Version</th>

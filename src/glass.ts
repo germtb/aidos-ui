@@ -6,33 +6,37 @@ const thicknessStyles = {
   thin: {
     backgroundColor: "var(--aidos-glass-background, var(--aidos-glass-tint))",
     "--aidos-glass-tint":
-      "light-dark(rgb(255 255 255 / 28%), rgb(28 30 35 / 32%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 28%, transparent), color-mix(in srgb, var(--overlay-background) 32%, transparent))",
     "--aidos-glass-hovered":
-      "light-dark(rgb(255 255 255 / 38%), rgb(28 30 35 / 42%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 38%, transparent), color-mix(in srgb, var(--overlay-background) 42%, transparent))",
     "--aidos-glass-pressed":
-      "light-dark(rgb(255 255 255 / 48%), rgb(28 30 35 / 52%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 48%, transparent), color-mix(in srgb, var(--overlay-background) 52%, transparent))",
     "--aidos-glass-blur": "5px",
   },
   regular: {
     backgroundColor: "var(--aidos-glass-background, var(--aidos-glass-tint))",
     "--aidos-glass-tint":
-      "light-dark(rgb(255 255 255 / 38%), rgb(28 30 35 / 42%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 38%, transparent), color-mix(in srgb, var(--overlay-background) 42%, transparent))",
     "--aidos-glass-hovered":
-      "light-dark(rgb(255 255 255 / 46%), rgb(28 30 35 / 50%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 46%, transparent), color-mix(in srgb, var(--overlay-background) 50%, transparent))",
     "--aidos-glass-pressed":
-      "light-dark(rgb(255 255 255 / 54%), rgb(28 30 35 / 58%))",
+      "light-dark(color-mix(in srgb, var(--overlay-background) 54%, transparent), color-mix(in srgb, var(--overlay-background) 58%, transparent))",
     "--aidos-glass-blur": "8px",
   },
   thick: {
     backgroundColor: "var(--aidos-glass-background, var(--aidos-glass-tint))",
     "--aidos-glass-tint":
-      "light-dark(rgb(255 255 255 / 80%), rgb(28 30 35 / 80%))",
+      "color-mix(in srgb, var(--overlay-background) 80%, transparent)",
     "--aidos-glass-hovered":
-      "light-dark(rgb(255 255 255 / 86%), rgb(28 30 35 / 86%))",
+      "color-mix(in srgb, var(--overlay-background) 86%, transparent)",
     "--aidos-glass-pressed":
-      "light-dark(rgb(255 255 255 / 92%), rgb(28 30 35 / 92%))",
+      "color-mix(in srgb, var(--overlay-background) 92%, transparent)",
     "--aidos-glass-blur": "12px",
-    boxShadow: "0 2px 6px rgb(0 0 0 / 8%)",
+    "--aidos-glass-edge":
+      "inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 3%)), inset 0 0 0 1px light-dark(rgb(255 255 255 / 50%), transparent)",
+    "--aidos-glass-reflection":
+      "radial-gradient(ellipse at var(--aidos-glass-light-x, 50%) 0%, light-dark(rgb(255 255 255 / 8%), rgb(255 255 255 / 2%)), transparent 65%)",
+    boxShadow: "0 2px 6px light-dark(rgb(24 34 28 / 8%), rgb(0 0 0 / 34%))",
   },
 } as const;
 
@@ -74,7 +78,7 @@ const glassStyles = {
       "--aidos-pressed-background": "var(--aidos-glass-selected)",
     },
   "--aidos-glass-edge":
-    "inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 80%), rgb(140 160 180 / 11%)), inset 0 0 0 1px light-dark(rgb(255 255 255 / 50%), rgb(140 160 180 / 14%))",
+    "inset 0 0 0 0.5px light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 6%)), inset 0 0 0 1px light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 4%))",
   "--aidos-glass-reflection":
     "radial-gradient(ellipse at var(--aidos-glass-light-x, 50%) 0%, rgb(255 255 255 / 8%), transparent 65%)",
   "::before": {

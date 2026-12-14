@@ -7,6 +7,7 @@ export interface TableProps
   extends
     Omit<React.TableHTMLAttributes<HTMLTableElement>, "className">,
     Pick<CardProps, "variant" | "material" | "padding" | "gap"> {
+  fixed?: boolean;
   jss?: JSS;
   jssTable?: JSS;
   className?: undefined;
@@ -55,6 +56,7 @@ const styles: { [key: string]: JSS } = {
 
 export function Table({
   children,
+  fixed = false,
   jss,
   jssTable,
   variant = "default",
@@ -72,7 +74,14 @@ export function Table({
       gap={gap}
       jss={[styles.root, jss]}
     >
-      <table {...tableProps} className={toClassnames([styles.table, jssTable])}>
+      <table
+        {...tableProps}
+        className={toClassnames([
+          styles.table,
+          fixed && { tableLayout: "fixed" },
+          jssTable,
+        ])}
+      >
         {children}
       </table>
     </Card>

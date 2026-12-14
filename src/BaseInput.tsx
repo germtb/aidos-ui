@@ -38,6 +38,7 @@ export const BaseInput = React.forwardRef(function BaseInput(
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        flexShrink: 0,
       }}
       htmlFor={id}
     >

@@ -1,47 +1,20 @@
-import { Button } from "../../src/Button";
-import { IconButton } from "../../src/IconButton";
-import { Row } from "../../src/Row";
-import { Tooltip } from "../../src/Tooltip";
+import { TooltipShowcaseDemo } from "../examples/ControlsDemo";
 
 # Tooltip
 
-Supplementary text shown on hover or focus. A tooltip never receives or moves keyboard focus and is not a dialog.
+Supplementary text shown on hover or keyboard focus. Uses native hint popovers (`popover="hint"`), never moves focus, dismisses immediately on click, and stays quiet on pointer focus restoration.
 
-<Row gap="large" padding="xlarge" wrap>
-  <Tooltip content="This confirms the action">
-    <Button bare color="primary" onClick={() => {}}>
-      Hover me
-    </Button>
-  </Tooltip>
-  <Tooltip content="Save document" placement="bottom" align="start">
-    <IconButton
-      bare
-      icon="save"
-      color="secondary"
-      aria-label="Save document"
-      onClick={() => {}}
-    />
-  </Tooltip>
-  <Tooltip
-    content="A longer explanation stays inside the viewport without overriding internal selectors."
-    align="end"
-  >
-    <Button bare color="secondary" onClick={() => {}}>
-      End-aligned hint
-    </Button>
-  </Tooltip>
-</Row>
+<TooltipShowcaseDemo />
 
 ```tsx
-<Tooltip content="Keyboard shortcut: Ctrl+S" placement="top" align="end">
-  <IconButton
-    icon="save"
-    color="secondary"
-    aria-label="Save document"
-    onClick={save}
-  />
+<Tooltip content="Save document (⌘S)" placement="top" align="end">
+  <IconButton icon="save" aria-label="Save document" onClick={save} />
 </Tooltip>
 ```
+
+---
+
+## Props
 
 | Prop         | Default  | Purpose                                                     |
 | ------------ | -------- | ----------------------------------------------------------- |
@@ -51,11 +24,6 @@ Supplementary text shown on hover or focus. A tooltip never receives or moves ke
 | `align`      | `center` | `start`, `center`, or `end`                                 |
 | `tag`, `jss` | —        | Trigger wrapper element and styling                         |
 
-- Uses native hint popovers, not `dialog.show()`.
-- Describes the trigger through `aria-describedby`, preserving existing descriptions.
-- Remains visible while the trigger is focused or the pointer is over the trigger/tooltip.
-- A short pointer grace period permits moving into the tooltip.
-- Escape, Tab from the trigger, and outside clicks dismiss it. Escape leaves enclosing menus and dialogs open.
-- Portaled positioning avoids clipping and constrains long text to the viewport. Long paths wrap rather than scrolling horizontally.
-
-Provide an accessible name independently: tooltip text is a description, not an icon button’s only label. Do not hide essential instructions or interactive controls inside a tooltip; use [Popover](/Popover) instead.
+- Connects to its trigger via `aria-describedby` without overwriting existing descriptions.
+- Escape, Tab, and pointer clicks dismiss cleanly; Escape leaves enclosing menus and dialogs open.
+- Always provide an accessible label on icon-only triggers (`aria-label`); tooltips describe, they don't name.

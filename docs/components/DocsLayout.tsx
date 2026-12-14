@@ -230,7 +230,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                   minWidth: 0,
                   flexShrink: 0,
                   marginInline: "auto",
-                  padding: "24px clamp(20px, 4vw, 48px) 64px",
+                  padding: "0 clamp(20px, 4vw, 48px) 64px",
                   overflowX: "clip",
                   " > :is(div, pre, ul, ol, table)": { marginBlock: 16 },
                   " > :first-child": { marginTop: 0 },

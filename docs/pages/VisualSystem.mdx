@@ -3,8 +3,10 @@ import { Card } from "../../src/Card";
 import { Column } from "../../src/Column";
 import { GlassWorkspaceDemo } from "../examples/GlassWorkspaceDemo";
 import { MobileAppDemo } from "../examples/MobileAppDemo";
+import { MobileInboxDemo } from "../examples/MobileInboxDemo";
 import { PlannerWorkspaceDemo } from "../examples/PlannerWorkspaceDemo";
 import { RepositoryWorkspaceDemo } from "../examples/RepositoryWorkspaceDemo";
+import { SettingsWorkspaceDemo } from "../examples/SettingsWorkspaceDemo";
 import { WorkspaceDemo } from "../examples/WorkspaceDemo";
 import { Row } from "../../src/Row";
 import { TextPairing } from "../../src/TextPairing";
@@ -58,11 +60,22 @@ A desktop planning and scheduling shell exercising `Table`, `DateInput`, `TimeIn
 
 ---
 
-## Mobile companion
+## Settings & billing
 
-A `390px` mobile shell pairing `Pane overlay="both"`, `Toolbar variant="floating"`, and `TabBar variant="floating"` across Inbox, Plan, and Settings tabs.
+A preferences and account shell (`General`, `Notifications`, `Billing & plan`) exercising form sections, plan selection, destructive confirmation `Modal`, storage `ProgressBar`, and invoice `Table`.
 
-<MobileAppDemo />
+<SettingsWorkspaceDemo />
+
+---
+
+## Mobile companion & inbox
+
+Two `390px` mobile shells combining `Pane overlay="both"`, `Toolbar variant="floating"`, `TabBar variant="floating"` (with elastic scrubbing), `Composer`, `ContextualActions`, and `Dialog`.
+
+<Row gap="xlarge" justify="center" wrap>
+  <MobileAppDemo />
+  <MobileInboxDemo />
+</Row>
 
 ---
 

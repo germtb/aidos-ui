@@ -2,12 +2,71 @@ import { Badge } from "../../src/Badge";
 import { Row } from "../../src/Row";
 import { Column } from "../../src/Column";
 import { Span } from "../../src/Text";
-import { IconButton } from "../../src/IconButton";
+import { BadgeBellDemo } from "../examples/ControlsDemo";
 import { BadgePillDemo } from "../examples/FeedbackDemo";
 
 # Badge
 
-A compact status indicator. Render without children for a circular dot, or pass text/icons for a rounded pill badge.
+A compact status indicator. Render without children for a circular dot, or pass text, `icon`, or `onRemove` for a rounded pill badge.
+
+<BadgePillDemo />
+
+<BadgeBellDemo />
+
+```tsx
+<Badge tone="positive" icon="circle-check">Ready</Badge>
+<Badge tone="info" onRemove={remove}>Design</Badge>
+<Badge size="small" color="negative" />
+```
+
+---
+
+## Dot sizes & colors
+
+<Row gap="large" align="center" wrap>
+  <Column align="center" gap="small">
+    <Badge size="xsmall" />
+    <Span size="small" color="secondary">
+      xsmall · 4px
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge size="small" />
+    <Span size="small" color="secondary">
+      small · 6px
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge size="medium" />
+    <Span size="small" color="secondary">
+      medium · 8px
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge size="large" />
+    <Span size="small" color="secondary">
+      large · 12px
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge color="positive" />
+    <Span size="small" color="secondary">
+      positive
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge color="warning" />
+    <Span size="small" color="secondary">
+      warning
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <Badge color="negative" />
+    <Span size="small" color="secondary">
+      negative
+    </Span>
+  </Column>
+</Row>
 
 ---
 
@@ -21,170 +80,3 @@ A compact status indicator. Render without children for a circular dot, or pass 
 | `tone`     | `"neutral" \| "info" \| "positive" \| "warning" \| "negative"` | `"neutral"`   | Semantic tint for pill badges                                                          |
 | `icon`     | `IconType`                                                     | -             | Optional leading icon in pill mode                                                     |
 | `onRemove` | `() => void`                                                   | -             | Renders a compact remove button in pill mode                                           |
-
----
-
-## Pills
-
-<BadgePillDemo />
-
-```tsx
-<Badge tone="positive" icon="circle-check">Ready</Badge>
-<Badge tone="info" onRemove={remove}>Design</Badge>
-```
-
----
-
-## Dot sizes
-
-<Row gap="large" align="center" justify="center" padding="medium">
-  <Column align="center" gap="small">
-    <Badge size="xsmall" />
-    <Span size="small" color="secondary">
-      xsmall
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge size="small" />
-    <Span size="small" color="secondary">
-      small
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge size="medium" />
-    <Span size="small" color="secondary">
-      medium
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge size="large" />
-    <Span size="small" color="secondary">
-      large
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge size="xlarge" />
-    <Span size="small" color="secondary">
-      xlarge
-    </Span>
-  </Column>
-</Row>
-
-```js
-<Badge size="xsmall" />  // 4px
-<Badge size="small" />   // 6px
-<Badge size="medium" />  // 8px (default)
-<Badge size="large" />   // 12px
-<Badge size="xlarge" />  // 16px
-```
-
----
-
-## Colors
-
-<Row gap="large" align="center" justify="center" padding="medium">
-  <Column align="center" gap="small">
-    <Badge color="highlight" />
-    <Span size="small" color="secondary">
-      highlight
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge color="negative" />
-    <Span size="small" color="secondary">
-      negative
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge color="warning" />
-    <Span size="small" color="secondary">
-      warning
-    </Span>
-  </Column>
-  <Column align="center" gap="small">
-    <Badge color="divider" />
-    <Span size="small" color="secondary">
-      divider
-    </Span>
-  </Column>
-</Row>
-
-```js
-<Badge color="highlight" />  // Accent/brand color
-<Badge color="negative" />   // Error/alert
-<Badge color="warning" />    // Warning
-<Badge color="divider" />    // Neutral/muted
-```
-
----
-
-## Common use cases
-
-### Notification indicator
-
-<Row gap="medium" align="center" padding="medium">
-  <Row jss={{ position: "relative" }}>
-    <IconButton bare icon="bell" color="secondary" onClick={() => {}} />
-    <Badge
-      size="small"
-      color="negative"
-      jss={{ position: "absolute", top: 0, right: 0 }}
-    />
-  </Row>
-  <Span color="secondary">Unread notifications</Span>
-</Row>
-
-```js
-<Row jss={{ position: "relative" }}>
-  <IconButton bare icon="bell" color="secondary" onClick={() => {}} />
-  <Badge
-    size="small"
-    color="negative"
-    jss={{ position: "absolute", top: 0, right: 0 }}
-  />
-</Row>
-```
-
-### Status indicator
-
-<Column gap="small" padding="medium">
-  <Row gap="small" align="center">
-    <Badge size="small" color="highlight" />
-    <Span>Online</Span>
-  </Row>
-  <Row gap="small" align="center">
-    <Badge size="small" color="warning" />
-    <Span>Away</Span>
-  </Row>
-  <Row gap="small" align="center">
-    <Badge size="small" color="divider" />
-    <Span>Offline</Span>
-  </Row>
-</Column>
-
-```js
-<Row gap="small" align="center">
-  <Badge size="small" color="highlight" />
-  <Span>Online</Span>
-</Row>
-```
-
----
-
-## Visual markers
-
-Use badges to highlight new or important items:
-
-<Row gap="medium" align="center" padding="medium">
-  <Row gap="small" align="center">
-    <Span>New feature</Span>
-    <Badge size="xsmall" color="highlight" />
-  </Row>
-</Row>
-
-```js
-<Row gap="small" align="center">
-  <Span>New feature</Span>
-  <Badge size="xsmall" color="highlight" />
-</Row>
-```

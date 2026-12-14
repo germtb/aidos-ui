@@ -1,17 +1,32 @@
 import { GroupedReorderDemo } from "../examples/GroupedReorderDemo";
-import { DisclosureShowcaseDemo } from "../examples/ControlsDemo";
-import { List } from "../../src/List";
-import { ListItem } from "../../src/ListItem";
-import { ListButtonItem } from "../../src/ListButtonItem";
-import { Icon } from "../../src/Icon";
-import { ListLinkItem } from "../../src/ListLinkItem";
-import { Row } from "../../src/Row";
-import { Sublist } from "../../src/Sublist";
-import { Span } from "../../src/Text";
+import {
+  DisclosureShowcaseDemo,
+  ListInteractiveDemo,
+} from "../examples/ControlsDemo";
 
 # List
 
-An unframed container for displaying related items vertically. Lists provide one consistent visual treatment, multiple item types, and optional keyboard navigation.
+An unframed vertical list with WAI-ARIA arrow-key navigation, compact default rows (`32px` medium height, `4px 8px` padding), collapsible `Sublist` groups, `ContextualActions`, and drag-and-drop group reordering (`useListReorder`).
+
+<ListInteractiveDemo />
+
+```tsx
+<List aria-label="Settings">
+  <ListButtonItem
+    headline="Account"
+    body="Profile and active sessions"
+    icon="user"
+    selected={section === "account"}
+    onClick={() => setSection("account")}
+  />
+  <ListItem headline="Workspace ID" body="ws_aidos_v6" icon="hash" />
+  <ListLinkItem
+    href="/Disclosure"
+    headline="Disclosure docs"
+    icon="arrow-up-right"
+  />
+</List>
+```
 
 ---
 
@@ -19,317 +34,51 @@ An unframed container for displaying related items vertically. Lists provide one
 
 ### List
 
-| Prop         | Type      | Required | Default   | Description                   |
-| ------------ | --------- | -------- | --------- | ----------------------------- |
-| `aria-label` | `string`  | Yes      | -         | Accessible label for the list |
-| `navigation` | `boolean` | No       | `true`    | Enable arrow key navigation   |
-| `autofocus`  | `boolean` | No       | `false`   | Focus the first item on mount |
-| `gap`        | `Gap`     | No       | `"small"` | Vertical space between items  |
+| Prop         | Type       | Default   | Description                   |
+| ------------ | ---------- | --------- | ----------------------------- |
+| `aria-label` | `string`   | Required  | Accessible label for the list |
+| `navigation` | `boolean`  | `true`    | Enable arrow-key navigation   |
+| `autofocus`  | `boolean`  | `false`   | Focus the first item on mount |
+| `gap`        | `Gap`      | `"small"` | Vertical space between items  |
+| `material`   | `Material` | -         | Optional `"glass"` surface    |
 
 ### List item components
 
-| Prop           | Type        | Default    | Description                                           |
-| -------------- | ----------- | ---------- | ----------------------------------------------------- |
-| `headline`     | `string`    | Required   | Primary text                                          |
-| `body`         | `string`    | -          | Optional supporting text                              |
-| `icon`         | `IconType`  | -          | Context-colored icon inside the primary content       |
-| `iconPosition` | `Position`  | `"start"`  | Position of the icon                                  |
-| `iconSize`     | `Size`      | `"medium"` | Size of the icon                                      |
-| `addOn`        | `ReactNode` | -          | Trailing status or action outside the primary content |
+| Prop           | Type                | Default       | Description                                                                   |
+| -------------- | ------------------- | ------------- | ----------------------------------------------------------------------------- |
+| `headline`     | `string`            | Required      | Primary text                                                                  |
+| `body`         | `string`            | -             | Optional supporting text                                                      |
+| `size`         | `ControlSize`       | `"medium"`    | Row density (`26px`, `28px`, `32px`, `40px`)                                  |
+| `icon`         | `IconType`          | -             | Context-colored icon inside primary content (sized from `controlSizes[size]`) |
+| `iconPosition` | `Position`          | `"start"`     | Icon placement                                                                |
+| `addOn`        | `ReactNode`         | -             | Trailing status or action outside the primary button/link                     |
+| `selected`     | `boolean`           | `false`       | Flat `--light-highlight` selection (`aria-current="page"` on `ListLinkItem`)  |
+| `color`        | `InteractableColor` | `"secondary"` | Semantic foreground (`"primary"`, `"secondary"`, `"negative"`, `"inverse"`)   |
 
-- **`ListItem`** - Static, non-interactive item
-- **`ListButtonItem`** - Clickable button item
-- **`ListLinkItem`** - Navigation link item
-- **`ListHeaderItem`** - Section header
-- **`Sublist`** - Collapsible group of items
-
-All item components accept text props such as `headline` and `body`, plus an optional `icon`. Icons are part of the primary item content and inherit its semantic color. `addOn` provides a trailing status or action slot outside interactive buttons.
-Static and interactive items share the same padding, typography, icon spacing, and truncation defaults so mixed lists remain aligned.
-
----
-
-## Basic list
-
-Lists have no surrounding background or border. Interactive items receive a rounded hover treatment, keeping the list lightweight in cards, sidebars, popovers, and full-width layouts.
-
-<List aria-label="Settings">
-  <ListItem
-    headline="Notifications"
-    body="Manage your notification preferences"
-    icon="bell"
-  />
-  <ListButtonItem
-    color="secondary"
-    headline="Account"
-    body="Update your profile information"
-    icon="user"
-    onClick={() => {}}
-  />
-  <ListLinkItem
-    href="/"
-    color="secondary"
-    headline="Help Center"
-    icon="circle-question-mark"
-  />
-</List>
-
-```js
-<List aria-label="Settings">
-  <ListItem
-    headline="Notifications"
-    body="Manage your notification preferences"
-    icon="bell"
-  />
-  <ListButtonItem
-    color="secondary"
-    headline="Account"
-    body="Update your profile information"
-    icon="user"
-    onClick={() => {}}
-  />
-  <ListLinkItem
-    href="/help"
-    color="secondary"
-    headline="Help Center"
-    icon="circle-question-mark"
-  />
-</List>
-```
+- **`ListItem`** — static row
+- **`ListButtonItem`** — clickable button row
+- **`ListLinkItem`** — semantic `<a>` link row
+- **`ListHeaderItem`** — section header
+- **`ListDivider`** — subtle row separator
+- **`Sublist`** — collapsible group with automatic `8px` indentation (`--aidos-list-indent`)
 
 ---
 
-## Item colors
-
-`ListButtonItem` and `ListLinkItem` support semantic text colors:
-
-<List aria-label="Actions">
-  <ListButtonItem
-    color="primary"
-    headline="Create new"
-    icon="plus"
-    onClick={() => {}}
-  />
-  <ListButtonItem
-    color="secondary"
-    headline="Edit item"
-    icon="pencil"
-    onClick={() => {}}
-  />
-  <ListButtonItem
-    color="negative"
-    headline="Delete item"
-    icon="trash-2"
-    onClick={() => {}}
-  />
-</List>
-
-```js
-<ListButtonItem
-  color="primary"
-  headline="Create"
-  icon="plus"
-  onClick={() => {}}
-/>
-<ListButtonItem
-  color="secondary"
-  headline="Edit"
-  icon="pencil"
-  onClick={() => {}}
-/>
-<ListButtonItem
-  color="negative"
-  headline="Delete"
-  icon="trash-2"
-  onClick={() => {}}
-/>
-```
-
----
-
-## Contextual add-on color
-
-Custom add-on content can use `color="inherit"` to follow the item’s disabled, selected, or semantic foreground color.
-
-<List aria-label="Hiring">
-  <ListButtonItem
-    color="secondary"
-    headline="Miner"
-    body="Ready to join the crew"
-    icon="hard-hat"
-    addOn={
-      <Row gap="xsmall" align="center">
-        <Span color="inherit">120</Span>
-        <Icon color="inherit" icon="coins" size="small" />
-      </Row>
-    }
-    onClick={() => {}}
-  />
-  <ListButtonItem
-    color="secondary"
-    headline="Miner (disabled)"
-    body="Crew is currently full"
-    icon="hard-hat"
-    disabled
-    addOn={
-      <Row gap="xsmall" align="center">
-        <Span color="inherit">120</Span>
-        <Icon color="inherit" icon="coins" size="small" />
-      </Row>
-    }
-    onClick={() => {}}
-  />
-</List>
-
-```jsx
-<ListButtonItem
-  headline="Miner"
-  body="Ready to join the crew"
-  icon="hard-hat"
-  addOn={
-    <Row gap="xsmall" align="center">
-      <Span color="inherit">120</Span>
-      <Icon color="inherit" icon="coins" size="small" />
-    </Row>
-  }
-  onClick={() => {}}
-/>
-```
-
----
-
-## Selected state
-
-Interactive items support a `selected` prop. Link items also expose the state through `aria-current="page"`.
-
-<List aria-label="Pages">
-  <ListLinkItem href="/" color="secondary" headline="Dashboard" />
-  <ListLinkItem href="/" color="secondary" headline="Analytics" selected />
-  <ListLinkItem href="/" color="secondary" headline="Reports" />
-</List>
-
-```js
-<ListLinkItem
-  href="/analytics"
-  headline="Analytics"
-  selected={currentPage === "analytics"}
-/>
-```
-
-### Selected body color
-
-<List aria-label="Selection colors">
-  <ListButtonItem
-    headline="Unselected item"
-    body="This body uses the default item color"
-    onClick={() => {}}
-  />
-  <ListButtonItem
-    headline="Selected item"
-    body="This body uses the selected highlight color"
-    selected
-    onClick={() => {}}
-  />
-</List>
-
-```jsx
-<List aria-label="Selection colors">
-  <ListButtonItem
-    headline="Unselected item"
-    body="This body uses the default item color"
-    onClick={() => {}}
-  />
-  <ListButtonItem
-    headline="Selected item"
-    body="This body uses the selected highlight color"
-    selected
-    onClick={() => {}}
-  />
-</List>
-```
-
----
-
-## Sublist
-
-Group related items with collapsible sections:
-
-<List aria-label="Documentation">
-  <Sublist label="Getting Started">
-    <ListItem headline="Installation" />
-    <ListItem headline="Quick Start" />
-    <ListItem headline="Configuration" />
-  </Sublist>
-  <Sublist label="Components">
-    <ListItem headline="Button" />
-    <ListItem headline="Input" />
-    <ListItem headline="List" />
-  </Sublist>
-</List>
-
-```js
-<List aria-label="Documentation">
-  <Sublist label="Getting Started">
-    <ListItem headline="Installation" />
-    <ListItem headline="Quick Start" />
-  </Sublist>
-  <Sublist label="Components">
-    <ListItem headline="Button" />
-    <ListItem headline="Input" />
-  </Sublist>
-</List>
-```
-
----
-
-## Keyboard navigation
-
-Lists use arrow key navigation by default, following the [WAI-ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/):
-
-- **Arrow Up/Down** - Move between items
-- **Enter/Space** - Activate the focused item
-- **Home/End** - Jump to the first or last item
-
-<List aria-label="Keyboard demo">
-  <ListButtonItem
-    color="secondary"
-    headline="First item (use arrow keys)"
-    onClick={() => {}}
-  />
-  <ListButtonItem color="secondary" headline="Second item" onClick={() => {}} />
-  <ListButtonItem color="secondary" headline="Third item" onClick={() => {}} />
-</List>
-
-Disable list-managed navigation when the contents manage focus themselves:
-
-```js
-<List aria-label="Form fields" navigation={false}>
-  ...
-</List>
-```
-
-## Accessibility
-
-- Uses `role="grid"` with `aria-label` for screen readers
-- Keyboard navigation follows the WAI-ARIA grid pattern
-- Focus management supports arrow keys, Home, and End
-- Interactive items expose selected and disabled states
-
-## Compact rows and contextual actions
-
-`size` sets row density; `indent` supplies logical indentation. Use `jssPrimary` and `jssAddOn` instead of styling internal descendants. `ContextualActions` reveal on hover or focus and stay available on touch devices. Arrow navigation follows actual focus, including disabled actions. Hidden or inert content is skipped.
+## Sublists & disclosure
 
 <DisclosureShowcaseDemo />
 
+---
+
 ## Reordering and moving between groups
+
+`useListReorder(groups, onMove)` adds zero-dependency drag-and-drop reordering and `Alt + Shift + Arrow` keyboard movement within and across groups:
 
 <GroupedReorderDemo />
 
-`useListReorder(groups, onMove)` adds dependency-free dragging to existing list components. It shares the tabs' press-pop, movement and settle animations. Each group has a stable `id`, `label` and `items`; every item has a globally unique `id` and a `label`.
-
 ```tsx
 const reorder = useListReorder(groups, (id, { groupId, beforeId }) => {
-  // Move id into groupId, immediately before beforeId (null appends).
-  // Update your groups here; the application owns membership and persistence.
+  // Move id into groupId before beforeId (null appends).
 });
 
 <Column ref={reorder.ref} jss={{ maxHeight: 400, overflowY: "auto" }}>
@@ -355,14 +104,5 @@ const reorder = useListReorder(groups, (id, { groupId, beforeId }) => {
 <Text role="status">{reorder.announcement}</Text>
 ```
 
-- `ref` belongs on the common vertical scroll container; groups are vertically stacked.
-- Render `reorder.groups` for same-group previews. Cross-group moves open a small animated gap at the destination, without insertion lines. Membership changes only on drop.
-- Spread `groupProps(id)` on each group wrapper and `itemProps(id)` on its `ListButtonItem` or `ListLinkItem`. Preserve `itemProps(id).jss` when adding custom row styles.
-- Render `slotProps(groupId, itemId)` before each row and `slotProps(groupId, null)` at the end, inside any disclosure. These empty, hidden-from-accessibility slots provide the 12px cross-group preview.
-- Empty and collapsed group wrappers remain drop targets. The application decides whether a successful move expands a group; the example does.
-- `move(id, { groupId, beforeId })` exposes the same operation for menus. Unchanged moves do nothing.
-- Alt+Shift+Up/Down reorders; Alt+Shift+Left/Right moves to the previous/next group. Normal list navigation is unchanged.
-- Escape, pointer cancellation and external order changes discard the preview. Dropping outside a group does not move the item.
-- `announcement` describes completed moves and cancellations; render it in a `role="status"` element.
-
-“Recent” is just another group in this example. Project assignment, family rules, permissions, virtualization and persistence remain application concerns.
+- Drag lift starts only after passing the `5px` threshold so normal clicks stay instant.
+- `Alt+Shift+Up/Down` reorders within a group; `Alt+Shift+Left/Right` moves between groups; `Escape` cancels.

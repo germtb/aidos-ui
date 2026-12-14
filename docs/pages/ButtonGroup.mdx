@@ -1,28 +1,10 @@
 import { ButtonGroupDemo } from "../examples/ButtonGroupDemo";
+import { ButtonGroupTextDemo } from "../examples/ControlsDemo";
 import { ButtonGroup } from "../../src/ButtonGroup";
 
 # ButtonGroup
 
-A segmented radio group for mutually exclusive settings. It shares its neutral selection surface, spacing, and typography with segmented [Tabs](/Tabs). Use Tabs when switching between content panels.
-
----
-
-## Props
-
-| Prop            | Type                         | Required | Description                                 |
-| --------------- | ---------------------------- | -------- | ------------------------------------------- |
-| `label`         | `string`                     | Yes      | Accessible name for the radio group         |
-| `options`       | `ButtonGroupOption<Value>[]` | Yes      | Available `{ value, label, icon? }` options |
-| `value`         | `string \| number`           | Yes      | Currently selected value                    |
-| `onValueChange` | `(value) => void`            | Yes      | Called when the selection changes           |
-| `disabled`      | `boolean`                    | No       | Disables every button                       |
-| `jss`           | `JSS`                        | No       | Exceptional group-level style overrides     |
-
----
-
-## Basic usage
-
-Each option has the same rounded shape. Changing selection or adding and removing options does not change their corners.
+A segmented radio group for mutually exclusive choices with a continuous sliding and press-and-drag scrubbing pill. Use [Tabs](/Tabs) when switching between content panels.
 
 <ButtonGroupDemo />
 
@@ -45,23 +27,9 @@ const [view, setView] = useState("list");
 
 ---
 
-## Text options
+## Text options & disabled
 
-Icons are optional. Keep the set short enough that every choice remains immediately readable.
-
-<ButtonGroup
-  label="Density"
-  options={[
-    { value: "compact", label: "Compact" },
-    { value: "comfortable", label: "Comfortable" },
-  ]}
-  value="comfortable"
-  onValueChange={() => {}}
-/>
-
----
-
-## Disabled
+<ButtonGroupTextDemo />
 
 <ButtonGroup
   label="View"
@@ -76,8 +44,18 @@ Icons are optional. Keep the set short enough that every choice remains immediat
 
 ---
 
+## Props
+
+| Prop            | Type                         | Required | Description                                 |
+| --------------- | ---------------------------- | -------- | ------------------------------------------- |
+| `label`         | `string`                     | Yes      | Accessible name for the radio group         |
+| `options`       | `ButtonGroupOption<Value>[]` | Yes      | Available `{ value, label, icon? }` options |
+| `value`         | `string \| number`           | Yes      | Currently selected value                    |
+| `onValueChange` | `(value) => void`            | Yes      | Called when the selection changes           |
+| `disabled`      | `boolean`                    | No       | Disables every button                       |
+| `jss`           | `JSS`                        | No       | Exceptional group-level style overrides     |
+
 ## Accessibility
 
-- The container uses `role="radiogroup"` and each option uses `role="radio"`.
-- `aria-checked` exposes the selected option.
-- Arrow keys move and select; Tab enters and leaves the group as one control.
+- Uses `role="radiogroup"` with `role="radio"` items and `aria-checked`.
+- Arrow keys move and select; Tab enters and leaves the group as one stop.

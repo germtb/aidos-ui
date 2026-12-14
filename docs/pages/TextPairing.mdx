@@ -1,211 +1,74 @@
-import { TextPairing } from "../../src/TextPairing";
+import { Avatar } from "../../src/Avatar";
+import { Badge } from "../../src/Badge";
 import { Column } from "../../src/Column";
-import { Row } from "../../src/Row";
 import { Icon } from "../../src/Icon";
-import { cssVar } from "../../src/jss";
+import { TextPairing } from "../../src/TextPairing";
 
 # TextPairing
 
-A versatile component for displaying a headline with optional body text and add-ons. TextPairing is the building block for list items, cards, and other compound components.
+Stacks a headline with optional body copy, `headlineAddOn`, and leading/trailing `addOn` (centered vertically by default). Used as the building block for `Toolbar`, `ListItem`, and `Card` headers.
+
+<Column gap="large">
+  <TextPairing
+    headline="Maya Chen"
+    headlineBold
+    headlineAddOn={
+      <Badge size="small" tone="positive">
+        Online
+      </Badge>
+    }
+    body="Staff Engineer · Design Systems"
+    bodySize="small"
+    addOn={<Avatar name="Maya Chen" />}
+  />
+  <TextPairing
+    headline="Notifications"
+    headlineBold
+    body="Configure mentions, digest cadence, and desktop alerts"
+    bodySize="small"
+    addOn={<Icon icon="bell" color="highlight" size="large" />}
+  />
+  <TextPairing
+    headline="Preferences"
+    body="Keyboard shortcuts and appearance"
+    bodySize="small"
+    addOn={<Icon icon="settings" color="secondary" size="large" />}
+    addOnPosition="end"
+  />
+</Column>
+
+```tsx
+<TextPairing
+  headline="Maya Chen"
+  headlineBold
+  headlineAddOn={
+    <Badge size="small" tone="positive">
+      Online
+    </Badge>
+  }
+  body="Staff Engineer"
+  bodySize="small"
+  addOn={<Avatar name="Maya Chen" />}
+/>
+```
 
 ---
 
 ## Props
 
-| Prop            | Type                 | Required | Default       | Description                               |
-| --------------- | -------------------- | -------- | ------------- | ----------------------------------------- |
-| `headline`      | `ReactNode`          | Yes      | -             | Primary text content                      |
-| `body`          | `ReactNode`          | No       | -             | Secondary text below headline             |
-| `headlineColor` | `TextColor`          | No       | `"primary"`   | Headline text color                       |
-| `headlineSize`  | `Size`               | No       | `"medium"`    | Headline text size                        |
-| `headlineBold`  | `boolean`            | No       | `false`       | Bold headline text                        |
-| `headlineAddOn` | `ReactNode`          | No       | -             | Element displayed after headline          |
-| `bodyColor`     | `TextColor`          | No       | `"secondary"` | Body text color                           |
-| `bodySize`      | `Size`               | No       | `"medium"`    | Body text size                            |
-| `bodyEllipsis`  | `boolean`            | No       | `false`       | Truncate the body to one line             |
-| `addOn`         | `ReactNode`          | No       | -             | Element displayed beside the text content |
-| `addOnPosition` | `"start"` \| `"end"` | No       | `"start"`     | Add-on placement                          |
-| `gap`           | `Gap`                | No       | `"medium"`    | Space between add-on and text             |
-| `padding`       | `Padding`            | No       | -             | Internal padding                          |
-| `align`         | `Align`              | No       | `"stretch"`   | Vertical alignment                        |
-| `grow`          | `boolean`            | No       | `false`       | Allow component to grow                   |
-| `shrink`        | `boolean`            | No       | `false`       | Allow component to shrink                 |
-
----
-
-## Basic usage
-
-At its simplest, TextPairing displays a headline and body text vertically stacked.
-Body text wraps by default. Dense compounds such as ListItem opt into
-single-line truncation explicitly.
-
-<Column gap="large">
-  <TextPairing headline="Headline" body="Body text goes here" />
-  <TextPairing
-    headline="Bold headline"
-    headlineBold
-    body="With supporting body text"
-  />
-</Column>
-
-```js
-<TextPairing headline="Headline" body="Body text" />
-
-<TextPairing
-  headline="Bold headline"
-  headlineBold
-  body="With supporting body text"
-/>
-```
-
----
-
-## Customizing text styles
-
-Control the size and color of both headline and body independently.
-
-<Column gap="large">
-  <TextPairing
-    headline="Large headline"
-    headlineSize="large"
-    headlineBold
-    body="Smaller subtle body"
-    bodySize="small"
-    bodyColor="subtle"
-  />
-  <TextPairing
-    headline="Highlight headline"
-    headlineColor="highlight"
-    body="Secondary body text"
-    bodyColor="secondary"
-  />
-</Column>
-
-```js
-<TextPairing
-  headline="Large headline"
-  headlineSize="large"
-  headlineBold
-  body="Smaller subtle body"
-  bodySize="small"
-  bodyColor="subtle"
-/>
-
-<TextPairing
-  headline="Highlight headline"
-  headlineColor="highlight"
-  body="Secondary body text"
-/>
-```
-
----
-
-## With add-on
-
-Add icons, avatars, or other elements alongside the text content. Control placement with `addOnPosition`.
-
-<Column gap="large">
-  <TextPairing
-    headline="Notification"
-    body="You have a new message"
-    addOn={<Icon icon="bell" color="highlight" size="large" />}
-    gap="medium"
-  />
-  <TextPairing
-    headline="Settings"
-    body="Configure your preferences"
-    addOn={<Icon icon="settings" color="secondary" size="large" />}
-    addOnPosition="end"
-    gap="medium"
-  />
-</Column>
-
-```js
-// Add-on at start (default)
-<TextPairing
-  headline="Notification"
-  body="You have a new message"
-  addOn={<Icon icon="bell" color="highlight" size="large" />}
-  gap="medium"
-/>
-
-// Add-on at end
-<TextPairing
-  headline="Settings"
-  body="Configure your preferences"
-  addOn={<Icon icon="settings" color="secondary" size="large" />}
-  addOnPosition="end"
-  gap="medium"
-/>
-```
-
----
-
-## With headline add-on
-
-Place small elements directly after the headline text, such as badges or status indicators.
-
-<Column gap="large">
-  <TextPairing
-    headline="New feature"
-    headlineBold
-    headlineAddOn={<Icon icon="star" color="highlight" size="small" />}
-    body="Check out what's new"
-  />
-</Column>
-
-```js
-<TextPairing
-  headline="New feature"
-  headlineBold
-  headlineAddOn={<Icon icon="star" color="highlight" size="small" />}
-  body="Check out what's new"
-/>
-```
-
----
-
-## Complete example
-
-Combining all options for a rich list item appearance.
-
-<Column gap="medium">
-  <TextPairing
-    headline="John Doe"
-    headlineBold
-    headlineSize="large"
-    headlineAddOn={<Icon icon="circle-check" color="highlight" size="small" />}
-    body="Senior Software Engineer"
-    bodyColor="subtle"
-    bodySize="small"
-    addOn={<Icon icon="user" color="primary" size="xlarge" />}
-    gap="medium"
-    padding="medium"
-  />
-</Column>
-
-```js
-<TextPairing
-  headline="John Doe"
-  headlineBold
-  headlineSize="large"
-  headlineAddOn={<Icon icon="circle-check" color="highlight" size="small" />}
-  body="Senior Software Engineer"
-  bodyColor="subtle"
-  bodySize="small"
-  addOn={<Icon icon="user" color="primary" size="xlarge" />}
-  gap="medium"
-  padding="medium"
-/>
-```
-
----
-
-## Use cases
-
-TextPairing is commonly used within:
-
-- **List items** - Display title and description with icons
-- **Cards** - Header sections with titles and subtitles
-- **Navigation** - Menu items with labels and descriptions
-- **Settings** - Option labels with explanatory text
+| Prop              | Type                 | Default       | Description                           |
+| ----------------- | -------------------- | ------------- | ------------------------------------- |
+| `headline`        | `ReactNode`          | Required      | Primary text                          |
+| `body`            | `ReactNode`          | -             | Secondary text below headline         |
+| `headlineColor`   | `TextColor`          | `"primary"`   | Headline color                        |
+| `headlineSize`    | `Size`               | `"medium"`    | Headline size                         |
+| `headlineBold`    | `boolean`            | `false`       | Semibold headline                     |
+| `headlineAddOn`   | `ReactNode`          | -             | Inline element after headline         |
+| `bodyColor`       | `TextColor`          | `"secondary"` | Body color                            |
+| `bodySize`        | `Size`               | `"medium"`    | Body size                             |
+| `bodyEllipsis`    | `boolean`            | `false`       | Single-line body truncation           |
+| `addOn`           | `ReactNode`          | -             | Leading or trailing icon/avatar/badge |
+| `addOnPosition`   | `"start"` \| `"end"` | `"start"`     | Add-on side                           |
+| `align`           | `Align`              | `"center"`    | Cross-axis alignment                  |
+| `gap`             | `Gap`                | `"medium"`    | Space between add-on and text         |
+| `grow` / `shrink` | `boolean`            | `false`       | Flex sizing inside `Row`/`Toolbar`    |

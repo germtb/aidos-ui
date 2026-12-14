@@ -3,6 +3,7 @@ import {
   BaseView,
   ButtonGroup,
   Checkbox,
+  Divider,
   Icon,
   IconButton,
   List,
@@ -22,7 +23,6 @@ import {
   Row,
   ProgressBar,
 } from "../../src";
-import styles from "./WorkspaceDemo.module.css";
 import {
   DiffStats,
   ReviewContent,
@@ -65,13 +65,18 @@ export function WorkspaceDemo() {
   };
 
   return (
-    <div
-      className={styles.preview}
+    <Column
+      gap="large"
       data-workspace-example
       role="region"
       aria-label="Workspace example"
+      jss={{
+        height: 640,
+        maxHeight: "calc(100dvh - 160px)",
+        minHeight: 480,
+      }}
     >
-      <div className={styles.controls}>
+      <Row align="center" justify="space-between" gap="large" wrap>
         <Checkbox
           checked={macTitleBar}
           onCheckedChange={setMacTitleBar}
@@ -86,7 +91,7 @@ export function WorkspaceDemo() {
             { value: "compact", label: "Compact" },
           ]}
         />
-      </div>
+      </Row>
       <BaseView
         jss={{
           position: "relative",
@@ -183,15 +188,15 @@ export function WorkspaceDemo() {
               padding={["small", "medium"]}
             >
               <Column gap="xlarge" grow>
-                <div className={styles.projectSummary}>
+                <Column gap="medium" padding={["none", "medium"]}>
                   <Text bold>Navigation refresh</Text>
-                  <div className={styles.branch}>
+                  <Row align="center" gap="small">
                     <Icon icon="git-branch" size="small" color="secondary" />
                     <Text size="small" color="secondary">
                       navigation-refresh
                     </Text>
-                  </div>
-                </div>
+                  </Row>
+                </Column>
                 <TextInput
                   icon="search"
                   aria-label="Find a file"
@@ -253,20 +258,22 @@ export function WorkspaceDemo() {
                       : "No matching files"}
                   </Text>
                 )}
-                <div className={styles.reviewProgress}>
-                  <Text size="small" color="secondary" role="status">
-                    {reviewedCount} of {reviewFiles.length} files reviewed
-                  </Text>
-                  <ProgressBar
-                    aria-label="Review progress"
-                    progress={reviewedCount / reviewFiles.length}
-                    size="small"
-                    jss={{ height: 3, backgroundColor: "var(--divider)" }}
-                  />
-                  <Text size="small" color="secondary">
-                    Local demo · nothing is published
-                  </Text>
-                </div>
+                <Column gap="large" jss={{ marginTop: "auto" }}>
+                  <Divider />
+                  <Column gap="medium" padding={["none", "medium"]}>
+                    <Text size="small" color="secondary" role="status">
+                      {reviewedCount} of {reviewFiles.length} files reviewed
+                    </Text>
+                    <ProgressBar
+                      aria-label="Review progress"
+                      progress={reviewedCount / reviewFiles.length}
+                      size="small"
+                    />
+                    <Text size="small" color="secondary">
+                      Local demo · nothing is published
+                    </Text>
+                  </Column>
+                </Column>
               </Column>
             </Pane>
           )}
@@ -399,6 +406,6 @@ export function WorkspaceDemo() {
           )}
         </Workspace>
       </BaseView>
-    </div>
+    </Column>
   );
 }

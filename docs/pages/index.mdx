@@ -1,127 +1,81 @@
-import { CompleteInterface } from "../components/landing/CompleteInterface";
-import { ControlsShowcase } from "../components/landing/ControlsShowcase";
-import { DesktopInterface } from "../components/landing/DesktopInterface";
-import { MaterialsShowcase } from "../components/landing/MaterialsShowcase";
-import { MobileInterface } from "../components/landing/MobileInterface";
-import { Card, Column, H2, Link, P, Row } from "../../src";
+import {
+  LandingHero,
+  LandingPlayground,
+} from "../components/landing/LandingShowcase";
+import { GlassWorkspaceDemo } from "../examples/GlassWorkspaceDemo";
+import { MobileAppDemo } from "../examples/MobileAppDemo";
+import { MobileInboxDemo } from "../examples/MobileInboxDemo";
+import { Link, Row, Text } from "../../src";
 
-# Aidos UI
+<LandingHero />
 
-This is a React design system library with many utilities and zero dependencies.
-It was built with the aim to be simple, lightweight, and beautiful. The
-components below are the real library, composed into the kinds of screens
-applications actually need.
+<GlassWorkspaceDemo />
 
-<Card material="gradient" variant="floating" padding="xlarge" gap="xlarge">
-  <Column gap="medium">
-    <H2
-      size="xxlarge"
-      bold
-      children="A small system with a strong point of view"
-    />
-    <P
-      size="large"
-      color="secondary"
-      children="Accessible controls, composable layout primitives, atmospheric surfaces, and no runtime styling dependency."
-    />
-  </Column>
-  <Row gap="medium" align="center" wrap>
-    <Link color="primary" href="#a-complete-interface" icon="sparkles">
-      Explore the components
-    </Link>
-    <Link color="secondary" href="/Philosophy" icon="book-open" bare>
-      Design principles
-    </Link>
-  </Row>
-</Card>
+<Text size="small" color="secondary" ellipsis={false}>
+  Live <strong>Workspace</strong> — scroll content underneath the floating glass
+  bar and composer, press-and-drag tabs, or toggle panels with ⌘B / ⌘⇧B.
+</Text>
 
 ---
 
-## A complete interface
+## Every control shares the same craft
 
-Primitives stay useful on their own, but they are designed to become more than
-the sum of their parts. This workspace combines surfaces, navigation, identity,
-progress, inputs, and actions without application-specific CSS.
-
-<CompleteInterface />
+<LandingPlayground />
 
 ---
 
-## Controls that compose
+## Desktop & mobile from the same primitives
 
-Inputs and actions share spacing, focus, typography, and interaction behavior,
-so small forms feel coherent without a layer of application-specific CSS.
+<Row gap="xlarge" justify="center" wrap>
+  <MobileAppDemo />
+  <MobileInboxDemo />
+</Row>
 
-<ControlsShowcase />
-
----
-
-## Atmosphere with restraint
-
-Materials add character without changing component structure. They adapt to
-both themes and can be reserved for navigation, focal cards, and application
-chrome.
-
-<MaterialsShowcase />
-
----
-
-## Mobile
-
-The compact interface combines an application header, content hierarchy,
-status, actions, and the real keyboard-navigable TabBar.
-
-<MobileInterface />
+<Row justify="center" padding={["medium", "none"]}>
+  <Link
+    color="primary"
+    href="/VisualSystem"
+    icon="arrow-right"
+    iconPosition="right"
+  >
+    See all 6 full workspaces in Visual System
+  </Link>
+</Row>
 
 ---
 
-## Desktop
-
-The same hierarchy becomes a persistent master-detail workspace.
-`Workspace` owns the responsive shell while the sidebar, toolbar,
-content, and context panel remain ordinary composable surfaces.
-
-<DesktopInterface />
-
-Explore the responsive shell and its API on the
-[Workspace documentation](/Workspace).
-
----
-
-## Installation
-
-This library can be installed through npm:
+## Quick start
 
 ```bash
-npm install --save aidos-ui
+npm install aidos-ui
 ```
 
-## How to use
-
-Add the `Providers` component somewhere near your application root:
+Wrap your app in `Providers`:
 
 ```tsx
-import { Providers, darkTheme, lightTheme } from "aidos-ui";
+import {
+  Providers,
+  Workspace,
+  Pane,
+  Toolbar,
+  darkTheme,
+  lightTheme,
+} from "aidos-ui";
 
-<Providers themes={{ light: lightTheme, dark: darkTheme }}>
-  <App />
-</Providers>;
+export function App() {
+  return (
+    <Providers themes={{ light: lightTheme, dark: darkTheme }}>
+      <Workspace navigationTitle="Atlas" navigation={sidebar}>
+        <Pane
+          overlay="header"
+          header={<Toolbar variant="floating" headline="Overview" />}
+        >
+          {content}
+        </Pane>
+      </Workspace>
+    </Providers>
+  );
+}
 ```
 
-If the application is running in Next.js, add `JSServerStyles` to the
-document `<Head />` so JSS also works during server rendering:
-
-```tsx
-import { JSServerStyles } from "aidos-ui";
-
-<Head>
-  <JSServerStyles />
-</Head>;
-```
-
-Then start with a component or copy one of the compositions above. The library
-is intentionally opinionated, but every primitive is designed to extend cleanly.
-
-<Link color="primary" href="/Card" icon="arrow-right" iconPosition="right">
-  Start with surfaces
-</Link>
+For Next.js SSR, include `<JSServerStyles />` inside `<Head />`. Browse [Workspace](/Workspace), [Visual System](/VisualSystem), or [Design principles](/Philosophy).

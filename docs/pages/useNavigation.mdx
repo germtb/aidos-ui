@@ -1,6 +1,10 @@
+import { ListNavigationDemo } from "../examples/ControlsDemo";
+
 # useNavigation
 
-A React hook that enables keyboard navigation within a container element. Implements the [WAI-ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/layout-grids/) for accessible keyboard navigation.
+A React hook that enables WAI-ARIA arrow-key navigation inside a container, collapsing it to a single Tab stop.
+
+<ListNavigationDemo navigation={true} />
 
 ---
 
@@ -12,6 +16,7 @@ function useNavigation(options?: {
   rowLength?: number;
   enabled?: boolean;
   initialIndex?: number;
+  orientation?: "horizontal" | "vertical" | "both";
 }): (root: HTMLElement) => void;
 ```
 
@@ -73,20 +78,13 @@ The hook manages `tabIndex` on focusable elements within the container:
 
 ## List navigation
 
-import { List } from "../../src/List";
-import { ListButtonItem } from "../../src/ListButtonItem";
+<ListNavigationDemo navigation={true} />
 
+```tsx
 <List aria-label="example" navigation={true}>
-  <ListButtonItem color="secondary" headline="Headline 1" onClick={() => {}} />
-  <ListButtonItem color="secondary" headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem color="secondary" headline="Headline 3" onClick={() => {}} />
-</List>
-
-```js
-<List aria-label="example" navigation={true}>
-  <ListButtonItem headline="Headline 1" onClick={() => {}} />
-  <ListButtonItem headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem headline="Headline 3" onClick={() => {}} />
+  <ListButtonItem headline="Headline 1" onClick={onSelect} />
+  <ListButtonItem headline="Headline 2" onClick={onSelect} />
+  <ListButtonItem headline="Headline 3" onClick={onSelect} />
 </List>
 ```
 
@@ -94,17 +92,13 @@ import { ListButtonItem } from "../../src/ListButtonItem";
 
 ## Disabled navigation
 
-<List aria-label="example" navigation={false}>
-  <ListButtonItem color="secondary" headline="Headline 1" onClick={() => {}} />
-  <ListButtonItem color="secondary" headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem color="secondary" headline="Headline 3" onClick={() => {}} />
-</List>
+<ListNavigationDemo navigation={false} />
 
-```js
+```tsx
 <List aria-label="example" navigation={false}>
-  <ListButtonItem headline="Headline 1" onClick={() => {}} />
-  <ListButtonItem headline="Headline 2" onClick={() => {}} />
-  <ListButtonItem headline="Headline 3" onClick={() => {}} />
+  <ListButtonItem headline="Headline 1" onClick={onSelect} />
+  <ListButtonItem headline="Headline 2" onClick={onSelect} />
+  <ListButtonItem headline="Headline 3" onClick={onSelect} />
 </List>
 ```
 

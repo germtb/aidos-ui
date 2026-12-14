@@ -80,7 +80,15 @@ export function TextPairing({
           {headline}
         </Text>
         {headlineAddOn && (
-          <BaseView jss={{ flexShrink: 0 }}>{headlineAddOn}</BaseView>
+          <BaseView
+            jss={{
+              display: "inline-flex",
+              alignItems: "center",
+              flexShrink: 0,
+            }}
+          >
+            {headlineAddOn}
+          </BaseView>
         )}
       </Row>
       {body && (

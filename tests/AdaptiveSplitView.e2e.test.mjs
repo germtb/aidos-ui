@@ -106,22 +106,29 @@ test("document changes are instant while panel toggles retain motion", async () 
     .fill("Keep document");
   await page.getByRole("button", { name: "Switch document" }).click();
   assert.deepEqual(
-    await panel.evaluate((element) => ({
-      grid: getComputedStyle(element.parentElement).transitionProperty,
-      panel: getComputedStyle(element).transitionProperty,
-      animations:
-        element.parentElement.getAnimations().length +
-        element.getAnimations().length,
-    })),
-    { grid: "none", panel: "none", animations: 0 },
+    await panel.evaluate((element) => {
+      const content = element.parentElement.querySelector(
+        "[data-aidos-split-content]",
+      );
+      return {
+        content: getComputedStyle(content).transitionProperty,
+        panel: getComputedStyle(element).transitionProperty,
+        animations:
+          content.getAnimations().length + element.getAnimations().length,
+      };
+    }),
+    { content: "none", panel: "none", animations: 0 },
   );
   await page.getByRole("textbox", { name: "Panel draft" }).fill("Keep panel");
   await page.getByRole("button", { name: "Hide Inspector" }).click();
   assert.equal(
-    await panel.evaluate(
-      (element) => getComputedStyle(element.parentElement).transitionProperty,
-    ),
-    "grid-template-columns",
+    await panel.evaluate((element) => {
+      const content = element.parentElement.querySelector(
+        "[data-aidos-split-content]",
+      );
+      return getComputedStyle(content).transitionProperty;
+    }),
+    "inset-inline-end",
   );
   await panel.evaluate((element) =>
     Promise.all(
@@ -137,12 +144,16 @@ test("document changes are instant while panel toggles retain motion", async () 
   );
   await page.getByRole("button", { name: "Switch document" }).click();
   assert.deepEqual(
-    await panel.evaluate((element) => ({
-      hidden: element.getAttribute("aria-hidden"),
-      animations:
-        element.parentElement.getAnimations().length +
-        element.getAnimations().length,
-    })),
+    await panel.evaluate((element) => {
+      const content = element.parentElement.querySelector(
+        "[data-aidos-split-content]",
+      );
+      return {
+        hidden: element.getAttribute("aria-hidden"),
+        animations:
+          content.getAnimations().length + element.getAnimations().length,
+      };
+    }),
     { hidden: "true", animations: 0 },
   );
   assert.equal(

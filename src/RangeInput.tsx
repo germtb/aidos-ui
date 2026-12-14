@@ -1,8 +1,7 @@
-import { focusVisible } from "./focusVisible";
 import React from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Row } from "./Row";
-import { Gap, JSS, Padding, cssVar } from "./jss";
+import { Gap, JSS, Padding } from "./jss";
 
 export interface RangeInputProps extends BaseInputProps {
   onValueChange: (value: number) => void;
@@ -29,28 +28,24 @@ export const RangeInput = React.forwardRef(function RangeInput(
     label,
     addOn,
     addOnPosition = "start",
+    style,
     ...inputProps
   }: RangeInputProps,
   ref?: React.Ref<HTMLInputElement>,
 ) {
+  const minVal = Number(min);
+  const maxVal = Number(max);
+  const ratio =
+    maxVal > minVal
+      ? Math.max(0, Math.min(1, (value - minVal) / (maxVal - minVal)))
+      : 0;
+
   return (
-    <Row
-      gap={gap}
-      padding={padding}
-      align="center"
-      jss={[
-        {
-          [`:has(${focusVisible})`]: {
-            borderRadius: cssVar("--border-radius-m"),
-            backgroundColor: cssVar("--light-highlight"),
-          },
-        },
-        jssRoot,
-      ]}
-    >
+    <Row gap={gap} padding={padding} align="center" jss={jssRoot}>
       {addOnPosition === "start" && addOn}
       <BaseInput
         {...inputProps}
+        data-aidos-range=""
         label={label}
         min={min}
         max={max}
@@ -58,20 +53,22 @@ export const RangeInput = React.forwardRef(function RangeInput(
         type="range"
         ref={ref}
         value={value}
+        style={
+          {
+            "--aidos-range-ratio": String(ratio),
+            ...style,
+          } as React.CSSProperties
+        }
         onChange={(e) => {
           onValueChange(parseFloat(e.target.value));
         }}
         jss={[
           {
-            backgroundColor: cssVar("--primary-background"),
-            flexGrow: 1,
-            color: cssVar("--primary-text"),
+            flex: "1 1 auto",
+            width: 0,
+            minWidth: 64,
             margin: 0,
-            paddingTop: cssVar("--spacing-m"),
-            paddingBottom: cssVar("--spacing-m"),
-            ":disabled": {
-              color: cssVar("--subtle-text"),
-            },
+            padding: 0,
           },
           jss,
         ]}

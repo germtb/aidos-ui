@@ -1,118 +1,46 @@
-import { Calendar } from "../../src/Calendar";
-import { Box } from "../../src/Box";
-import { Row } from "../../src/Row";
-import { Column } from "../../src/Column";
-import { Badge } from "../../src/Badge";
-import { Span, H3 } from "../../src/Text";
-import { cssVar } from "../../src/jss";
+import { CalendarInteractiveDemo } from "../examples/ControlsDemo";
 
 # Calendar
 
-A flexible calendar grid component for displaying months. Fully customizable through render callbacks for both header cells (weekday names) and day cells.
+A locale-aware month calendar with built-in `28×28` circular today/selected highlights, optional month navigation header (`showMonthHeader`), `min`/`max` bounds, and WAI-ARIA keyboard grid navigation (`Arrow*`, `Home`/`End`, `PageUp`/`PageDown`). Also powers [DateInput](/DateInput)’s popover.
+
+<CalendarInteractiveDemo />
+
+```tsx
+<Calendar showMonthHeader selected={date} onSelect={setDate} />
+<Calendar date={month} />
+```
 
 ---
 
 ## Props
 
-| Prop       | Type                     | Default  | Description                                               |
-| ---------- | ------------------------ | -------- | --------------------------------------------------------- |
-| `date`     | `Date`                   | Required | The month to display (uses year and month from this date) |
-| `selected` | `Date \| null`           | -        | Highlighted selected date                                 |
-| `onSelect` | `(date: Date) => void`   | -        | Makes days interactive buttons                            |
-| `header`   | `(props) => JSX.Element` | Built-in | Optional custom renderer for weekday headers              |
-| `cell`     | `(props) => JSX.Element` | Built-in | Optional custom renderer for day cells                    |
-| `jss`      | `JSS`                    | -        | Custom styles for the calendar grid                       |
-
-### Header render props
-
-| Property  | Type     | Description                                     |
-| --------- | -------- | ----------------------------------------------- |
-| `weekday` | `string` | Localized weekday abbreviation (Mon, Tue, etc.) |
-
-### Cell render props
-
-| Property     | Type      | Description                                    |
-| ------------ | --------- | ---------------------------------------------- |
-| `date`       | `Date`    | The date for this cell                         |
-| `today`      | `boolean` | Whether this date is today                     |
-| `outOfMonth` | `boolean` | Whether this date is outside the current month |
-| `top`        | `boolean` | Whether this cell is in the top row            |
-| `bottom`     | `boolean` | Whether this cell is in the bottom row         |
-| `left`       | `boolean` | Whether this cell is in the leftmost column    |
-| `right`      | `boolean` | Whether this cell is in the rightmost column   |
-
----
-
-## Basic usage
-
-`Calendar` renders clean weekday headers and a `28×28` circular today highlight out of the box—no custom `header` or `cell` callbacks required.
-
-<Calendar date={new Date()} />
-
-```tsx
-<Calendar date={new Date()} />
-<Calendar date={month} selected={picked} onSelect={setPicked} />
-```
+| Prop              | Type                     | Default   | Description                                                     |
+| ----------------- | ------------------------ | --------- | --------------------------------------------------------------- |
+| `date`            | `Date`                   | Today     | Controlled month to display (when `showMonthHeader` is `false`) |
+| `selected`        | `Date \| null`           | -         | Highlighted selected date                                       |
+| `onSelect`        | `(date: Date) => void`   | -         | Makes days interactive gridcells with keyboard navigation       |
+| `showMonthHeader` | `boolean`                | `false`   | Renders previous/next month controls and manages month state    |
+| `locale`          | `string`                 | `"en-GB"` | BCP 47 locale for weekday names and locale-aware week start     |
+| `min` / `max`     | `Date`                   | -         | Inclusive selectable date bounds                                |
+| `header`          | `(props) => JSX.Element` | Built-in  | Custom weekday header renderer                                  |
+| `cell`            | `(props) => JSX.Element` | Built-in  | Custom day cell renderer (`date`, `today`, `outOfMonth`, edges) |
+| `jss`             | `JSS`                    | -         | Custom grid/root styles                                         |
 
 ---
 
 ## Customizing cells
 
-The optional `cell` render prop includes `today`, `outOfMonth`, and edge flags (`top`, `bottom`, `left`, `right`) for custom styling:
+Pass `cell` and `header` when building bespoke schedule grids:
 
-```js
+```tsx
 <Calendar
   date={new Date()}
   header={({ weekday }) => <Span>{weekday}</Span>}
-  cell={({ date, outOfMonth, top, bottom, left, right }) => (
-    <Box
-      jss={{
-        opacity: outOfMonth ? 0.3 : 1,
-        borderTop: top ? "1px solid var(--divider)" : "none",
-        borderBottom: bottom ? "1px solid var(--divider)" : "none",
-        borderLeft: left ? "1px solid var(--divider)" : "none",
-        borderRight: right ? "1px solid var(--divider)" : "none",
-        borderTopLeftRadius: top && left ? 8 : 0,
-        borderTopRightRadius: top && right ? 8 : 0,
-        borderBottomLeftRadius: bottom && left ? 8 : 0,
-        borderBottomRightRadius: bottom && right ? 8 : 0,
-      }}
-    >
-      <Span>{date.getDate()}</Span>
-    </Box>
+  cell={({ date, outOfMonth }) => (
+    <Box jss={{ opacity: outOfMonth ? 0.35 : 1 }}>{date.getDate()}</Box>
   )}
 />
 ```
 
----
-
-## Date selection
-
-`Calendar` remains a low-level rendering primitive for schedules and custom month views. Use `DateInput` for form entry and date selection; it adds locale-aware segments, constraints, a calendar popover, keyboard navigation, and focus management.
-
----
-
-## Grid layout
-
-The Calendar uses CSS Grid with 7 columns (Mon-Sun). The header row and day cells flow naturally into the grid:
-
-```js
-// Custom grid styling
-<Calendar
-  date={new Date()}
-  jss={{
-    gap: 4,
-    padding: 16,
-    backgroundColor: "var(--secondary-background)",
-    borderRadius: 12,
-  }}
-  header={...}
-  cell={...}
-/>
-```
-
----
-
-## Localization
-
-Weekday names are automatically localized using `Intl.DateTimeFormat` with UK English locale (week starts Monday). The calendar always displays Monday through Sunday.
+Use [DateInput](/DateInput) for form entry with segmented typing and calendar popover.

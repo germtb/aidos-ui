@@ -159,7 +159,7 @@ import { cssVar } from "aidos-ui";
 
 ## Focus
 
-`--outline` is the focus-ring color, separate from the `--highlight` accent. It has dedicated, muted blue values in each theme. Override it through `Providers` or `JSSProvider`:
+`--outline` is the focus-ring color, derived from `--highlight` via `color-mix` in each theme. Override it through `Providers` or `JSSProvider`:
 
 ```tsx
 const themes = {

@@ -1,155 +1,37 @@
+import { IconButtonShowcaseDemo } from "../examples/ControlsDemo";
 import { ControlSizesDemo } from "../examples/DesktopDemo";
-import { IconButton } from "../../src/IconButton";
-import { Row } from "../../src/Row";
 
 # IconButton
 
-A circular button containing only an icon. Use IconButton for compact actions where space is limited or when the icon alone clearly communicates the action's purpose.
+A circular button containing only an icon. Defaults to `color="secondary"` and `size="medium"` (`30px` circle, `16px` icon). Pair with `aria-pressed` for icon toggles and [Tooltip](/Tooltip) for hover/keyboard hints.
 
-IconButton uses the same fixed 34px control geometry and interaction treatment as Button and Link. Use `jss` only for exceptional layout overrides.
+<IconButtonShowcaseDemo />
+
+```tsx
+<IconButton icon="pencil" aria-label="Edit" onClick={edit} />
+<IconButton color="primary" icon="check" aria-label="Confirm" onClick={confirm} />
+<IconButton bare icon="heart" aria-label="Like" aria-pressed={liked} onClick={toggleLike} />
+```
+
+---
+
+## Sizes
+
+`size` coordinates target and glyph dimensions (`22px`, `26px`, `30px`, `38px`). Always supply `aria-label`.
+
+<ControlSizesDemo />
 
 ---
 
 ## Props
 
-| Prop         | Type                | Required | Default | Description                                           |
-| ------------ | ------------------- | -------- | ------- | ----------------------------------------------------- |
-| `icon`       | `IconType`          | Yes      | -       | The icon to display                                   |
-| `color`      | `InteractableColor` | Yes      | -       | `"primary"`, `"secondary"`, `"negative"`, `"inverse"` |
-| `onClick`    | `function`          | Yes      | -       | Click handler                                         |
-| `bare`       | `boolean`           | No       | `false` | Removes background and elevation                      |
-| `disabled`   | `boolean`           | No       | `false` | Disables interaction                                  |
-| `aria-label` | `string`            | No       | -       | Accessible label (recommended)                        |
-
----
-
-## Basic variants
-
-IconButtons come in different colors to indicate their purpose. Always pair with a clear, recognizable icon.
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <IconButton icon="check" color="primary" onClick={() => {}} />
-  <IconButton icon="pencil" color="secondary" onClick={() => {}} />
-  <IconButton icon="trash-2" color="negative" onClick={() => {}} />
-  <IconButton icon="check" color="primary" disabled onClick={() => {}} />
-</Row>
-
-```js
-<IconButton
-  icon="check"
-  color="primary"
-  aria-label="Confirm"
-  onClick={() => {}}
-/>
-
-<IconButton
-  icon="pencil"
-  color="secondary"
-  aria-label="Edit"
-  onClick={() => {}}
-/>
-
-<IconButton
-  icon="trash-2"
-  color="negative"
-  aria-label="Delete"
-  onClick={() => {}}
-/>
-```
-
----
-
-## Bare variant
-
-The `bare` variant removes the background and elevation entirely, leaving only the icon.
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <IconButton bare icon="check" color="primary" onClick={() => {}} />
-  <IconButton bare icon="pencil" color="secondary" onClick={() => {}} />
-  <IconButton bare icon="trash-2" color="negative" onClick={() => {}} />
-  <IconButton bare icon="check" color="primary" disabled onClick={() => {}} />
-</Row>
-
-```js
-<IconButton
-  bare
-  icon="x"
-  color="secondary"
-  aria-label="Close"
-  onClick={() => {}}
-/>
-```
-
-## Common use cases
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <IconButton
-    bare
-    icon="heart"
-    color="negative"
-    aria-label="Like"
-    onClick={() => {}}
-  />
-  <IconButton
-    bare
-    icon="bookmark"
-    color="secondary"
-    aria-label="Save"
-    onClick={() => {}}
-  />
-  <IconButton
-    bare
-    icon="share-2"
-    color="secondary"
-    aria-label="Share"
-    onClick={() => {}}
-  />
-  <IconButton
-    bare
-    icon="ellipsis"
-    color="secondary"
-    aria-label="More options"
-    onClick={() => {}}
-  />
-</Row>
-
-```js
-// Social actions
-<IconButton bare icon="heart" color="negative" aria-label="Like" onClick={() => {}} />
-<IconButton bare icon="bookmark" color="secondary" aria-label="Save" onClick={() => {}} />
-<IconButton bare icon="share-2" color="secondary" aria-label="Share" onClick={() => {}} />
-
-// Menu trigger
-<IconButton bare icon="ellipsis" color="secondary" aria-label="More options" onClick={() => {}} />
-```
-
----
-
-## Accessibility
-
-Since IconButtons have no visible text, always provide an `aria-label` to describe the action for screen reader users.
-
-```js
-// Good - has accessible label
-<IconButton
-  icon="trash-2"
-  color="negative"
-  aria-label="Delete item"
-  onClick={() => {}}
-/>
-
-// Bad - no accessible label
-<IconButton
-  icon="trash-2"
-  color="negative"
-  onClick={() => {}}
-/>
-```
-
-Consider using a `Tooltip` component alongside IconButton to provide visual hints for all users.
-
-## Compact actions
-
-`size` supplies 24px, 28px, 34px, or 40px targets with matching glyphs. No descendant selectors are necessary. Always provide an accessible label.
-
-<ControlSizesDemo />
+| Prop         | Type                | Default       | Description                                                                      |
+| ------------ | ------------------- | ------------- | -------------------------------------------------------------------------------- |
+| `icon`       | `IconType`          | Required      | Icon to display                                                                  |
+| `onClick`    | `function`          | Required      | Click handler                                                                    |
+| `aria-label` | `string`            | Recommended   | Accessible label (no visible text)                                               |
+| `color`      | `InteractableColor` | `"secondary"` | `"primary"`, `"secondary"`, `"negative"`, `"inverse"`                            |
+| `size`       | `ControlSize`       | `"medium"`    | `"xsmall"` (`22px`), `"small"` (`26px`), `"medium"` (`30px`), `"large"` (`38px`) |
+| `bare`       | `boolean`           | `false`       | Removes surface fill and border                                                  |
+| `material`   | `"glass"`           | -             | Applies shared glass material                                                    |
+| `disabled`   | `boolean`           | `false`       | Focusable with `aria-disabled`; blocks activation                                |

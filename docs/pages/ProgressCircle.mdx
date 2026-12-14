@@ -8,66 +8,34 @@ import { IndeterminateProgressDemo } from "../examples/FeedbackDemo";
 
 A compact circular progress and loading indicator. Pass `progress` (`0`–`1`) for determinate progress, or omit it for an indeterminate spinner.
 
----
-
-## Props
-
-| Prop              | Type                                         | Default       | Description                                           |
-| ----------------- | -------------------------------------------- | ------------- | ----------------------------------------------------- |
-| `progress`        | `number`                                     | -             | Progress from `0` to `1`; omit for indeterminate spin |
-| `color`           | `Color`                                      | `"highlight"` | Semantic indicator color                              |
-| `size`            | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"`    | Diameter: `12px`, `16px`, `24px`, or `32px`           |
-| `aria-label`      | `string`                                     | Auto          | Defaults to `"Loading"` or `"Progress"`               |
-| `aria-labelledby` | `string`                                     | -             | ID of a visible label                                 |
-| `jss`             | `JSS`                                        | -             | Custom styles for the SVG                             |
-
----
-
-## Indeterminate loading
-
-Omit `progress` to render a spinning status indicator (`role="status"`). Respects `prefers-reduced-motion`.
-
-<IndeterminateProgressDemo />
+<Column gap="large">
+  <IndeterminateProgressDemo />
+  <Row gap="large" align="center" wrap>
+    <ProgressCircle progress={0} />
+    <ProgressCircle progress={0.25} />
+    <ProgressCircle progress={0.66} />
+    <ProgressCircle progress={0.85} color="positive" />
+    <ProgressCircle progress={0.66} color="warning" />
+    <ProgressCircle progress={0.66} color="negative" />
+  </Row>
+</Column>
 
 ```tsx
 <ProgressCircle size="small" />
-<ProgressCircle />
-<ProgressCircle size="large" color="positive" />
-```
-
----
-
-## Basic usage
-
 <ProgressCircle progress={0.75} aria-label="Upload progress" />
-
-```tsx
-<ProgressCircle progress={0.75} aria-label="Upload progress" />
-```
-
----
-
-## Progress states
-
-<Row gap="large" align="center">
-  <ProgressCircle progress={0} />
-  <ProgressCircle progress={0.25} />
-  <ProgressCircle progress={0.5} />
-  <ProgressCircle progress={0.75} />
-  <ProgressCircle progress={1} />
-</Row>
-
-```tsx
-<ProgressCircle progress={0} />
-<ProgressCircle progress={0.5} />
-<ProgressCircle progress={1} />
 ```
 
 ---
 
 ## Sizes
 
-<Row gap="large" align="flex-end">
+<Row gap="large" align="flex-end" wrap>
+  <Column align="center" gap="small">
+    <ProgressCircle progress={0.66} size="xsmall" />
+    <Span size="small" color="secondary">
+      xsmall · 14px
+    </Span>
+  </Column>
   <Column align="center" gap="small">
     <ProgressCircle progress={0.66} size="small" />
     <Span size="small" color="secondary">
@@ -77,66 +45,26 @@ Omit `progress` to render a spinning status indicator (`role="status"`). Respect
   <Column align="center" gap="small">
     <ProgressCircle progress={0.66} size="medium" />
     <Span size="small" color="secondary">
-      medium · 32px
+      medium · 24px
+    </Span>
+  </Column>
+  <Column align="center" gap="small">
+    <ProgressCircle progress={0.66} size="large" />
+    <Span size="small" color="secondary">
+      large · 32px
     </Span>
   </Column>
 </Row>
 
-```tsx
-<ProgressCircle progress={0.66} size="small" />  // 16px
-<ProgressCircle progress={0.66} size="medium" /> // 32px, default
-```
-
 ---
 
-## Semantic colors
+## Props
 
-Use color only when the process itself has a warning or error state.
-
-<Row gap="large" align="center">
-  <ProgressCircle progress={0.66} />
-  <ProgressCircle progress={0.66} color="warning" />
-  <ProgressCircle progress={0.66} color="negative" />
-</Row>
-
-```tsx
-<ProgressCircle progress={0.66} />
-<ProgressCircle progress={0.66} color="warning" />
-<ProgressCircle progress={0.66} color="negative" />
-```
-
----
-
-## With a visible label
-
-<Row align="center" gap="small">
-  <ProgressCircle
-    progress={0.8}
-    size="small"
-    aria-labelledby="sync-progress-label"
-  />
-  <Span id="sync-progress-label">Syncing · 80%</Span>
-</Row>
-
-```tsx
-<Row align="center" gap="small">
-  <ProgressCircle
-    progress={0.8}
-    size="small"
-    aria-labelledby="sync-progress-label"
-  />
-  <Span id="sync-progress-label">Syncing · 80%</Span>
-</Row>
-```
-
----
-
-## Behavior
-
-- The center remains transparent so the indicator sits naturally on any surface.
-- Progress starts at the top and advances clockwise.
-- Values animate without changing layout and respect reduced-motion preferences.
-- Values outside the supported range are safely clamped.
-- Keep progress moving forward. Use an activity indicator when the amount of work is unknown.
-
-ProgressCircle renders the `progressbar` role and percentage-based ARIA values. Connect a visible description with `aria-labelledby`; use `aria-label` when there is no visible label.
+| Prop              | Type                                         | Default       | Description                                           |
+| ----------------- | -------------------------------------------- | ------------- | ----------------------------------------------------- |
+| `progress`        | `number`                                     | -             | Progress from `0` to `1`; omit for indeterminate spin |
+| `color`           | `Color`                                      | `"highlight"` | Semantic indicator color                              |
+| `size`            | `"xsmall" \| "small" \| "medium" \| "large"` | `"medium"`    | Diameter: `14px`, `16px`, `24px`, or `32px`           |
+| `aria-label`      | `string`                                     | Auto          | Defaults to `"Loading"` or `"Progress"`               |
+| `aria-labelledby` | `string`                                     | -             | ID of a visible label                                 |
+| `jss`             | `JSS`                                        | -             | Custom styles for the SVG                             |

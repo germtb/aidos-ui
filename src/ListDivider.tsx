@@ -1,13 +1,6 @@
 import React from "react";
-import { BaseView } from "./BaseView";
-
-const styles = {
-  root: {
-    width: "100%",
-    borderBottom: "1px solid var(--divider)",
-  },
-};
+import { Divider } from "./Divider";
 
 export function ListDivider() {
-  return <BaseView jss={styles.root} />;
+  return <Divider />;
 }

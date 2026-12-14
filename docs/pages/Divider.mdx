@@ -1,0 +1,47 @@
+import { Card } from "../../src/Card";
+import { Column } from "../../src/Column";
+import { Divider } from "../../src/Divider";
+import { Row } from "../../src/Row";
+import { Text } from "../../src/Text";
+
+# Divider
+
+A subtle `1px` `--divider` rule for separating sections horizontally inside `Column`/`Card`/`Pane` or vertically inside `Row`/`Toolbar`. (`ListDivider` wraps `Divider` for list groups.)
+
+<Column gap="large">
+  <Card variant="tonal" padding="large" gap="medium">
+    <Text bold>General</Text>
+    <Divider />
+    <Text color="secondary" size="small">
+      Horizontal divider inside a tonal settings group.
+    </Text>
+  </Card>
+
+  <Row align="center" gap="medium">
+    <Text size="small">Files</Text>
+    <Divider orientation="vertical" />
+    <Text size="small" color="secondary">
+      3 modified
+    </Text>
+    <Divider orientation="vertical" />
+    <Text size="small" color="positive">
+      All checks passed
+    </Text>
+  </Row>
+</Column>
+
+```tsx
+<Divider />
+<Divider orientation="vertical" />
+<Divider decorative={false} />
+```
+
+---
+
+## Props
+
+| Prop          | Type                         | Default        | Description                                                     |
+| ------------- | ---------------------------- | -------------- | --------------------------------------------------------------- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the `1px` rule                                     |
+| `decorative`  | `boolean`                    | `true`         | When `false`, exposes `role="separator"` and `aria-orientation` |
+| `jss`         | `JSS`                        | -              | Style overrides                                                 |

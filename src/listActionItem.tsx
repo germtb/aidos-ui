@@ -89,7 +89,7 @@ export function ListActionItem({
       aria-selected={selected}
       {...otherProps}
       headlineColor={glyphColor}
-      bodyColor={glyphColor}
+      bodyColor={color === "secondary" ? "secondary" : glyphColor}
       jss={[
         getInteractableListItemJSS({
           selected,

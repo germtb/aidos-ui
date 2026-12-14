@@ -7,6 +7,7 @@ import {
   Column,
   Composer,
   ContextualActions,
+  Divider,
   Icon,
   IconButton,
   List,
@@ -140,13 +141,20 @@ export function DiffStats({ file }: { file: ReviewFile }) {
   const added = file.diff.filter((line) => line.startsWith("+")).length;
   const removed = file.diff.filter((line) => line.startsWith("-")).length;
   return (
-    <span
-      className={styles.stats}
+    <Row
+      tag="span"
+      align="center"
+      gap="medium"
       aria-label={`${added} additions, ${removed} deletions`}
+      jss={{ display: "inline-flex", whiteSpace: "nowrap" }}
     >
-      <span className={styles.added}>+{added}</span>
-      <span className={styles.removed}>−{removed}</span>
-    </span>
+      <Text size="small" color="highlight" mono>
+        +{added}
+      </Text>
+      <Text size="small" color="negative" mono>
+        −{removed}
+      </Text>
+    </Row>
   );
 }
 
@@ -177,7 +185,18 @@ export function ReviewContent({
   const [view, setView] = useState("changes");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   return (
-    <article className={file.diff ? styles.diffDocument : styles.document}>
+    <Column
+      tag="article"
+      gap={file.diff ? "large" : "xxxlarge"}
+      jss={{
+        width: "100%",
+        maxWidth: file.diff ? 960 : 720,
+        marginInline: "auto",
+        padding: file.diff
+          ? "24px 28px 48px"
+          : "24px clamp(24px, 3vw, 36px) 56px",
+      }}
+    >
       <Column gap="large">
         <Row align="center" gap="small">
           <Icon
@@ -198,7 +217,12 @@ export function ReviewContent({
       </Column>
       {file.diff ? (
         <>
-          <div className={styles.diffToolbar}>
+          <Row
+            align="center"
+            justify="space-between"
+            gap="large"
+            jss={{ marginTop: 12 }}
+          >
             <DiffStats file={file} />
             <Tabs
               variant="segmented"
@@ -219,7 +243,7 @@ export function ReviewContent({
                 },
               ]}
             />
-          </div>
+          </Row>
           <div
             id={`${id}-panel`}
             role="tabpanel"
@@ -270,7 +294,14 @@ export function ReviewContent({
               )}
             </code>
           </div>
-          <div className={styles.reviewCallout}>
+          <Row
+            gap="large"
+            jss={{
+              marginTop: 16,
+              paddingInlineStart: 16,
+              borderInlineStart: "2px solid var(--divider)",
+            }}
+          >
             <Icon icon="message-square" size="small" color="secondary" />
             <Column gap="small" grow>
               <Text bold>One detail worth checking</Text>
@@ -289,7 +320,7 @@ export function ReviewContent({
                 Open review
               </Button>
             </Column>
-          </div>
+          </Row>
         </>
       ) : (
         <>
@@ -386,7 +417,7 @@ export function ReviewContent({
           </Column>
         </>
       )}
-    </article>
+    </Column>
   );
 }
 
@@ -466,7 +497,7 @@ export function ReviewInspector({
         ref={body}
         padding={["xxlarge", "xlarge"]}
         footer={
-          <div className={styles.composer}>
+          <Column gap="medium" padding="large" jss={{ flexShrink: 0 }}>
             <Composer
               aria-label={`Note on ${file.name}`}
               placeholder="Leave a review note…"
@@ -497,7 +528,7 @@ export function ReviewInspector({
             <Text size="small" color="secondary">
               Enter to add · Shift + Enter for a new line
             </Text>
-          </div>
+          </Column>
         }
       >
         <Column gap="large">
@@ -513,7 +544,8 @@ export function ReviewInspector({
             </Text>
             <DiffStats file={file} />
           </Column>
-          <div className={styles.reviewDecision}>
+          <Divider />
+          <Column gap="small" align="flex-start">
             <Row gap="small" align="center">
               <Checkbox
                 id="file-reviewed"
@@ -536,7 +568,8 @@ export function ReviewInspector({
                 Next file
               </Button>
             )}
-          </div>
+          </Column>
+          <Divider />
           <Row align="center" gap="small">
             <Text type="h2" bold jss={{ flex: 1 }}>
               Discussion · {unresolved.length}
@@ -619,7 +652,13 @@ export function ReviewInspector({
         <Text type="h2" bold jss={{ marginBottom: 24 }}>
           This review
         </Text>
-        <div className={styles.activity}>
+        <Column
+          gap="xlarge"
+          jss={{
+            borderInlineStart: "1px solid var(--divider)",
+            paddingInlineStart: 20,
+          }}
+        >
           {[
             [
               "Review opened",
@@ -645,7 +684,7 @@ export function ReviewInspector({
               </Text>
             </Column>
           ))}
-        </div>
+        </Column>
         <List aria-label="Review guide" jss={{ marginTop: 20 }}>
           <ListDivider />
           <Sublist label="Manual review guide" defaultExpanded={false}>

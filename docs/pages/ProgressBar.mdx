@@ -2,191 +2,54 @@ import { ProgressBar } from "../../src/ProgressBar";
 import { Column } from "../../src/Column";
 import { Row } from "../../src/Row";
 import { Span } from "../../src/Text";
+import { ProgressBarInteractiveDemo } from "../examples/ControlsDemo";
 
 # ProgressBar
 
-A quiet linear indicator for showing the completion of an ongoing process. Its tonal track sits within the surrounding surface while the fill carries emphasis.
+A quiet linear progress indicator. Pass `progress` (`0`–`1`) for determinate completion, or omit it for an indeterminate shimmer.
+
+<ProgressBarInteractiveDemo />
+
+```tsx
+<ProgressBar progress={0.66} aria-label="Upload progress" />
+<ProgressBar aria-label="Preparing upload" />
+```
+
+---
+
+## Sizes & colors
+
+<Column gap="medium">
+  <Row gap="medium" align="center">
+    <Span size="small" color="secondary" jss={{ width: 64 }}>
+      small · 4px
+    </Span>
+    <ProgressBar progress={0.5} size="small" jss={{ flexGrow: 1 }} />
+  </Row>
+  <Row gap="medium" align="center">
+    <Span size="small" color="secondary" jss={{ width: 64 }}>
+      medium · 6px
+    </Span>
+    <ProgressBar
+      progress={0.75}
+      size="medium"
+      color="positive"
+      jss={{ flexGrow: 1 }}
+    />
+  </Row>
+  <ProgressBar color="warning" progress={0.45} aria-label="Warning progress" />
+  <ProgressBar color="negative" progress={0.9} aria-label="Critical progress" />
+</Column>
 
 ---
 
 ## Props
 
-| Prop              | Type                  | Default       | Description                                     |
-| ----------------- | --------------------- | ------------- | ----------------------------------------------- |
-| `progress`        | `number`              | Required      | Progress from 0 to 1; values are safely clamped |
-| `color`           | `Color`               | `"highlight"` | Semantic fill color                             |
-| `size`            | `"small" \| "medium"` | `"medium"`    | Track height: 4px or 8px                        |
-| `aria-label`      | `string`              | `"Progress"`  | Accessible name when no visible label exists    |
-| `aria-labelledby` | `string`              | -             | ID of a visible label                           |
-| `jss`             | `JSS`                 | -             | Custom styles for the track                     |
-
----
-
-## Basic usage
-
-<Column gap="medium">
-  <ProgressBar progress={0.66} aria-label="Upload progress" />
-</Column>
-
-```js
-<ProgressBar progress={0.66} aria-label="Upload progress" />
-```
-
----
-
-## Sizes
-
-<Column gap="medium">
-  <Row gap="medium" align="center">
-    <Span size="small" color="secondary" jss={{ width: 60 }}>
-      small
-    </Span>
-    <ProgressBar progress={0.5} size="small" jss={{ flexGrow: 1 }} />
-  </Row>
-  <Row gap="medium" align="center">
-    <Span size="small" color="secondary" jss={{ width: 60 }}>
-      medium
-    </Span>
-    <ProgressBar progress={0.5} size="medium" jss={{ flexGrow: 1 }} />
-  </Row>
-</Column>
-
-```js
-<ProgressBar progress={0.5} size="small" />   // 4px
-<ProgressBar progress={0.5} size="medium" />  // 8px, default
-```
-
----
-
-## Colors
-
-<Column gap="medium">
-  <ProgressBar color="highlight" progress={0.66} />
-  <ProgressBar color="negative" progress={0.66} />
-  <ProgressBar color="warning" progress={0.66} />
-</Column>
-
-```js
-<ProgressBar color="highlight" progress={0.66} />  // Accent color
-<ProgressBar color="negative" progress={0.66} />   // Error/danger
-<ProgressBar color="warning" progress={0.66} />    // Warning
-```
-
----
-
-## Progress states
-
-<Column gap="medium">
-  <Row gap="medium" align="center">
-    <ProgressBar progress={0} jss={{ flexGrow: 1 }} />
-    <Span size="small" color="secondary">
-      0%
-    </Span>
-  </Row>
-  <Row gap="medium" align="center">
-    <ProgressBar progress={0.25} jss={{ flexGrow: 1 }} />
-    <Span size="small" color="secondary">
-      25%
-    </Span>
-  </Row>
-  <Row gap="medium" align="center">
-    <ProgressBar progress={0.5} jss={{ flexGrow: 1 }} />
-    <Span size="small" color="secondary">
-      50%
-    </Span>
-  </Row>
-  <Row gap="medium" align="center">
-    <ProgressBar progress={0.75} jss={{ flexGrow: 1 }} />
-    <Span size="small" color="secondary">
-      75%
-    </Span>
-  </Row>
-  <Row gap="medium" align="center">
-    <ProgressBar progress={1} jss={{ flexGrow: 1 }} />
-    <Span size="small" color="secondary">
-      100%
-    </Span>
-  </Row>
-</Column>
-
-```js
-<ProgressBar progress={0} />                  // Empty
-<ProgressBar progress={0.5} />                // Half
-<ProgressBar progress={1} />   // Complete
-```
-
----
-
-## With percentage label
-
-<Column gap="small">
-  <Row justify="space-between">
-    <Span id="upload-progress-label">Uploading assets</Span>
-    <Span color="secondary">72%</Span>
-  </Row>
-  <ProgressBar progress={0.72} aria-labelledby="upload-progress-label" />
-</Column>
-
-```js
-function UploadProgress({ progress }) {
-  const percentage = Math.round(progress * 100);
-
-  return (
-    <Column gap="small">
-      <Row justify="space-between">
-        <Span id="upload-progress-label">Uploading assets</Span>
-        <Span color="secondary">{percentage}%</Span>
-      </Row>
-      <ProgressBar
-        progress={progress}
-        aria-labelledby="upload-progress-label"
-      />
-    </Column>
-  );
-}
-```
-
----
-
-## Dynamic color based on value
-
-```js
-function StorageIndicator({ used, total }) {
-  const progress = used / total;
-
-  // Change color based on usage
-  const color =
-    progress > 0.9 ? "negative" : progress > 0.7 ? "warning" : "highlight";
-
-  return (
-    <Column gap="small">
-      <Row justify="space-between">
-        <Span>Storage</Span>
-        <Span color="secondary">{Math.round(progress * 100)}% used</Span>
-      </Row>
-      <ProgressBar color={color} progress={progress} size="small" />
-    </Column>
-  );
-}
-```
-
----
-
-## Behavior
-
-- Values are clamped between 0 and 1, including values received during asynchronous updates.
-- Changes animate smoothly without changing layout.
-- Motion is removed when the user prefers reduced motion.
-- Progress fills from the leading edge, including in right-to-left layouts.
-- Keep progress moving forward. A bar that rewinds can make the process feel unreliable.
-
-ProgressBar renders the `progressbar` role and percentage-based ARIA values. Connect a visible description with `aria-labelledby`; use `aria-label` when there is no visible label.
-
----
-
-## Use cases
-
-- **File uploads**: Show upload completion
-- **Storage usage**: Display disk/quota usage
-- **Form completion**: Indicate steps completed
-- **Loading states**: Show determinate loading progress
+| Prop              | Type                  | Default       | Description                                                |
+| ----------------- | --------------------- | ------------- | ---------------------------------------------------------- |
+| `progress`        | `number`              | -             | Progress from `0` to `1` (clamped); omit for indeterminate |
+| `color`           | `Color`               | `"highlight"` | Semantic fill color                                        |
+| `size`            | `"small" \| "medium"` | `"medium"`    | Track height (`4px` or `6px`)                              |
+| `aria-label`      | `string`              | Auto          | Defaults to `"Loading"` or `"Progress"`                    |
+| `aria-labelledby` | `string`              | -             | ID of a visible label                                      |
+| `jss`             | `JSS`                 | -             | Custom styles for the track                                |

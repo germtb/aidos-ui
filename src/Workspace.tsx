@@ -515,7 +515,7 @@ export function Workspace({
                   boxShadow:
                     compact || navigationMaterial === "glass"
                       ? undefined
-                      : "0 0 0 1px color-mix(in srgb, var(--divider) 65%, transparent), var(--shadow-md)",
+                      : "0 0 0 1px color-mix(in srgb, var(--divider) 85%, transparent), var(--shadow-md)",
                   "@media (forced-colors: active)": {
                     border: compact ? undefined : "1px solid CanvasText",
                   },

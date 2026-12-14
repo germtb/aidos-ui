@@ -114,6 +114,7 @@ export const pages: Array<Page> = [
     label: "Visual indicators",
     content: [
       { type: "link", page: "Card" },
+      { type: "link", page: "Divider" },
       { type: "link", page: "Notice" },
       { type: "link", page: "Badge" },
       { type: "link", page: "ProgressBar" },

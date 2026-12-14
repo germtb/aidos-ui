@@ -19,12 +19,19 @@ const lineHeight: Record<Size, number> = {
   large: 24 / 18,
   xlarge: 28 / 22,
   xxlarge: 34 / 28,
-  xxxlarge: 42 / 36,
+  xxxlarge: 40 / 36,
+};
+
+const letterSpacing: Partial<Record<Size, string>> = {
+  xlarge: "-0.015em",
+  xxlarge: "-0.02em",
+  xxxlarge: "-0.03em",
 };
 
 export function getTypography(size: Size): Styles {
   return {
     fontSize: fontSize[size],
     lineHeight: lineHeight[size],
+    ...(letterSpacing[size] && { letterSpacing: letterSpacing[size] }),
   };
 }

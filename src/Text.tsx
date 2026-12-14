@@ -18,6 +18,7 @@ export interface TextProps extends Omit<
   size?: Size;
   bold?: boolean;
   mono?: boolean;
+  tabular?: boolean;
   ellipsis?: boolean | "default";
   align?: "center" | "none";
   type?: TextType;
@@ -37,6 +38,7 @@ export function Text({
   align = "none",
   bold = false,
   mono = false,
+  tabular = false,
   ellipsis = "default",
   grow,
   type: Type = "span",
@@ -57,6 +59,7 @@ export function Text({
     isHeading && { fontWeight: "inherit" },
     bold && { fontWeight: 600 },
     mono && { fontFamily: cssVar("--font-mono") },
+    (tabular || mono) && { fontVariantNumeric: "tabular-nums" },
     align === "center" && { textAlign: "center" },
     ellipsis && {
       overflow: "hidden",

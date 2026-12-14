@@ -244,6 +244,9 @@ export function AdaptiveSplitView({
     </Row>
   );
 
+  const resolvedPanelWidth =
+    typeof panelWidth === "number" ? `${panelWidth}px` : panelWidth;
+
   return (
     <BaseView
       ref={rootRef}
@@ -262,20 +265,12 @@ export function AdaptiveSplitView({
       {headerElement}
       <BaseView
         jss={{
-          display: "grid",
           flex: 1,
           minHeight: 0,
           minWidth: 0,
           position: "relative",
           overflow: "hidden",
           backgroundColor: "inherit",
-          gridTemplateColumns: compact
-            ? "minmax(0, 1fr)"
-            : `minmax(0, 1fr) ${visible ? (typeof panelWidth === "number" ? `${panelWidth}px` : panelWidth) : "0px"}`,
-          transition: animate
-            ? "grid-template-columns 180ms cubic-bezier(0.2, 0, 0, 1)"
-            : "none",
-          "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         }}
       >
         <BaseView
@@ -285,9 +280,16 @@ export function AdaptiveSplitView({
           jss={[
             column,
             {
+              position: "absolute",
+              inset: 0,
+              insetInlineEnd: !compact && visible ? resolvedPanelWidth : 0,
               overflow: "auto",
               overscrollBehavior: "contain",
               outline: "none",
+              transition: animate
+                ? "inset-inline-end 180ms cubic-bezier(0.2, 0, 0, 1)"
+                : "none",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             },
             takeover && { display: "none" },
           ]}
@@ -334,28 +336,28 @@ export function AdaptiveSplitView({
               borderInlineStart: `1px solid ${cssVar("--divider")}`,
             },
             {
-              width: "100%",
+              position: "absolute",
+              insetBlock: 0,
+              insetInlineEnd: 0,
+              zIndex: compact ? 2 : 1,
+              width: compact ? "100%" : resolvedPanelWidth,
               "--aidos-rail-inset": "0px",
               outline: "none",
               boxSizing: "border-box",
               overflow: "hidden",
               backgroundColor: "inherit",
+              pointerEvents: visible ? "auto" : "none",
               opacity: visible ? 1 : 0,
               visibility: visible ? "visible" : "hidden",
-              transform: compact && !visible ? "translateX(16px)" : "none",
+              transform: visible ? "none" : "translateX(16px)",
+              ":dir(rtl)": {
+                transform: visible ? "none" : "translateX(-16px)",
+              },
               transition: animate
                 ? `opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0, 0, 1), visibility 0s ${visible ? "0s" : "180ms"}`
                 : "none",
               "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             } as Styles,
-            compact && {
-              position: "absolute",
-              inset: 0,
-              zIndex: 2,
-              ":dir(rtl)": {
-                transform: visible ? "none" : "translateX(-16px)",
-              },
-            },
           ]}
         >
           <Row

@@ -1,163 +1,41 @@
+import { ButtonShowcaseDemo } from "../examples/ControlsDemo";
 import { ButtonHierarchyDemo, ControlSizesDemo } from "../examples/DesktopDemo";
-import { Button } from "../../src/Button";
-import { Row } from "../../src/Row";
 
 # Button
 
-The `Button` component enables users to trigger actions with a single click. It supports multiple color variants for different semantic purposes and can include icons.
+Triggers an in-page action. Defaults to `color="secondary"`, `size="medium"` (`30px` height, `16px` icon, `10px` horizontal padding), and `--border-radius-m` (`8px`).
 
-Button geometry, label weight, icon size, gap, and padding are fixed by the design system. Small controls keep 14px labels; `xsmall` uses 12px. Use `jss` only for exceptional layout overrides.
+<ButtonShowcaseDemo />
 
-## Button hierarchy
+```tsx
+<Button onClick={save}>Save draft</Button>
+<Button color="primary" icon="check" onClick={publish}>Publish</Button>
+<Button color="negative" icon="trash-2" onClick={remove}>Delete</Button>
+<Button bare onClick={cancel}>Cancel</Button>
+```
 
-Primary uses the accent. Secondary keeps strong text on a quiet neutral surface with a thin border. Bare removes the surface; disabled controls are muted and do not react to hover.
+---
+
+## Hierarchy & sizes
 
 <ButtonHierarchyDemo />
+
+<ControlSizesDemo />
 
 ---
 
 ## Props
 
-| Prop           | Type                  | Required | Default  | Description                                           |
-| -------------- | --------------------- | -------- | -------- | ----------------------------------------------------- |
-| `children`     | `string`              | Yes      | -        | Button text label                                     |
-| `color`        | `InteractableColor`   | Yes      | -        | `"primary"`, `"secondary"`, `"negative"`, `"inverse"` |
-| `onClick`      | `function`            | Yes      | -        | Click handler                                         |
-| `bare`         | `boolean`             | No       | `false`  | Removes background and elevation                      |
-| `disabled`     | `boolean`             | No       | `false`  | Disables interaction                                  |
-| `icon`         | `IconType`            | No       | -        | Icon to display alongside text                        |
-| `iconPosition` | `"left"` \| `"right"` | No       | `"left"` | Icon placement relative to text                       |
-
----
-
-## Color variants
-
-Each color variant communicates a different intent to users:
-
-- **Primary**: Principal actions, using the blue accent
-- **Secondary**: Supporting actions, using strong text and a neutral outlined surface
-- **Negative**: Destructive actions like delete or remove
-- **Inverse**: High-emphasis monochrome actions that invert with the theme
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <Button color="primary" onClick={() => {}}>
-    Primary
-  </Button>
-  <Button color="secondary" onClick={() => {}}>
-    Secondary
-  </Button>
-  <Button color="negative" onClick={() => {}}>
-    Negative
-  </Button>
-  <Button color="inverse" onClick={() => {}}>
-    Inverse
-  </Button>
-</Row>
-
-```js
-<Button color="primary" onClick={() => {}}>Primary</Button>
-<Button color="secondary" onClick={() => {}}>Secondary</Button>
-<Button color="negative" onClick={() => {}}>Negative</Button>
-<Button color="inverse" onClick={() => {}}>Inverse</Button>
-```
-
----
-
-## Bare variant
-
-The `bare` prop removes the background and elevation entirely, leaving only the label and optional icon.
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <Button bare color="primary" onClick={() => {}}>
-    Primary
-  </Button>
-  <Button bare color="secondary" onClick={() => {}}>
-    Secondary
-  </Button>
-  <Button bare color="negative" onClick={() => {}}>
-    Negative
-  </Button>
-  <Button bare color="inverse" onClick={() => {}}>
-    Inverse
-  </Button>
-</Row>
-
-```js
-<Button bare color="primary" onClick={() => {}}>Primary</Button>
-<Button bare color="secondary" onClick={() => {}}>Secondary</Button>
-<Button bare color="negative" onClick={() => {}}>Negative</Button>
-<Button bare color="inverse" onClick={() => {}}>Inverse</Button>
-```
-
----
-
-## With icon
-
-Buttons can include icons to reinforce their purpose. Use `icon` to specify the icon and `iconPosition` to place it on the left or right.
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <Button color="primary" icon="check" onClick={() => {}}>
-    Confirm
-  </Button>
-  <Button color="negative" icon="trash-2" onClick={() => {}}>
-    Delete
-  </Button>
-  <Button
-    color="secondary"
-    icon="arrow-right"
-    iconPosition="right"
-    onClick={() => {}}
-  >
-    Next
-  </Button>
-</Row>
-
-```js
-<Button color="primary" icon="check" onClick={() => {}}>
-  Confirm
-</Button>
-
-<Button color="negative" icon="trash-2" onClick={() => {}}>
-  Delete
-</Button>
-
-<Button color="secondary" icon="arrow-right" iconPosition="right" onClick={() => {}}>
-  Next
-</Button>
-```
-
----
-
-## Disabled state
-
-Disabled buttons prevent interaction and display a muted appearance. The component uses `aria-disabled` for accessibility.
-
-<Row gap="large" align="center" padding="large" justify="center">
-  <Button color="primary" disabled onClick={() => {}}>
-    Disabled
-  </Button>
-  <Button bare color="primary" disabled onClick={() => {}}>
-    Disabled bare
-  </Button>
-</Row>
-
-```js
-<Button color="primary" disabled onClick={() => {}}>
-  Disabled
-</Button>
-```
-
----
-
-## Accessibility
-
-- Buttons use semantic `<button>` elements
-- Disabled state is communicated via `aria-disabled` attribute
-- Focus states are clearly visible with outline styling
-- Click handlers are ignored when disabled, preventing accidental actions
-
-## Control sizes
-
-`size="xsmall" | "small" | "medium" | "large"` coordinates height, text, and icon dimensions. `leading` and `trailing` accept custom content; labels shrink and truncate. Existing `icon` and `iconPosition` remain supported. Disabled buttons remain focusable and announce `aria-disabled`; activation and form submission are blocked.
-
-<ControlSizesDemo />
+| Prop           | Type                  | Default       | Description                                                                      |
+| -------------- | --------------------- | ------------- | -------------------------------------------------------------------------------- |
+| `children`     | `ReactNode`           | Required      | Button label                                                                     |
+| `onClick`      | `function`            | Required      | Click handler                                                                    |
+| `color`        | `InteractableColor`   | `"secondary"` | `"primary"`, `"secondary"`, `"negative"`, `"inverse"`                            |
+| `size`         | `ControlSize`         | `"medium"`    | `"xsmall"` (`22px`), `"small"` (`26px`), `"medium"` (`30px`), `"large"` (`38px`) |
+| `bare`         | `boolean`             | `false`       | Removes surface fill and border                                                  |
+| `material`     | `"glass"`             | -             | Applies shared glass material                                                    |
+| `disabled`     | `boolean`             | `false`       | Focusable with `aria-disabled`; blocks activation and form submission            |
+| `icon`         | `IconType`            | -             | Icon alongside the label                                                         |
+| `iconPosition` | `"left"` \| `"right"` | `"left"`      | Icon placement relative to text                                                  |
+| `leading`      | `ReactNode`           | -             | Custom leading content (e.g. `ProgressCircle`)                                   |
+| `trailing`     | `ReactNode`           | -             | Custom trailing content                                                          |

@@ -20,6 +20,7 @@ export * from "./DarkMode";
 export * from "./DateInput";
 export * from "./Dialog";
 export * from "./Disclosure";
+export * from "./Divider";
 export * from "./Field";
 export * from "./FlexLayout";
 export * from "./glass";

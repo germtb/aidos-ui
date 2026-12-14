@@ -54,6 +54,7 @@ export const Badge = React.forwardRef(function Badge(
         jss={[
           {
             display: "inline-block",
+            verticalAlign: "middle",
             flexShrink: 0,
             width: dot,
             height: dot,
