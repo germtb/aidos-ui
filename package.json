@@ -1,6 +1,6 @@
 {
   "name": "aidos-ui",
-  "version": "6.0.2",
+  "version": "6.0.3",
   "description": "An opinionated React component library with built-in theming and CSS-in-JS",
   "keywords": [
     "react",
