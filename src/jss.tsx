@@ -529,14 +529,14 @@ export const lightTheme: Theme = {
   ["--outline"]: "color-mix(in srgb, var(--highlight) 50%, transparent)",
   ["--composer-outline"]:
     "color-mix(in srgb, var(--strong-divider) 60%, var(--divider))",
-  ["--light-highlight"]: "rgb(220, 238, 233)",
-  ["--light-highlight-hovered"]: "rgb(205, 229, 222)",
-  ["--light-highlight-pressed"]: "rgb(188, 219, 210)",
+  ["--light-highlight"]: "rgb(198, 226, 218)",
+  ["--light-highlight-hovered"]: "rgb(183, 217, 207)",
+  ["--light-highlight-pressed"]: "rgb(168, 207, 196)",
   /* Text — forged iron */
   ["--primary-text"]: "rgb(25, 29, 26)",
   ["--secondary-text"]: "rgb(88, 97, 91)",
   ["--subtle-text"]: "rgb(148, 156, 150)",
-  ["--highlight-text"]: "rgb(20, 95, 85)",
+  ["--highlight-text"]: "rgb(15, 82, 73)",
   ["--positive-text"]: "rgb(34, 117, 65)",
   ["--negative-text"]: "rgb(194, 59, 43)",
   ["--light-text"]: "rgb(255, 255, 255)",
