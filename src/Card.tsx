@@ -12,11 +12,12 @@ export interface CardProps extends FlexLayoutProps {
 const variantStyles: { [variant in CardVariant]: JSS } = {
   default: {
     backgroundColor: cssVar("--overlay-background"),
+    border: `1px solid color-mix(in srgb, ${cssVar("--divider")} 75%, transparent)`,
     boxShadow: cssVar("--shadow-sm"),
   },
   tonal: {
     backgroundColor: cssVar("--secondary-background"),
-    border: `1px solid ${cssVar("--divider")}`,
+    border: `1px solid color-mix(in srgb, ${cssVar("--divider")} 70%, transparent)`,
   },
   floating: {
     backgroundColor: cssVar("--overlay-background"),

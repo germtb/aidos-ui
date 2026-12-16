@@ -16,11 +16,15 @@ A modal dialog component that overlays the main UI with blurred backdrop, smooth
 
 ### Dialog component
 
-| Prop       | Type         | Required | Description                          |
-| ---------- | ------------ | -------- | ------------------------------------ |
-| `label`    | `string`     | Yes      | Dialog title displayed in the header |
-| `children` | `ReactNode`  | Yes      | Dialog content                       |
-| `close`    | `() => void` | Yes      | Function to close the dialog         |
+| Prop          | Type                             | Default    | Description                                   |
+| ------------- | -------------------------------- | ---------- | --------------------------------------------- |
+| `label`       | `string`                         | Required   | Dialog title displayed in the header          |
+| `description` | `ReactNode`                      | -          | Optional secondary copy right under the title |
+| `size`        | `"small" \| "medium" \| "large"` | `"medium"` | Width cap: `380px`, `460px`, or `580px`       |
+| `children`    | `ReactNode`                      | Required   | Dialog content                                |
+| `close`       | `() => void`                     | Required   | Function to close the dialog                  |
+| `header`      | `ReactNode`                      | Built-in   | Optional custom header replacement            |
+| `footer`      | `ReactNode`                      | -          | Right-aligned action row below the body       |
 
 ### useDialog hook
 

@@ -339,45 +339,57 @@ export function MobileInboxDemo() {
         </Column>
       )}
 
-      {/* Friction point #5: Modal opens centered on desktop/mobile instead of an anchored mobile bottom sheet */}
       <Modal
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         label="Filter inbox"
       >
         <Dialog
+          size="small"
           label="Filter inbox"
+          description="Choose which conversations appear in Mail."
           close={() => setSheetOpen(false)}
           footer={
-            <Button color="primary" onClick={() => setSheetOpen(false)}>
-              Done
-            </Button>
+            <>
+              <Button
+                bare
+                onClick={() => {
+                  setMessages((items) =>
+                    items.map((m) => ({ ...m, unread: false })),
+                  );
+                  setSheetOpen(false);
+                  toast.show({
+                    title: "Marked all as read",
+                    tone: "positive",
+                  });
+                }}
+              >
+                Mark all read
+              </Button>
+              <Button color="primary" onClick={() => setSheetOpen(false)}>
+                Done
+              </Button>
+            </>
           }
         >
-          <Column padding="xlarge" gap="large">
-            <ButtonGroup
-              label="Message filter"
-              value={filter}
-              onValueChange={(v) =>
-                setFilter(v as "all" | "unread" | "starred")
-              }
-              options={[
-                { value: "all", label: "All" },
-                { value: "unread", label: "Unread" },
-                { value: "starred", label: "Starred" },
-              ]}
-            />
-            <Button
-              onClick={() => {
-                setMessages((items) =>
-                  items.map((m) => ({ ...m, unread: false })),
-                );
-                setSheetOpen(false);
-                toast.show({ title: "Marked all as read", tone: "positive" });
-              }}
-            >
-              Mark all as read
-            </Button>
+          <Column padding={["medium", "xlarge"]} gap="medium">
+            <Row align="center" justify="space-between" gap="medium">
+              <Text size="small" color="secondary">
+                Show
+              </Text>
+              <ButtonGroup
+                label="Message filter"
+                value={filter}
+                onValueChange={(v) =>
+                  setFilter(v as "all" | "unread" | "starred")
+                }
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "unread", label: "Unread" },
+                  { value: "starred", label: "Starred" },
+                ]}
+              />
+            </Row>
           </Column>
         </Dialog>
       </Modal>

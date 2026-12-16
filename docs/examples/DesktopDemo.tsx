@@ -596,7 +596,7 @@ export function DialogDemo() {
             </>
           }
         >
-          <Column padding="large" gap="large">
+          <Column padding={["medium", "xlarge"]} gap="large">
             <TextInput
               ref={input}
               aria-label="Document name"

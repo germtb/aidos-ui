@@ -57,7 +57,7 @@ export function DarkModeProvider({
         statusBarMeta.content = "black-translucent";
       }
       if (themeColorMeta != null) {
-        themeColorMeta.content = "#161513";
+        themeColorMeta.content = "#141414";
       }
     } else {
       document.body.classList.remove("dark-mode");

@@ -7,8 +7,17 @@ import { Span } from "../../src/Text";
 
 function ExampleDialog({ close }) {
   return (
-    <Dialog close={close} label="Example">
-      <Row padding="medium" align="center" justify="space-between">
+    <Dialog
+      size="small"
+      close={close}
+      label="Appearance"
+      description="Switch between light limestone and dark obsidian themes."
+    >
+      <Row
+        padding={["medium", "xlarge"]}
+        align="center"
+        justify="space-between"
+      >
         <Span>Dark mode</Span>
         <DarkModeToggle />
       </Row>
@@ -19,7 +28,7 @@ function ExampleDialog({ close }) {
 export function DialogTrigger() {
   const { open } = useDialog<void>(
     ({ close }) => <ExampleDialog close={close} />,
-    { closeOnOutsideClick: true }
+    { closeOnOutsideClick: true },
   );
 
   return (
