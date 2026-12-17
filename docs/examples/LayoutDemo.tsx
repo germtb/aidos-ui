@@ -46,22 +46,22 @@ export function FlexLayoutDemo() {
         <Card grow basis={220} variant="tonal" padding="medium" gap="small">
           <Text bold>Column A</Text>
           <Text size="small" color="secondary" ellipsis={false}>
-            `grow` + `basis={220}` shares space evenly and wraps cleanly on
-            narrow viewports.
+            grow + basis=220 shares space evenly and wraps cleanly on narrow
+            viewports.
           </Text>
         </Card>
         <Card grow basis={220} variant="tonal" padding="medium" gap="small">
           <Text bold>Column B</Text>
           <Text size="small" color="secondary" ellipsis={false}>
-            `minWidth: 0` is applied by default so long text truncates instead
-            of overflowing.
+            minWidth: 0 is applied by default so long text truncates instead of
+            overflowing.
           </Text>
         </Card>
         <Card grow basis={220} variant="tonal" padding="medium" gap="small">
           <Text bold>Column C</Text>
           <Text size="small" color="secondary" ellipsis={false}>
-            Use `surface` (`primary`, `secondary`, `overlay`) when you only need
-            a theme background.
+            Use surface (primary, secondary, overlay) when you only need a theme
+            background.
           </Text>
         </Card>
       </Row>

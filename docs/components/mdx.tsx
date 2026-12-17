@@ -1,16 +1,104 @@
 import { MDXProvider } from "@mdx-js/react";
 import type { MDXComponents } from "mdx/types";
-import React from "react";
+import Prism from "prismjs";
+import "prismjs/components/prism-jsx";
+import "prismjs/components/prism-typescript";
+import "prismjs/components/prism-tsx";
+import "prismjs/components/prism-bash";
+import React, { useEffect, useRef, useState } from "react";
 import { PropsWithChildren } from "react";
 import { H1, H2, H3, H4, Li, P, Span } from "../../src/Text";
 import { BaseLink } from "../../src/BaseLink";
 import { BaseView } from "../../src/BaseView";
+import { IconButton } from "../../src/IconButton";
 import { ListDivider } from "../../src/ListDivider";
 import { Table as CoreTable } from "../../src/Table";
 import { cssVar } from "../../src/jss";
 import { GeistMono } from "geist/font/mono";
 
 const TableContext = React.createContext(false);
+
+function CodeBlock(props: {
+  children?: React.ReactElement<{ className?: string; children?: string }>;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+  const childProps = props.children?.props;
+  const className = childProps?.className ?? "";
+  const raw =
+    typeof childProps?.children === "string"
+      ? childProps.children.replace(/\n$/, "")
+      : "";
+  const lang = className.match(/language-(\w+)/)?.[1] ?? "";
+  const grammar = lang ? Prism.languages[lang] : undefined;
+  const highlighted = grammar ? Prism.highlight(raw, grammar, lang) : null;
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const handleCopy = () => {
+    if (!raw || typeof navigator === "undefined" || !navigator.clipboard) return;
+    navigator.clipboard.writeText(raw).then(() => {
+      setCopied(true);
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
+  return (
+    <BaseView
+      jss={{
+        position: "relative",
+        margin: `${cssVar("--spacing-l")} 0`,
+        borderRadius: cssVar("--border-radius-l"),
+        backgroundColor: cssVar("--overlay-background"),
+        border: `1px solid ${cssVar("--divider")}`,
+        overflow: "hidden",
+      }}
+    >
+      <pre
+        tabIndex={-1}
+        className={`aidos-code ${GeistMono.className} ${className}`.trim()}
+        style={{
+          margin: 0,
+          padding: "14px 44px 14px 18px",
+          overflowX: "auto",
+          fontSize: 13,
+          lineHeight: 1.65,
+          color: cssVar("--primary-text"),
+          tabSize: 2,
+          outline: "none",
+        }}
+      >
+        {highlighted != null ? (
+          <code
+            className={className}
+            dangerouslySetInnerHTML={{ __html: highlighted }}
+          />
+        ) : (
+          <code className={className}>{raw}</code>
+        )}
+      </pre>
+      {raw && (
+        <BaseView
+          jss={{
+            position: "absolute",
+            top: 8,
+            insetInlineEnd: 8,
+          }}
+        >
+          <IconButton
+            bare
+            size="small"
+            icon={copied ? "check" : "copy"}
+            color={copied ? "primary" : "secondary"}
+            aria-label={copied ? "Copied" : "Copy code"}
+            onClick={handleCopy}
+          />
+        </BaseView>
+      )}
+    </BaseView>
+  );
+}
 
 function InlineCode({ children }) {
   const inTable = React.useContext(TableContext);
@@ -126,19 +214,7 @@ const components: MDXComponents = {
       <ListDivider />
     </BaseView>
   ),
-  pre: (props) => {
-    return (
-      <pre
-        style={{ borderRadius: cssVar("--border-radius-l"), outline: "none" }}
-        className={props.children.props.className}
-        tabIndex={-1}
-      >
-        <code className={props.children.props.className}>
-          {props.children.props.children}
-        </code>
-      </pre>
-    );
-  },
+  pre: CodeBlock,
   code: InlineCode,
   table: MDXTable,
 };

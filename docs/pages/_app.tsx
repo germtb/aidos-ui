@@ -1,10 +1,8 @@
 import type { AppProps } from "next/app";
 import Head from "next/head";
 import Link from "next/link";
-import { useRouter } from "next/router";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import { GeistSans } from "geist/font/sans";
-import { highlightAll } from "prismjs";
 import { BaseLinkComponentOverrideContext } from "../../src/BaseLink";
 import { Providers } from "../../src/Providers";
 import { darkTheme, lightTheme } from "../../src/jss";
@@ -14,12 +12,7 @@ import "../../src/icons";
 import "./prism.css";
 
 export default function App({ Component, pageProps }: AppProps) {
-  const router = useRouter();
   const link = useCallback((props) => <Link {...props} scroll={false} />, []);
-
-  useEffect(() => {
-    highlightAll();
-  }, [router.asPath]);
 
   return (
     <>

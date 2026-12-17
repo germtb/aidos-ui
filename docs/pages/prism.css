@@ -1,3 +1,79 @@
-/* PrismJS 1.29.0
-https://prismjs.com/download.html#themes=prism-tomorrow&languages=markup+css+clike+javascript+jsx+tsx+typescript */
-code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+/* Aidos Mediterranean mineral syntax theme */
+.aidos-code {
+  --code-attr: rgb(106, 68, 148);
+  --code-string: rgb(32, 108, 62);
+  --code-keyword: rgb(168, 68, 36);
+  --code-fn: rgb(142, 92, 12);
+  --code-var: rgb(20, 108, 96);
+}
+
+.dark-mode .aidos-code {
+  --code-attr: rgb(186, 156, 224);
+  --code-string: rgb(120, 204, 148);
+  --code-keyword: rgb(232, 144, 114);
+  --code-fn: rgb(228, 182, 102);
+  --code-var: rgb(96, 198, 179);
+}
+
+.aidos-code .token.comment,
+.aidos-code .token.prolog,
+.aidos-code .token.doctype,
+.aidos-code .token.cdata {
+  color: var(--subtle-text);
+  font-style: italic;
+}
+
+.aidos-code .token.tag,
+.aidos-code .token.class-name,
+.aidos-code .token.builtin {
+  color: var(--highlight-text);
+}
+
+.aidos-code .token.attr-name,
+.aidos-code .token.property,
+.aidos-code .token.selector {
+  color: var(--code-attr);
+}
+
+.aidos-code .token.string,
+.aidos-code .token.attr-value,
+.aidos-code .token.char,
+.aidos-code .token.regex,
+.aidos-code .token.inserted {
+  color: var(--code-string);
+}
+
+.aidos-code .token.keyword,
+.aidos-code .token.atrule,
+.aidos-code .token.important,
+.aidos-code .token.deleted {
+  color: var(--code-keyword);
+}
+
+.aidos-code .token.function,
+.aidos-code .token.function-name,
+.aidos-code .token.boolean,
+.aidos-code .token.number,
+.aidos-code .token.constant,
+.aidos-code .token.symbol {
+  color: var(--code-fn);
+}
+
+.aidos-code .token.variable,
+.aidos-code .token.entity,
+.aidos-code .token.url {
+  color: var(--code-var);
+}
+
+.aidos-code .token.operator,
+.aidos-code .token.punctuation {
+  color: var(--secondary-text);
+}
+
+.aidos-code .token.bold {
+  font-weight: 600;
+}
+
+.aidos-code .token.italic {
+  font-style: italic;
+}
