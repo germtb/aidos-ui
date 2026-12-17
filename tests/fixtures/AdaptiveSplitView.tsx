@@ -27,6 +27,9 @@ function Fixture() {
       >
         Switch document
       </Button>
+      <Button color="secondary" onClick={() => setDocument(document + 1)}>
+        Refresh document
+      </Button>
       <AdaptiveSplitView
         transitionKey={document}
         panelTitle="Inspector"

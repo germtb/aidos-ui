@@ -162,3 +162,34 @@ test("document changes are instant while panel toggles retain motion", async () 
   );
   await page.close();
 });
+
+test("a document refresh during a swipe does not cancel opening the inspector", async () => {
+  const page = await browser.newPage({
+    viewport: { width: 1000, height: 600 },
+  });
+  await page.setContent('<!doctype html><div id="root"></div>');
+  await page.addScriptTag({
+    path: path.join(directory, "AdaptiveSplitView.global.js"),
+  });
+  const split = page.locator("[data-aidos-adaptive-split-view]");
+  const touch = (type, clientX) =>
+    split.evaluate(
+      (target, { type, clientX }) => {
+        const touches = clientX
+          ? [new Touch({ identifier: 1, target, clientX })]
+          : [];
+        target.dispatchEvent(
+          new TouchEvent(type, { touches, cancelable: true }),
+        );
+      },
+      { type, clientX },
+    );
+  await touch("touchstart", 980);
+  await touch("touchmove", 800);
+  await page.getByRole("button", { name: "Refresh document" }).click();
+  await touch("touchend");
+  await page
+    .getByRole("button", { name: "Hide Inspector" })
+    .waitFor({ timeout: 3000 });
+  await page.close();
+});
