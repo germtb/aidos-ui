@@ -2,11 +2,13 @@ import React, {
   ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
 } from "react";
 import { type ControlSize } from "./controlSize";
 import { IconButton } from "./IconButton";
 import { isServer } from "./isServer";
+import { getCookie } from "./useCookie";
 
 type State = {
   enabled: boolean;
@@ -19,18 +21,27 @@ export const DarkModeContext = React.createContext<State>({
 });
 
 const subscribeToNothing = () => () => {};
+const useIsomorphicLayoutEffect = isServer() ? useEffect : useLayoutEffect;
+
+function applyDarkModeClass(enabled: boolean) {
+  document.documentElement.classList.toggle("dark-mode", enabled);
+  document.body?.classList.toggle("dark-mode", enabled);
+}
+
+// Inline snippet for <head> (Next.js _document or Electron index.html) to eliminate pre-hydration flash.
+export const darkModeScript = `(function(){try{var c=document.cookie.split(';').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('dark-mode=')===0}).pop();var v=c?c.slice(10):localStorage.getItem('dark-mode');if(v==='true'){document.documentElement.classList.add('dark-mode');if(document.body)document.body.classList.add('dark-mode');}}catch(e){}})();`;
+
+export function DarkModeScript() {
+  return <script dangerouslySetInnerHTML={{ __html: darkModeScript }} />;
+}
 
 if (!isServer()) {
-  const darkMode = document.cookie
-    .split(";")
-    .map((c) => c.trim())
-    .filter((c) => c.startsWith("dark-mode="))
-    .map((s) => s.split("=")[1])
-    .map((s) => s)
-    .pop();
-
-  if (darkMode === "true") {
-    document.body.classList.add("dark-mode");
+  try {
+    if (getCookie<boolean>("dark-mode") === true) {
+      applyDarkModeClass(true);
+    }
+  } catch {
+    /* ignore malformed persisted value */
   }
 }
 
@@ -43,7 +54,7 @@ export function DarkModeProvider({
   enabled: boolean;
   toggle: () => void;
 }) {
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const statusBarMeta = document.head.querySelector<HTMLMetaElement>(
       'meta[name="apple-mobile-web-app-status-bar-style"]',
     );
@@ -51,8 +62,8 @@ export function DarkModeProvider({
       'meta[name="theme-color"]',
     );
 
+    applyDarkModeClass(enabled);
     if (enabled) {
-      document.body.classList.add("dark-mode");
       if (statusBarMeta != null) {
         statusBarMeta.content = "black-translucent";
       }
@@ -60,7 +71,6 @@ export function DarkModeProvider({
         themeColorMeta.content = "#16171a";
       }
     } else {
-      document.body.classList.remove("dark-mode");
       if (statusBarMeta != null) {
         statusBarMeta.content = "default";
       }

@@ -1,20 +1,16 @@
 import { Html, Head, Main, NextScript } from "next/document";
 import React from "react";
-import { useCookie } from "../../src/useCookie";
+import { DarkModeScript } from "../../src/DarkMode";
 import { JSServerStyles } from "../../src/jss";
 
 export default function Document() {
-  const [darkModeEnabled] = useCookie("dark-mode", {
-    initialValue: false,
-    loadingValue: false,
-  });
-
   return (
     <Html lang="en">
       <Head>
         <JSServerStyles />
+        <DarkModeScript />
       </Head>
-      <body className={darkModeEnabled ? "dark-mode" : ""}>
+      <body>
         <Main />
         <NextScript />
         <style>{`

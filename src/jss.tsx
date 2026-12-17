@@ -1043,14 +1043,14 @@ export function getBaseStyles(themes: { light: Theme; dark: Theme }): string[] {
 
   css.push(baseStyles);
 
-  css.push(`body {
+  css.push(`:root {
       color-scheme: light;
       ${Object.entries(themes.light)
         .map(([key, value]) => `${key}: ${value};`)
         .join("\n   ")}
     }`);
 
-  css.push(`body.dark-mode {
+  css.push(`:root.dark-mode, :root:has(> body.dark-mode), body.dark-mode {
       color-scheme: dark;
       ${Object.entries(themes.dark)
         .map(([key, value]) => `${key}: ${value};`)
