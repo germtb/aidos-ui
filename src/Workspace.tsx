@@ -36,6 +36,7 @@ export interface WorkspaceProps extends Omit<
   rail?: WorkspaceSlot;
   navigation?: WorkspaceSlot;
   navigationTitle?: string;
+  navigationVariant?: "flat" | "floating";
   navigationMaterial?: "solid" | "glass";
   navigationToggleMaterial?: "none" | "glass";
   titleBarInset?: number | boolean;
@@ -57,6 +58,7 @@ export function Workspace({
   rail,
   navigation,
   navigationTitle = "Navigation",
+  navigationVariant = "flat",
   navigationMaterial = "solid",
   navigationToggleMaterial = "none",
   titleBarInset = false,
@@ -99,16 +101,26 @@ export function Workspace({
     (navigationOpen ?? (intent === "open" || (intent === "auto" && !compact)));
   const docked = visible && !compact;
   const floating = visible && compact;
-  const titleInset = titleBarInset === true ? 84 : titleBarInset || 0;
+  const flat = navigationVariant === "flat";
+  const titleInset = titleBarInset === true ? 78 : titleBarInset || 0;
   const windowShift = Math.max(0, titleInset - 12);
-  // Integrate the rail into the full-height sidebar card only when paired with titleBarInset.
+  // Integrate the rail into the full-height sidebar panel when paired with titleBarInset.
   const integratedRail = hasRail && hasNavigation && titleInset > 0;
   const outerRail = hasRail && !integratedRail;
   const railWidth = outerRail ? 48 : 0;
+  const flatOuterRail = flat && outerRail;
+  const slackRail = flat && integratedRail;
   const navBaseWidth = integratedRail ? 288 : 240;
+  const layerInset = compact || flat ? 0 : 8;
+  const toggleTop = compact || flat ? 8 : 0;
+  const toggleStart = flatOuterRail
+    ? 4
+    : (compact || flat ? 12 : 4) + windowShift;
   const navTitleInset = outerRail
     ? 16
-    : 44 + windowShift + (compact && integratedRail ? 8 : 0);
+    : (flat ? 52 : 44) +
+      windowShift +
+      (compact && !flat && integratedRail ? 8 : 0);
   const changeNavigation = (open: boolean) => {
     animating.current = true;
     if (navigationOpen === undefined) setIntent(open ? "open" : "closed");
@@ -129,13 +141,16 @@ export function Workspace({
     useCallback(
       (element: HTMLElement) => {
         const position = () => {
-          const railTotal = outerRail ? railWidth + 8 : 0;
+          const railTotal = outerRail ? railWidth + (flat ? 0 : 8) : 0;
           const next = element.clientWidth < 820 + (hasRail ? 56 : 0);
           const width = next
             ? Math.max(0, element.clientWidth - railTotal)
             : Math.max(
                 0,
-                Math.min(navBaseWidth, element.clientWidth - railTotal - 16),
+                Math.min(
+                  navBaseWidth,
+                  element.clientWidth - railTotal - (flat ? 0 : 16),
+                ),
               );
           element.style.setProperty("--aidos-navigation-width", `${width}px`);
           if (next === measured.current) return;
@@ -155,7 +170,7 @@ export function Workspace({
         observer.observe(element);
         return () => observer.disconnect();
       },
-      [hasRail, outerRail, railWidth, navBaseWidth],
+      [flat, hasRail, outerRail, railWidth, navBaseWidth],
     ),
   );
   const swipe = useSwipeDrawer({
@@ -378,10 +393,10 @@ export function Workspace({
             {
               position: "absolute",
               zIndex: 2,
-              inset: compact ? "0 auto 0" : "8px auto 8px",
-              insetInlineStart: compact ? 0 : 8,
+              inset: layerInset ? "8px auto 8px" : "0 auto 0",
+              insetInlineStart: layerInset,
               width: visible
-                ? `calc(${railWidth}px + var(--aidos-navigation-width, 240px))`
+                ? `calc(${railWidth}px + var(--aidos-navigation-width, ${navBaseWidth}px))`
                 : 48,
               maxWidth: "none",
               maxHeight: "none",
@@ -403,24 +418,40 @@ export function Workspace({
             },
           ])}
         >
-          {outerRail && (
+          {hasRail && (
             <BaseView
               data-aidos-workspace-rail
               jss={{
                 position: "absolute",
-                insetBlock: 0,
-                insetInlineStart: compact ? 8 : 0,
+                zIndex: 2,
+                insetBlockStart: slackRail
+                  ? 48
+                  : integratedRail
+                    ? compact || flat
+                      ? 56
+                      : 40
+                    : 0,
+                insetBlockEnd: 0,
+                insetInlineStart: compact && !flat && !integratedRail ? 8 : 0,
                 width: 48,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 pointerEvents: "auto",
-                backgroundColor: floating
-                  ? "var(--primary-background)"
-                  : undefined,
-                borderInlineEnd: floating
-                  ? "1px solid var(--divider)"
-                  : undefined,
+                backgroundColor: slackRail
+                  ? "var(--overlay-background)"
+                  : !integratedRail && (flat || floating)
+                    ? "var(--primary-background)"
+                    : undefined,
+                borderInlineEnd: slackRail
+                  ? undefined
+                  : integratedRail
+                    ? visible
+                      ? "1px solid color-mix(in srgb, var(--divider) 55%, transparent)"
+                      : undefined
+                    : flat || floating
+                      ? "1px solid var(--divider)"
+                      : undefined,
               }}
             >
               <BaseView
@@ -429,7 +460,13 @@ export function Workspace({
                   flex: 1,
                   minHeight: 0,
                   width: "100%",
-                  paddingTop: compact ? 56 : 48,
+                  paddingTop: slackRail
+                    ? 4
+                    : integratedRail
+                      ? 0
+                      : compact || flat
+                        ? 56
+                        : 40,
                   overflowY: "auto",
                   outline: "none",
                 }}
@@ -443,13 +480,14 @@ export function Workspace({
               data-aidos-workspace-floating-toggle={visible ? undefined : ""}
               jss={[
                 !visible &&
+                  !flatOuterRail &&
                   navigationToggleMaterial === "glass" &&
                   glass("thick"),
                 {
                   position: "absolute",
-                  zIndex: 1,
-                  top: compact ? 8 : 0,
-                  insetInlineStart: (compact ? 12 : 4) + windowShift,
+                  zIndex: 3,
+                  top: toggleTop,
+                  insetInlineStart: toggleStart,
                   width: 40,
                   height: 40,
                   borderRadius: 12,
@@ -486,18 +524,20 @@ export function Workspace({
                 navigationMaterial === "glass" &&
                   visible &&
                   !compact &&
+                  !flat &&
                   glass(),
                 {
                   position: "absolute",
+                  zIndex: 1,
                   insetBlock: 0,
                   insetInlineStart:
-                    compact && outerRail ? railWidth + 8 : railWidth,
+                    compact && outerRail && !flat ? railWidth + 8 : railWidth,
                   width: `var(--aidos-navigation-width, ${navBaseWidth}px)`,
                   display: "flex",
                   flexDirection: "column",
                   minHeight: 0,
                   overflow: "hidden",
-                  paddingInline: compact && !hasRail ? 8 : 0,
+                  paddingInline: compact && !hasRail && !flat ? 8 : 0,
                   pointerEvents: visible ? "auto" : "none",
                   opacity: visible ? 1 : 0,
                   visibility: visible ? "visible" : "hidden",
@@ -505,19 +545,26 @@ export function Workspace({
                   ":dir(rtl)": {
                     transform: visible ? "none" : "translateX(16px)",
                   },
-                  borderRadius: compact ? 0 : 12,
+                  borderRadius: compact || flat ? 0 : 12,
+                  borderInlineEnd:
+                    flat && !compact && !slackRail
+                      ? "1px solid var(--divider)"
+                      : undefined,
                   backgroundColor:
-                    navigationMaterial === "glass" && !compact
+                    navigationMaterial === "glass" && !compact && !flat
                       ? undefined
-                      : compact
+                      : slackRail
                         ? "var(--overlay-background)"
-                        : "var(--primary-background)",
+                        : compact && !flat
+                          ? "var(--overlay-background)"
+                          : "var(--primary-background)",
                   boxShadow:
-                    compact || navigationMaterial === "glass"
+                    compact || flat || navigationMaterial === "glass"
                       ? undefined
                       : "0 0 0 1px color-mix(in srgb, var(--divider) 85%, transparent), var(--shadow-md)",
                   "@media (forced-colors: active)": {
-                    border: compact ? undefined : "1px solid CanvasText",
+                    border:
+                      compact || flat ? undefined : "1px solid CanvasText",
                   },
                 },
               ]}
@@ -530,12 +577,15 @@ export function Workspace({
                 padding="medium"
                 jss={
                   {
-                    height: compact ? 56 : 40,
+                    height: slackRail ? 48 : compact || flat ? 56 : 40,
+                    paddingTop: slackRail ? 8 : undefined,
+                    paddingBottom: slackRail ? 0 : undefined,
                     backgroundColor: "transparent",
                     paddingInlineStart: navTitleInset,
-                    borderBottom: integratedRail
-                      ? "1px solid color-mix(in srgb, var(--divider) 55%, transparent)"
-                      : undefined,
+                    borderBottom:
+                      integratedRail && !slackRail
+                        ? "1px solid color-mix(in srgb, var(--divider) 55%, transparent)"
+                        : undefined,
                     ...(titleInset > 0 && { "-webkit-app-region": "drag" }),
                   } as Styles
                 }
@@ -544,40 +594,24 @@ export function Workspace({
                 <BaseView
                   jss={{
                     flex: 1,
-                    minHeight: 0,
                     minWidth: 0,
+                    minHeight: 0,
+                    marginInlineStart: 48,
                     display: "flex",
+                    flexDirection: "column",
+                    ...(slackRail && {
+                      paddingTop: 4,
+                      backgroundColor: "var(--primary-background)",
+                      borderStartStartRadius: 12,
+                      borderStartEndRadius: 12,
+                      borderTop: "1px solid var(--divider)",
+                      borderInlineStart: "1px solid var(--divider)",
+                      borderInlineEnd: "1px solid var(--divider)",
+                      overflow: "hidden",
+                    }),
                   }}
                 >
-                  <BaseView
-                    data-aidos-workspace-rail
-                    tabIndex={-1}
-                    jss={{
-                      width: 48,
-                      flexShrink: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      paddingTop: 8,
-                      overflowY: "auto",
-                      outline: "none",
-                      borderInlineEnd:
-                        "1px solid color-mix(in srgb, var(--divider) 55%, transparent)",
-                    }}
-                  >
-                    {render(rail)}
-                  </BaseView>
-                  <BaseView
-                    jss={{
-                      flex: 1,
-                      minWidth: 0,
-                      minHeight: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                  >
-                    {render(navigation)}
-                  </BaseView>
+                  {render(navigation)}
                 </BaseView>
               ) : (
                 render(navigation)
@@ -592,18 +626,26 @@ export function Workspace({
         style={
           {
             "--aidos-header-leading-inset":
-              hasNavigation && !docked ? "34px" : "0px",
+              hasNavigation && !docked && !flatOuterRail ? "34px" : "0px",
             "--aidos-rail-inset":
-              outerRail && !docked ? `${railWidth + 8}px` : "0px",
+              hasRail && !docked && !flatOuterRail
+                ? `${48 + (flat || (compact && integratedRail) ? 0 : 8)}px`
+                : "0px",
             "--aidos-window-leading-inset":
-              !docked && titleInset > 0 ? `${windowShift}px` : "0px",
+              !docked && titleInset > 0
+                ? `${Math.max(0, windowShift - (flatOuterRail ? railWidth : 0))}px`
+                : "0px",
             ...(titleInset > 0 && { "--aidos-titlebar-drag": "drag" }),
           } as React.CSSProperties
         }
         jss={{
           position: "absolute",
           inset: 0,
-          insetInlineStart: docked ? 8 + railWidth + navBaseWidth : 0,
+          insetInlineStart: docked
+            ? layerInset + railWidth + navBaseWidth
+            : flatOuterRail
+              ? railWidth
+              : 0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",

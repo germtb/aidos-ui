@@ -140,20 +140,20 @@ test("rail and titleBarInset avoid traffic lights and keep toggle stationary acr
     .first();
   const docHeadline = page.getByText("Document title", { exact: true });
 
-  // 1. Desktop docked: unified full-height card encloses traffic lights cleanly; title, rail, and toggle never overlap.
+  // 1. Desktop docked (flat default): flush at (0, 0) behind traffic lights; title, rail, and toggle never overlap.
   const dockedToggle = await toggle.boundingBox();
   const dockedTitle = await title.boundingBox();
   const dockedCard = await card.boundingBox();
   const dockedRail = await railItem.boundingBox();
   assert.equal(
     Math.round(dockedCard.x - wsBox.x),
-    8,
-    "unified navigation card starts at left inset behind traffic lights",
+    0,
+    "flat navigation panel sits flush at left edge",
   );
   assert.equal(
     Math.round(dockedCard.y - wsBox.y),
-    8,
-    "navigation card stays full height from top",
+    0,
+    "flat navigation panel spans top to bottom",
   );
   assert.equal(
     overlaps(trafficLights, dockedToggle),

@@ -1,10 +1,19 @@
 import { WorkspaceDemo } from "../examples/WorkspaceDemo";
+import { WorkspaceMatrixDemo } from "../examples/WorkspaceMatrixDemo";
 
 # Workspace
 
-The application shell: an optional **48px rail**, **240px left navigation**, main content area, and optional **right panel**—with stationary toggles (`0px` shift), `⌘B` / `⌘⇧B` keybindings, full-width mobile panels, and touch swipes.
+The application shell: an optional **48px rail**, **240px left navigation** (flush `"flat"` surface by default, or `"floating"` rounded card), main content area, and optional **right panel**—with stationary toggles (`0px` shift), `⌘B` / `⌘⇧B` keybindings, full-width mobile panels, and touch swipes.
 
 <WorkspaceDemo />
+
+---
+
+## Variant matrix
+
+Test every combination of `navigationVariant` (`"flat"` / `"floating"`), `rail`, `Tabs` (vs floating corner toggles only), `titleBarInset`, left panel open/closed, right `panel`, and desktop/compact widths:
+
+<WorkspaceMatrixDemo />
 
 ```tsx
 <Workspace
@@ -39,6 +48,7 @@ The application shell: an optional **48px rail**, **240px left navigation**, mai
 | ------------------------------------------- | -------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
 | `navigation`                                | `ReactNode \| (controls) => ReactNode` | -              | Left `240px` channel (docked ≥ `820px`, full-width drawer below)                               |
 | `navigationTitle`                           | `string`                               | `"Navigation"` | Heading and accessible name for navigation                                                     |
+| `navigationVariant`                         | `"flat" \| "floating"`                 | `"flat"`       | Flush full-height `--primary-background` panel (default) or inset rounded floating card        |
 | `navigationOpen` / `onNavigationOpenChange` | `boolean` / `(open) => void`           | Auto           | Controlled navigation visibility                                                               |
 | `navigationToggleMaterial`                  | `"none" \| "glass"`                    | `"none"`       | Floating glass pill for standalone collapsed toggle                                            |
 | `navigationMaterial`                        | `"solid" \| "glass"`                   | `"solid"`      | Channel surface material                                                                       |
@@ -47,7 +57,7 @@ The application shell: an optional **48px rail**, **240px left navigation**, mai
 | `panelTitle`                                | `string`                               | `"Details"`    | Right panel heading and accessible name                                                        |
 | `panelWidth` / `panelMinContentWidth`       | `number \| string` / `number`          | `320` / `560`  | Split sizing and takeover breakpoint                                                           |
 | `panelOpen` / `onPanelOpenChange`           | `boolean` / `(open) => void`           | Auto           | Controlled right panel visibility                                                              |
-| `titleBarInset`                             | `boolean \| number`                    | `false`        | Reserves macOS Electron traffic-light space (`84px` when `true`) + drag region                 |
+| `titleBarInset`                             | `boolean \| number`                    | `false`        | Reserves macOS Electron traffic-light space (`78px` when `true`) + drag region                 |
 | `children`                                  | `ReactNode \| (controls) => ReactNode` | Required       | Main working surface; receives `{ showNavigation, dismissNavigation, panelToggle, showPanel }` |
 
 ---

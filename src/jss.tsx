@@ -522,21 +522,21 @@ export const lightTheme: Theme = {
   ["--reorder-background"]: "rgb(232, 228, 217)",
   ["--nav-bar"]: "rgb(233, 229, 218)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(23, 109, 97, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(196, 152, 74, 0.06), transparent 62%), linear-gradient(145deg, rgba(251, 249, 243, 0.96), rgba(235, 238, 231, 0.92))",
-  /* Effects — ceramic verdigris */
+    "radial-gradient(120% 90% at 0% 10%, rgba(24, 95, 168, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(196, 152, 74, 0.06), transparent 62%), linear-gradient(145deg, rgba(251, 249, 243, 0.96), rgba(233, 237, 242, 0.92))",
+  /* Effects — Batlló ceramic cobalt */
   ["--warning"]: "rgb(154, 93, 12)",
-  ["--highlight"]: "rgb(23, 109, 97)",
+  ["--highlight"]: "rgb(24, 95, 168)",
   ["--outline"]: "color-mix(in srgb, var(--highlight) 50%, transparent)",
   ["--composer-outline"]:
     "color-mix(in srgb, var(--strong-divider) 60%, var(--divider))",
-  ["--light-highlight"]: "rgb(198, 226, 218)",
-  ["--light-highlight-hovered"]: "rgb(183, 217, 207)",
-  ["--light-highlight-pressed"]: "rgb(168, 207, 196)",
+  ["--light-highlight"]: "rgb(206, 223, 242)",
+  ["--light-highlight-hovered"]: "rgb(191, 213, 238)",
+  ["--light-highlight-pressed"]: "rgb(176, 202, 233)",
   /* Text — forged iron */
   ["--primary-text"]: "rgb(25, 29, 26)",
   ["--secondary-text"]: "rgb(88, 97, 91)",
   ["--subtle-text"]: "rgb(148, 156, 150)",
-  ["--highlight-text"]: "rgb(15, 82, 73)",
+  ["--highlight-text"]: "rgb(19, 80, 145)",
   ["--positive-text"]: "rgb(34, 117, 65)",
   ["--negative-text"]: "rgb(194, 59, 43)",
   ["--light-text"]: "rgb(255, 255, 255)",
@@ -551,7 +551,7 @@ export const lightTheme: Theme = {
   ["--font-mono"]:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
-  ["--background-button-primary"]: "rgb(23, 109, 97)",
+  ["--background-button-primary"]: "rgb(24, 95, 168)",
   ["--background-button-secondary"]: "rgb(252, 251, 247)",
   ["--background-button-negative"]: "rgb(194, 59, 43)",
   ["--background-button-inverse"]: "rgb(25, 29, 26)",
@@ -582,36 +582,36 @@ export const lightTheme: Theme = {
 };
 
 export const darkTheme: Theme = {
-  /* Background — pure neutral obsidian/graphite (zero green or brown cast) */
-  ["--overlay-background"]: "rgb(28, 28, 28)",
-  ["--primary-background"]: "rgb(20, 20, 20)",
-  ["--secondary-background"]: "rgb(37, 37, 37)",
-  ["--divider"]: "rgb(52, 52, 52)",
-  ["--strong-divider"]: "rgb(112, 112, 112)",
-  ["--pressed-background"]: "rgb(56, 56, 56)",
-  ["--hovered-background"]: "rgb(40, 40, 40)",
-  ["--selected-background"]: "rgb(48, 48, 48)",
-  ["--reorder-background"]: "rgb(46, 46, 46)",
-  ["--nav-bar"]: "rgb(17, 17, 17)",
+  /* Background — whisper-cool graphite (Linear / Cursor ladder) */
+  ["--overlay-background"]: "rgb(28, 30, 34)",
+  ["--primary-background"]: "rgb(22, 23, 26)",
+  ["--secondary-background"]: "rgb(36, 39, 44)",
+  ["--divider"]: "rgb(49, 53, 61)",
+  ["--strong-divider"]: "rgb(108, 114, 126)",
+  ["--pressed-background"]: "rgb(53, 57, 65)",
+  ["--hovered-background"]: "rgb(39, 42, 48)",
+  ["--selected-background"]: "rgb(46, 50, 58)",
+  ["--reorder-background"]: "rgb(44, 48, 55)",
+  ["--nav-bar"]: "rgb(19, 20, 23)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(75, 178, 164, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(255, 255, 255, 0.03), transparent 62%), linear-gradient(145deg, rgba(32, 32, 32, 0.96), rgba(20, 20, 20, 0.94))",
-  /* Effects — clean ceramic verdigris */
+    "radial-gradient(120% 90% at 0% 10%, rgba(88, 162, 230, 0.065), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(160, 175, 200, 0.035), transparent 62%), linear-gradient(145deg, rgba(32, 34, 39, 0.96), rgba(22, 23, 26, 0.94))",
+  /* Effects — Batlló ceramic cobalt */
   ["--warning"]: "rgb(232, 175, 79)",
-  ["--highlight"]: "rgb(64, 172, 158)",
+  ["--highlight"]: "rgb(88, 162, 230)",
   ["--outline"]: "color-mix(in srgb, var(--highlight) 55%, transparent)",
   ["--composer-outline"]: "var(--strong-divider)",
-  ["--light-highlight"]: "rgb(32, 46, 44)",
-  ["--light-highlight-hovered"]: "rgb(38, 56, 53)",
-  ["--light-highlight-pressed"]: "rgb(44, 65, 62)",
-  /* Text — clean neutral ink */
-  ["--primary-text"]: "rgb(242, 242, 242)",
-  ["--secondary-text"]: "rgb(166, 166, 166)",
-  ["--subtle-text"]: "rgb(112, 112, 112)",
-  ["--highlight-text"]: "rgb(98, 202, 186)",
+  ["--light-highlight"]: "rgb(32, 46, 62)",
+  ["--light-highlight-hovered"]: "rgb(38, 55, 75)",
+  ["--light-highlight-pressed"]: "rgb(45, 66, 90)",
+  /* Text — crisp graphite ink */
+  ["--primary-text"]: "rgb(241, 243, 246)",
+  ["--secondary-text"]: "rgb(163, 169, 179)",
+  ["--subtle-text"]: "rgb(110, 116, 126)",
+  ["--highlight-text"]: "rgb(118, 182, 242)",
   ["--positive-text"]: "rgb(88, 198, 126)",
   ["--negative-text"]: "rgb(238, 108, 96)",
   ["--light-text"]: "rgb(255, 255, 255)",
-  ["--inverse-text"]: "rgb(20, 20, 20)",
+  ["--inverse-text"]: "rgb(22, 23, 26)",
   ["--font-xsmall"]: "10px",
   ["--font-small"]: "12px",
   ["--font-medium"]: "14px",
@@ -622,11 +622,11 @@ export const darkTheme: Theme = {
   ["--font-mono"]:
     'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
-  ["--background-button-primary"]: "rgb(29, 122, 108)",
-  ["--background-button-secondary"]: "rgb(37, 37, 37)",
+  ["--background-button-primary"]: "rgb(32, 108, 186)",
+  ["--background-button-secondary"]: "rgb(36, 39, 44)",
   ["--background-button-negative"]: "rgb(212, 78, 62)",
-  ["--background-button-inverse"]: "rgb(242, 242, 242)",
-  ["--background-button-disabled"]: "rgb(46, 46, 46)",
+  ["--background-button-inverse"]: "rgb(241, 243, 246)",
+  ["--background-button-disabled"]: "rgb(45, 48, 54)",
   /* Spacing */
   ["--spacing-xs"]: "2px",
   ["--spacing-s"]: "4px",
