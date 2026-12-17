@@ -4,7 +4,7 @@ import { AvatarShowcaseDemo } from "../examples/ControlsDemo";
 
 # Avatar
 
-Represents a person or entity with an image or a deterministic pastel fallback derived from `name`. Pair with `AvatarStack` for overlapping groups and wrap in `BaseButton` / `BaseLink` when interactive.
+Represents a person or entity with an image or a deterministic mineral-ring fallback derived from `name`. Pair with `AvatarStack` for overlapping facepiles and wrap in `BaseButton` / `BaseLink` when interactive.
 
 <AvatarShowcaseDemo />
 
@@ -40,5 +40,13 @@ Represents a person or entity with an image or a deterministic pastel fallback d
 | `size`  | `"small" \| "medium" \| "large"` | `"medium"` | Avatar diameter                                    |
 | `badge` | `ReactNode`                      | -          | Status indicator pinned to the bottom-right edge   |
 | `jss`   | `JSS`                            | -          | Root style overrides                               |
+
+### AvatarStack Props
+
+| Prop      | Type        | Default  | Description                                       |
+| --------- | ----------- | -------- | ------------------------------------------------- |
+| `children`| `ReactNode` | Required | `<Avatar />` items rendered as an overlapping row |
+| `overlap` | `number`    | `8`      | Negative inline overlap in pixels between avatars |
+| `jss`     | `JSS`       | -        | Root style overrides                              |
 
 Do not rely on badge color alone to communicate status; pair with adjacent text or an accessible label on the surrounding control.

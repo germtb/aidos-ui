@@ -41,25 +41,21 @@ function getInitial(name: string): string | null {
   return Array.from(character.toLocaleUpperCase())[0] ?? null;
 }
 
-const avatarPalettes = [
-  ["#eed1cf", "#baa1cf"],
-  ["#efd5bd", "#9ebbd2"],
-  ["#e6d9b9", "#c4a0b6"],
-  ["#ceddc5", "#a7abd1"],
-  ["#c6ded8", "#d6aaa9"],
-  ["#c9dbea", "#d8ae8c"],
-  ["#d0d2ea", "#a8c09d"],
-  ["#ddcde9", "#c8b887"],
-  ["#e6ccdc", "#97bdb4"],
+const avatarRings = [
+  cssVar("--highlight"),
+  "light-dark(rgb(29, 116, 104), rgb(82, 186, 167))",
+  "light-dark(rgb(181, 77, 43), rgb(220, 130, 99))",
+  "light-dark(rgb(166, 109, 20), rgb(217, 164, 78))",
+  "light-dark(rgb(110, 78, 145), rgb(167, 134, 204))",
+  "light-dark(rgb(47, 122, 75), rgb(99, 184, 129))",
+  "light-dark(rgb(89, 99, 112), rgb(139, 149, 165))",
 ] as const;
 
-const avatarTextColor = "rgb(42, 45, 52)";
+const avatarCoreBackground = `light-dark(color-mix(in srgb, ${cssVar("--overlay-background")} 55%, ${cssVar("--primary-background")}), ${cssVar("--secondary-background")})`;
 
-function getGradient(name: string): string {
+function getRingColor(name: string): string {
   const seed = hash(normalizeName(name).toLocaleLowerCase());
-  const palette = avatarPalettes[seed % avatarPalettes.length];
-
-  return `radial-gradient(circle at 24% 20%, ${palette[0]} 0%, transparent 68%), radial-gradient(circle at 82% 80%, ${palette[1]} 0%, transparent 72%), linear-gradient(145deg, #e5e1e6, #c9c5ce)`;
+  return avatarRings[seed % avatarRings.length];
 }
 
 export const Avatar = React.forwardRef(function Avatar(
@@ -100,25 +96,29 @@ export const Avatar = React.forwardRef(function Avatar(
           justifyContent: "center",
           overflow: "hidden",
           borderRadius: "50%",
-          background: getGradient(name),
-          color: avatarTextColor,
+          backgroundColor: avatarCoreBackground,
+          boxShadow: showImage
+            ? undefined
+            : `inset 0 0 0 1.5px ${getRingColor(name)}`,
+          color: cssVar("--primary-text"),
           userSelect: "none",
+          "@media (forced-colors: active)": {
+            outline: "1px solid CanvasText",
+          },
         }}
       >
         {initial == null ? (
-          <Icon
-            icon="user"
-            size={textSizes[size]}
-            color="light"
-            jss={{ color: avatarTextColor }}
-          />
+          <Icon icon="user" size={textSizes[size]} color="primary" />
         ) : (
           <Span
             size={textSizes[size]}
-            color="light"
+            color="primary"
             bold
             aria-hidden="true"
-            jss={{ color: avatarTextColor, lineHeight: 1 }}
+            jss={{
+              lineHeight: 1,
+              ...(size === "small" ? { fontSize: 11 } : undefined),
+            }}
           >
             {initial}
           </Span>

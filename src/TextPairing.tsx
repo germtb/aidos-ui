@@ -46,7 +46,7 @@ export function TextPairing({
   bodyEllipsis = false,
   addOn,
   addOnPosition = "start",
-  gap = "medium",
+  gap = body ? "large" : "medium",
   align = "stretch",
   grow,
   shrink,

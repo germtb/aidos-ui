@@ -103,10 +103,7 @@ function getSharedStyleSheet(): CSSStyleSheet | null {
     try {
       for (const rule of Array.from(sharedStyleSheet.cssRules)) {
         const match = rule.cssText.match(/\.(x[0-9a-v]+(?:_\d+)?)/);
-        if (match) {
-          hydratedSelectors.add(match[1]);
-          usedSelectors.add(match[1]);
-        }
+        if (match) hydratedSelectors.add(match[1]);
       }
     } catch {
       /* ignore inaccessible stylesheet rules */

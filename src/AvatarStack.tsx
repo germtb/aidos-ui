@@ -2,7 +2,7 @@ import React, { Children, ReactNode } from "react";
 
 import { BaseView } from "./BaseView";
 import { Row, RowProps } from "./Row";
-import { JSS } from "./jss";
+import { JSS, cssVar } from "./jss";
 
 export interface AvatarStackProps extends Omit<RowProps, "children" | "gap"> {
   children: ReactNode;
@@ -38,7 +38,9 @@ export const AvatarStack = React.forwardRef(function AvatarStack(
             position: "relative",
             zIndex: items.length - index,
             display: "inline-flex",
-            marginLeft: index === 0 ? 0 : -overlap,
+            borderRadius: "50%",
+            boxShadow: `0 0 0 2px ${cssVar("--overlay-background")}`,
+            marginInlineStart: index === 0 ? 0 : -overlap,
           }}
         >
           {child}

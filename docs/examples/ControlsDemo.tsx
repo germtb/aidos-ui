@@ -480,7 +480,7 @@ export function TabBarShowcaseDemo() {
 }
 
 const sampleAvatarDataUri =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234c8bf5'/%3E%3Cstop offset='100%25' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23fff' fill-opacity='.9'/%3E%3Cpath d='M14 58c2-11 10-16 18-16s16 5 18 16' fill='%23fff' fill-opacity='.9'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23184c85'/%3E%3Cstop offset='100%25' stop-color='%232e6fa8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='url(%23sky)'/%3E%3Ccircle cx='44' cy='21' r='9' fill='%23df7e52'/%3E%3Cpath d='M0 44Q20 27 40 39T64 35V64H0Z' fill='%231d6f63'/%3E%3Cpath d='M0 52Q24 40 46 50T64 48V64H0Z' fill='%23e8e0cf'/%3E%3C/svg%3E";
 
 export function AvatarShowcaseDemo() {
   const toast = useToast();

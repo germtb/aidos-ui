@@ -1,6 +1,7 @@
 import { Avatar } from "../../src/Avatar";
 import { Badge } from "../../src/Badge";
 import { Column } from "../../src/Column";
+import { Divider } from "../../src/Divider";
 import { Icon } from "../../src/Icon";
 import { TextPairing } from "../../src/TextPairing";
 
@@ -22,6 +23,14 @@ Stacks a headline with optional body copy, `headlineAddOn`, and leading/trailing
     addOn={<Avatar name="Maya Chen" />}
   />
   <TextPairing
+    headline="Iris Okafor"
+    headlineBold
+    body="Product Designer · Desktop Shell"
+    bodySize="small"
+    addOn={<Avatar name="Iris Okafor" />}
+  />
+  <Divider />
+  <TextPairing
     headline="Notifications"
     headlineBold
     body="Configure mentions, digest cadence, and desktop alerts"
@@ -30,6 +39,7 @@ Stacks a headline with optional body copy, `headlineAddOn`, and leading/trailing
   />
   <TextPairing
     headline="Preferences"
+    headlineBold
     body="Keyboard shortcuts and appearance"
     bodySize="small"
     addOn={<Icon icon="settings" color="secondary" size="large" />}
@@ -70,5 +80,5 @@ Stacks a headline with optional body copy, `headlineAddOn`, and leading/trailing
 | `addOn`           | `ReactNode`          | -             | Leading or trailing icon/avatar/badge |
 | `addOnPosition`   | `"start"` \| `"end"` | `"start"`     | Add-on side                           |
 | `align`           | `Align`              | `"center"`    | Cross-axis alignment                  |
-| `gap`             | `Gap`                | `"medium"`    | Space between add-on and text         |
+| `gap`             | `Gap`                | `"large"` / `"medium"` | Space between add-on and text (`"large"` with `body`) |
 | `grow` / `shrink` | `boolean`            | `false`       | Flex sizing inside `Row`/`Toolbar`    |
