@@ -1,4 +1,4 @@
-import { useCallback, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { useRefEffect } from "./useRefEffect";
 
 function canScrollHorizontally(
@@ -44,6 +44,11 @@ export function useSwipeDrawer({
   panel: RefObject<HTMLElement | null>;
   onSwipeCommit?: (from: string) => void;
 }) {
+  // Changing a handler must not detach the shared layout ref or interrupt a swipe.
+  const handlers = useRef({ onOpenChange, onSwipeCommit });
+  useLayoutEffect(() => {
+    handlers.current = { onOpenChange, onSwipeCommit };
+  }, [onOpenChange, onSwipeCommit]);
   return useRefEffect(
     useCallback(
       (root: HTMLElement) => {
@@ -142,6 +147,7 @@ export function useSwipeDrawer({
           const el = panel.current;
           if (!el) return;
 
+          const { onOpenChange, onSwipeCommit } = handlers.current;
           const dx = lastX - startX;
           const dir = open ? -sign : sign;
           const travel = Math.max(0, Math.min(width, dx * dir));
@@ -193,7 +199,7 @@ export function useSwipeDrawer({
           root.removeEventListener("touchcancel", touchcancel);
         };
       },
-      [enabled, live, side, open, onOpenChange, panel, onSwipeCommit],
+      [enabled, live, side, open, panel],
     ),
   );
 }
