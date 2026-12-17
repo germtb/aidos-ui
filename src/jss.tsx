@@ -13,43 +13,104 @@ export type Styles = CSS.Properties<
 export type JSS =
   Styles | null | false | undefined | { [key: string]: Styles } | Array<JSS>;
 
+const spacingCache = new Map<string, [string, string | number][]>();
+
 // Split CSS shorthand values without splitting spaces inside calc(), var(), or quotes.
 function spacingEntries(
   key: string,
   value: string | number,
 ): [string, string | number][] {
-  const values: string[] = [];
-  let token = "";
-  let depth = 0;
-  let quote = "";
-  for (const char of String(value)) {
-    if (quote) {
-      if (char === quote && !token.endsWith("\\")) quote = "";
-    } else if (char === '"' || char === "'") quote = char;
-    else if (char === "(") depth++;
-    else if (char === ")") depth--;
-    if (/\s/.test(char) && depth === 0 && !quote) {
+  const cacheKey = `${key}\0${value}`;
+  const hit = spacingCache.get(cacheKey);
+  if (hit !== undefined) return hit;
+
+  let entries: [string, string | number][];
+  if (typeof value === "number") {
+    entries = [
+      [`${key}Top`, value],
+      [`${key}Right`, value],
+      [`${key}Bottom`, value],
+      [`${key}Left`, value],
+    ];
+  } else {
+    const str = value.trim();
+    if (
+      str.indexOf(" ") === -1 &&
+      str.indexOf("\t") === -1 &&
+      str.indexOf("\n") === -1
+    ) {
+      entries = [
+        [`${key}Top`, str],
+        [`${key}Right`, str],
+        [`${key}Bottom`, str],
+        [`${key}Left`, str],
+      ];
+    } else {
+      const values: string[] = [];
+      let token = "";
+      let depth = 0;
+      let quote = "";
+      for (let i = 0; i < str.length; i++) {
+        const char = str[i];
+        if (quote) {
+          if (char === quote && str[i - 1] !== "\\") quote = "";
+        } else if (char === '"' || char === "'") quote = char;
+        else if (char === "(") depth++;
+        else if (char === ")") depth--;
+        if (
+          (char === " " || char === "\t" || char === "\n") &&
+          depth === 0 &&
+          !quote
+        ) {
+          if (token) values.push(token);
+          token = "";
+        } else token += char;
+      }
       if (token) values.push(token);
-      token = "";
-    } else token += char;
+      if (values.length < 1 || values.length > 4) {
+        entries = [[key, value]];
+      } else {
+        const [top, right = top, bottom = top, left = right] = values;
+        entries = [
+          [`${key}Top`, top],
+          [`${key}Right`, right],
+          [`${key}Bottom`, bottom],
+          [`${key}Left`, left],
+        ];
+      }
+    }
   }
-  if (token) values.push(token);
-  if (values.length < 1 || values.length > 4) return [[key, value]];
-  const [top, right = top, bottom = top, left = right] = values;
-  return [
-    [`${key}Top`, top],
-    [`${key}Right`, right],
-    [`${key}Bottom`, bottom],
-    [`${key}Left`, left],
-  ];
+
+  if (spacingCache.size < 2000) spacingCache.set(cacheKey, entries);
+  return entries;
 }
 
-const rawHashMap = new Map<string, { selector: string; key: string }>();
+const ruleCache = new Map<string, string>();
+const usedSelectors = new Set<string>();
+const hydratedSelectors = new Set<string>();
 
 let sharedStyleSheet: CSSStyleSheet | null = null;
 
 function getSharedStyleSheet(): CSSStyleSheet | null {
   if (sharedStyleSheet && sharedStyleSheet.ownerNode?.isConnected) {
+    return sharedStyleSheet;
+  }
+  const existing = document.head.querySelector<HTMLStyleElement>(
+    'style[data-aidos-jss="true"]',
+  );
+  if (existing?.sheet) {
+    sharedStyleSheet = existing.sheet;
+    try {
+      for (const rule of Array.from(sharedStyleSheet.cssRules)) {
+        const match = rule.cssText.match(/\.(x[0-9a-v]+(?:_\d+)?)/);
+        if (match) {
+          hydratedSelectors.add(match[1]);
+          usedSelectors.add(match[1]);
+        }
+      }
+    } catch {
+      /* ignore inaccessible stylesheet rules */
+    }
     return sharedStyleSheet;
   }
   const style = document.createElement("style");
@@ -59,11 +120,12 @@ function getSharedStyleSheet(): CSSStyleSheet | null {
   return sharedStyleSheet;
 }
 
-function createStyleNode(content: string) {
+function createStyleNode(content: string, selector: string) {
   if (isServer()) {
     serverStyles.push(content);
   } else {
     const sheet = getSharedStyleSheet();
+    if (hydratedSelectors.has(selector)) return;
     if (sheet) {
       try {
         sheet.insertRule(content, sheet.cssRules.length);
@@ -149,134 +211,200 @@ const pixelStyles = new Set([
   "text-indent",
 ]);
 
-const toPixelValue = (key: string, value): string => {
-  const stringValue = value.toString();
-  const unitlessNumber = /^-?(?:\d+|\d*\.\d+)$/.test(stringValue.trim());
+const unitlessRe = /^-?(?:\d+|\d*\.\d+)$/;
+const camelRe = /[A-Z]/g;
+const kebabCache = new Map<string, string>();
 
-  return pixelStyles.has(key) && unitlessNumber
+const toKebab = (key: string): string => {
+  if (key.startsWith("--")) return key;
+  let cached = kebabCache.get(key);
+  if (cached === undefined) {
+    cached = key.replace(camelRe, (m) => "-" + m.toLowerCase());
+    kebabCache.set(key, cached);
+  }
+  return cached;
+};
+
+const toPixelValue = (cssProp: string, value: string | number): string => {
+  if (typeof value === "number") {
+    return pixelStyles.has(cssProp) ? `${value}px` : String(value);
+  }
+  const stringValue = String(value);
+  return pixelStyles.has(cssProp) && unitlessRe.test(stringValue.trim())
     ? `${stringValue}px`
     : stringValue;
 };
 
-const getCSS = (key: string, value): [string, string] => {
-  const cssProp = key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
-  const cssValue = toPixelValue(cssProp, value);
-  return [cssProp, cssValue];
+const getCSS = (key: string, value: string | number): [string, string] => {
+  const cssProp = toKebab(key);
+  return [cssProp, toPixelValue(cssProp, value)];
 };
 
-const flattenJSS = (jss: JSS): Styles => {
-  if (!jss) {
-    return {};
-  } else if (Array.isArray(jss)) {
-    const result: Styles = {};
-    for (const item of jss) {
-      const styles = flattenJSS(item);
-      for (const [key, value] of Object.entries(styles)) {
-        const current = result[key];
-        delete result[key];
-        if (
-          typeof current === "object" &&
-          current != null &&
-          typeof value === "object" &&
-          value != null
-        ) {
-          result[key] = flattenJSS([current, value]);
-        } else {
-          result[key] = value;
-        }
-      }
+const mergeJSS = (target: Styles, jss: JSS): void => {
+  if (!jss) return;
+  if (Array.isArray(jss)) {
+    for (let i = 0; i < jss.length; i++) {
+      mergeJSS(target, jss[i]);
     }
-    return result;
-  } else {
-    const result: Styles = {};
-    for (const [key, value] of Object.entries(jss)) {
-      if (value == null) continue;
-      const entries =
-        key === "padding" || key === "margin"
-          ? spacingEntries(key, value)
-          : [[key, typeof value === "object" ? flattenJSS(value) : value]];
-      for (const [property, entry] of entries) {
-        delete result[property];
-        result[property] = entry;
-      }
-    }
-    return result;
+    return;
   }
+  for (const key in jss) {
+    const value = jss[key];
+    if (value == null) continue;
+    if (key === "padding" || key === "margin") {
+      const entries = spacingEntries(key, value as string | number);
+      for (let i = 0; i < entries.length; i++) {
+        const [prop, entry] = entries[i];
+        if (prop in target) delete target[prop];
+        target[prop] = entry;
+      }
+    } else if (typeof value === "object") {
+      const current = target[key];
+      if (typeof current === "object" && current != null) {
+        mergeJSS(current as Styles, value as JSS);
+      } else {
+        const nested: Styles = {};
+        mergeJSS(nested, value as JSS);
+        if (key in target) delete target[key];
+        target[key] = nested;
+      }
+    } else {
+      if (key in target) delete target[key];
+      target[key] = value;
+    }
+  }
+};
+
+// Shorthand-prone property families grouped together only when an element sets >1 key in a family.
+const familyOf = (key: string): string | null => {
+  const c = key.charCodeAt(0);
+  if (c === 112 /* p */) {
+    return key === "padding" || key.startsWith("padding") ? "p" : null;
+  }
+  if (c === 109 /* m */) {
+    return key === "margin" || key.startsWith("margin") ? "m" : null;
+  }
+  if (c === 98 /* b */) {
+    if (key === "background" || key.startsWith("background")) return "bg";
+    if (key === "border" || key.startsWith("border")) return "bd";
+    return null;
+  }
+  if (c === 105 /* i */) {
+    return key === "inset" || key.startsWith("inset") ? "in" : null;
+  }
+  if (key === "top" || key === "right" || key === "bottom" || key === "left") {
+    return "in";
+  }
+  return null;
+};
+
+const collectRules = (selector: string, obj: Styles, out: string[]): void => {
+  let decls = "";
+  const nested: [string, Styles][] = [];
+  for (const key in obj) {
+    const val = obj[key];
+    if (val == null) continue;
+    if (typeof val === "object") {
+      nested.push([key, val as Styles]);
+    } else {
+      const [cssProp, cssValue] = getCSS(key, val);
+      decls += `${cssProp}: ${cssValue}; `;
+    }
+  }
+  if (decls) out.push(`${selector} { ${decls}}`);
+  for (let i = 0; i < nested.length; i++) {
+    collectRules(`${selector}${nested[i][0]}`, nested[i][1], out);
+  }
+};
+
+const serializeStyles = (obj: Styles): string => {
+  let out = "{";
+  for (const k in obj) {
+    const v = obj[k];
+    if (v == null) continue;
+    out +=
+      typeof v === "object"
+        ? `${k}:${serializeStyles(v as Styles)};`
+        : `${k}:${typeof v === "number" ? "n" : "s"}${v};`;
+  }
+  return out + "}";
+};
+
+const emitRule = (key: string, value: unknown): string => {
+  const isMedia = key.charCodeAt(0) === 64; /* @ */
+  const inputKey =
+    typeof value === "object"
+      ? (isMedia ? "specific:" : "") + key + serializeStyles(value as Styles)
+      : `${key}\0${typeof value === "number" ? "n" : "s"}${value}`;
+
+  const cached = ruleCache.get(inputKey);
+  if (cached !== undefined) return cached;
+
+  let selector = `x${hash(inputKey).toString(32)}`;
+  if (usedSelectors.has(selector)) {
+    let suffix = 1;
+    while (usedSelectors.has(`${selector}_${suffix}`)) suffix++;
+    selector = `${selector}_${suffix}`;
+  }
+  usedSelectors.add(selector);
+  ruleCache.set(inputKey, selector);
+
+  if (typeof value === "number" || typeof value === "string") {
+    const [cssProp, cssValue] = getCSS(key, value);
+    createStyleNode(`.${selector} { ${cssProp}: ${cssValue}; }`, selector);
+  } else if (typeof value === "object" && value != null) {
+    const rules: string[] = [];
+    if (isMedia) {
+      collectRules(`.${selector}.${selector}`, value as Styles, rules);
+      if (rules.length)
+        createStyleNode(`${key} { ${rules.join(" ")} }`, selector);
+    } else {
+      collectRules(`.${selector}${key}`, value as Styles, rules);
+      for (let i = 0; i < rules.length; i++)
+        createStyleNode(rules[i], selector);
+    }
+  }
+  return selector;
 };
 
 export const toClassnames = (jss: JSS, componentName?: string): string => {
-  jss = flattenJSS(jss);
+  const flat: Styles = {};
+  mergeJSS(flat, jss);
 
-  // Keep overlapping shorthands and longhands in one rule, independent of render order.
-  const layout: Styles = {};
-  const stylesStack = Object.entries(jss).filter(([key, value]) => {
-    if (
-      !/^((padding|margin|border|inset|background)([A-Z-]|$)|(top|right|bottom|left)$)/.test(
-        key,
-      )
-    )
-      return true;
-    layout[key] = value;
-    return false;
-  });
-  if (Object.keys(layout).length) stylesStack.push(["", layout]);
-  const classNames: string[] = [];
-
-  if (componentName) {
-    classNames.push(componentName);
+  // Detect shorthand-prone families with >1 property so their declaration order stays atomic-safe.
+  let familyCounts: Record<string, number> | null = null;
+  for (const key in flat) {
+    const fam = familyOf(key);
+    if (fam !== null) {
+      if (familyCounts === null) familyCounts = {};
+      familyCounts[fam] = (familyCounts[fam] ?? 0) + 1;
+    }
   }
 
-  while (stylesStack.length) {
-    const [key, value] = stylesStack.pop();
+  let out = componentName ?? "";
+  let layout: Styles | null = null;
 
-    const inputKey =
-      (key.startsWith("@media") ? "specific:" : "") +
-      key +
-      JSON.stringify(value);
-    const rawHash = hash(inputKey).toString(32);
-    const cached = rawHashMap.get(rawHash);
-
-    if (cached != null) {
-      if (cached.key !== inputKey) {
-        console.warn(
-          `[jss] Hash collision detected: "${inputKey}" collides with "${cached.key}"`,
-        );
-      }
-      classNames.push(cached.selector);
+  for (const key in flat) {
+    const value = flat[key];
+    const fam = familyCounts !== null ? familyOf(key) : null;
+    if (fam !== null && familyCounts![fam] > 1) {
+      if (layout === null) layout = {};
+      layout[key] = value;
       continue;
     }
-
-    const selector = `x${rawHash}`;
-    rawHashMap.set(rawHash, { selector, key: inputKey });
-    classNames.push(selector);
-
-    if (typeof value === "number" || typeof value === "string") {
-      const [cssProp, cssValue] = getCSS(key, value);
-      createStyleNode(`.${selector} { ${cssProp}: ${cssValue}; }`);
-    } else if (typeof value === "object" && key.startsWith("@media")) {
-      const media = key;
-      const cssValue = Object.entries(value)
-        .map(([key, value]) => {
-          const [cssProp, cssValue] = getCSS(key, value);
-          return `${cssProp}: ${cssValue}; `;
-        })
-        .join(" ");
-      createStyleNode(`${media} { .${selector}.${selector} { ${cssValue} } }`);
-    } else if (typeof value === "object" && value != null) {
-      const cssValue = Object.entries(value)
-        .map(([key, value]) => {
-          const [cssProp, cssValue] = getCSS(key, value);
-          return `${cssProp}: ${cssValue}; `;
-        })
-        .join(" ");
-      createStyleNode(`.${selector}${key} { ${cssValue} }`);
-    }
+    const cls = emitRule(key, value);
+    out = out ? `${out} ${cls}` : cls;
   }
 
-  return classNames.join(" ");
+  if (layout !== null) {
+    const cls = emitRule("", layout);
+    out = out ? `${out} ${cls}` : cls;
+  }
+
+  return out;
 };
 
-const serverStyles = [];
+const serverStyles: string[] = [];
 
 export function JSSProvider({
   themes,
@@ -299,14 +427,10 @@ export function JSSProvider({
 }
 
 export function JSServerStyles() {
-  const [styles] = useState(() => serverStyles);
+  const [styles] = useState(() => serverStyles.join("\n"));
 
   return (
-    <>
-      {styles.map((style, i) => (
-        <style key={i} dangerouslySetInnerHTML={{ __html: style }} />
-      ))}
-    </>
+    <style data-aidos-jss="true" dangerouslySetInnerHTML={{ __html: styles }} />
   );
 }
 

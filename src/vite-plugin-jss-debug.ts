@@ -1,17 +1,91 @@
 import path from "node:path";
 
+function injectComponentNames(source: string, name: string): string {
+  const needle = "toClassnames(";
+  let result = "";
+  let i = 0;
+
+  while (i < source.length) {
+    const idx = source.indexOf(needle, i);
+    if (idx === -1) {
+      result += source.slice(i);
+      break;
+    }
+
+    const prev = idx > 0 ? source[idx - 1] : "";
+    const before = source.slice(Math.max(0, idx - 12), idx);
+    if (/[A-Za-z0-9_$]/.test(prev) || /\bfunction\s+$/.test(before)) {
+      result += source.slice(i, idx + needle.length);
+      i = idx + needle.length;
+      continue;
+    }
+
+    result += source.slice(i, idx + needle.length);
+    i = idx + needle.length;
+
+    let depth = 1;
+    let j = i;
+    let quote = "";
+    let topLevelCommas = 0;
+    while (j < source.length && depth > 0) {
+      const ch = source[j];
+      const next = source[j + 1];
+      if (quote) {
+        if (ch === "\\" && j + 1 < source.length) {
+          j += 2;
+          continue;
+        }
+        if (ch === quote) quote = "";
+        j++;
+        continue;
+      }
+      if (ch === "/" && next === "/") {
+        j += 2;
+        while (j < source.length && source[j] !== "\n") j++;
+        continue;
+      }
+      if (ch === "/" && next === "*") {
+        j += 2;
+        while (
+          j < source.length &&
+          !(source[j] === "*" && source[j + 1] === "/")
+        )
+          j++;
+        j += 2;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+        j++;
+        continue;
+      }
+      if (ch === "(" || ch === "[" || ch === "{") depth++;
+      else if (ch === ")" || ch === "]" || ch === "}") depth--;
+      else if (ch === "," && depth === 1) topLevelCommas++;
+      if (depth > 0) j++;
+    }
+
+    const rawArgs = source.slice(i, j);
+    const trimmed = rawArgs.replace(/,\s*$/, "");
+    const hadTrailingComma = trimmed.length !== rawArgs.length;
+    const effectiveCommas = hadTrailingComma
+      ? topLevelCommas - 1
+      : topLevelCommas;
+    if (effectiveCommas >= 1 || !trimmed.trim()) {
+      result += rawArgs;
+    } else {
+      result += `${trimmed}, ${name}`;
+    }
+    i = j;
+  }
+
+  return result;
+}
+
 /**
  * Vite plugin that enables JSS debug tooling:
- *
- * 1. Injects component names into toClassnames() calls so they appear as CSS classes.
- *    toClassnames(jss) → toClassnames(jss, "Card")
- *
- * 2. Configures the custom JSX dev runtime that injects <!-- ComponentName -->
- *    HTML comments at component boundaries (same approach as the Next.js setup).
- *
- * Usage in vite.config.ts:
- *   import jssDebug from "aidos-ui/vite-plugin-jss-debug";
- *   export default defineConfig({ plugins: [jssDebug()] });
+ * 1. Injects component names into toClassnames() calls.
+ * 2. Configures the custom JSX dev runtime for component boundary comments.
  */
 export default function jssDebug() {
   return [
@@ -39,38 +113,10 @@ export default function jssDebug() {
         if (!code.includes("toClassnames(")) return;
 
         const filename = path.basename(id, path.extname(id));
-        const name = JSON.stringify(filename);
-        const needle = "toClassnames(";
-        let result = "";
-        let i = 0;
-
-        while (i < code.length) {
-          const idx = code.indexOf(needle, i);
-          if (idx === -1) {
-            result += code.slice(i);
-            break;
-          }
-
-          // Copy everything up to and including "toClassnames("
-          result += code.slice(i, idx + needle.length);
-          i = idx + needle.length;
-
-          // Track parens to find the matching closing )
-          let depth = 1;
-          let j = i;
-          while (j < code.length && depth > 0) {
-            const ch = code[j];
-            if (ch === "(") depth++;
-            else if (ch === ")") depth--;
-            if (depth > 0) j++;
-          }
-
-          // Copy the original arguments, then inject the component name
-          result += code.slice(i, j) + ", " + name;
-          i = j;
-        }
-
-        return { code: result, map: null };
+        return {
+          code: injectComponentNames(code, JSON.stringify(filename)),
+          map: null,
+        };
       },
     },
   ];
