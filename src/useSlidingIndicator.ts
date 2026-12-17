@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { prefersReducedMotion } from "./dom";
 
 // Single shared curve for position and size so left and right edges move as one unit.
 const SPRING_CURVE = "260ms cubic-bezier(0.32, 1.18, 0.64, 1)";
@@ -53,7 +54,7 @@ export function useSlidingIndicator({
         indicator.style.opacity = "0";
         return;
       }
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = prefersReducedMotion();
       indicator.style.transition =
         animate && positioned.current && !reduced ? SPRING : "none";
       indicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
@@ -169,7 +170,7 @@ export function useSlidingIndicator({
         closestIndex = u < 0.5 ? low.index : high.index;
       }
 
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = prefersReducedMotion();
       const stretch =
         reduced || atEdge ? 0 : Math.min(0.05, Math.abs(velocity) * 0.04);
       const sx = horizontal ? 1 + stretch : 1 - stretch * 0.5;

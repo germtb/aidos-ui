@@ -8,6 +8,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { BaseLink } from "./BaseLink";
+import { isRTL, setRef } from "./dom";
 import { Row, type RowProps } from "./Row";
 import {
   JSS,
@@ -210,8 +211,7 @@ export const Tabs = React.forwardRef(function Tabs(
       reorderRef(element);
       scroll(element);
       slideRef(element);
-      if (typeof ref === "function") ref(element);
-      else if (ref) ref.current = element;
+      setRef(ref, element);
     },
     [ref, reorderRef, scroll, slideRef],
   );
@@ -303,10 +303,7 @@ export const Tabs = React.forwardRef(function Tabs(
           ) {
             event.preventDefault();
             event.stopPropagation();
-            const direction =
-              getComputedStyle(event.currentTarget).direction === "rtl"
-                ? -1
-                : 1;
+            const direction = isRTL(event.currentTarget) ? -1 : 1;
             reorder.move(
               tab.id,
               index + (event.key === "ArrowRight" ? direction : -direction),
@@ -571,7 +568,7 @@ function revealTab(root: HTMLElement, target: Element | null) {
     ),
   );
   const index = items.indexOf(item);
-  const rtl = getComputedStyle(root).direction === "rtl";
+  const rtl = isRTL(root);
   if (index === 0) {
     root.scrollLeft = 0;
     return;

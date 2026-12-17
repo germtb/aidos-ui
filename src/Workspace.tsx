@@ -6,6 +6,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { queryFocusables } from "./aria";
+import { isRTL, prefersReducedMotion } from "./dom";
 import { restorePanelFocus } from "./focusVisible";
 import {
   AdaptiveSplitView,
@@ -228,10 +229,10 @@ export function Workspace({
           aside &&
           shouldAnimate &&
           prior !== visible &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
+          !prefersReducedMotion()
         ) {
           channelAnimation.current?.cancel();
-          const rtl = getComputedStyle(aside).direction === "rtl";
+          const rtl = isRTL(aside);
           const offset = `translateX(${rtl ? 16 : -16}px)`;
           const offscreen = `translateX(${rtl ? aside.offsetWidth : -aside.offsetWidth}px)`;
           channelAnimation.current = aside.animate(

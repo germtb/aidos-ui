@@ -1,6 +1,7 @@
 import React, { useCallback, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BaseView } from "./BaseView";
+import { portalTarget } from "./dom";
 import { Text } from "./Text";
 import { JSS, cssVar, toClassnames } from "./jss";
 import {
@@ -166,7 +167,7 @@ export function TooltipTrigger({
               </span>
             )}
           </div>,
-          anchor.current.closest("dialog[open], [popover]") ?? document.body,
+          portalTarget(anchor.current),
         )}
     </BaseView>
   );

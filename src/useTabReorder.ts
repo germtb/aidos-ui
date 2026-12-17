@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { isRTL } from "./dom";
 import { useRefEffect } from "./useRefEffect";
 import { reorderBounds, reorderItems, reorderMotion } from "./reorderMotion";
 import type { Tab } from "./Tabs";
@@ -34,7 +35,7 @@ export function useTabReorder(
               (item) => item.dataset.aidosReorderItem === id,
             )!;
             const others = items.filter((item) => item !== source);
-            const rtl = getComputedStyle(root).direction === "rtl";
+            const rtl = isRTL(root);
             const next = others.findIndex((item) => {
               const box = reorderBounds(item);
               return rtl

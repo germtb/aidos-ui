@@ -633,7 +633,34 @@ export type Theme = {
   ["--transition-normal"]: string;
 };
 
+const sharedThemeTokens = {
+  ["--font-xsmall"]: "10px",
+  ["--font-small"]: "12px",
+  ["--font-medium"]: "14px",
+  ["--font-large"]: "18px",
+  ["--font-xlarge"]: "22px",
+  ["--font-xxlarge"]: "28px",
+  ["--font-xxxlarge"]: "36px",
+  ["--font-mono"]:
+    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
+  ["--spacing-xs"]: "2px",
+  ["--spacing-s"]: "4px",
+  ["--spacing-m"]: "8px",
+  ["--spacing-l"]: "12px",
+  ["--spacing-xl"]: "16px",
+  ["--spacing-xxl"]: "24px",
+  ["--spacing-xxxl"]: "32px",
+  ["--border-radius-s"]: "5px",
+  ["--border-radius-m"]: "10px",
+  ["--border-radius-l"]: "14px",
+  ["--border-radius-xl"]: "18px",
+  ["--nav-bar-height"]: "50px",
+  ["--transition-fast"]: "0.15s ease",
+  ["--transition-normal"]: "0.2s ease",
+} as const;
+
 export const lightTheme: Theme = {
+  ...sharedThemeTokens,
   /* Background — Montjuïc limestone */
   ["--overlay-background"]: "rgb(252, 251, 247)",
   ["--primary-background"]: "rgb(238, 235, 225)",
@@ -665,34 +692,12 @@ export const lightTheme: Theme = {
   ["--negative-text"]: "rgb(194, 59, 43)",
   ["--light-text"]: "rgb(255, 255, 255)",
   ["--inverse-text"]: "rgb(252, 251, 247)",
-  ["--font-xsmall"]: "10px",
-  ["--font-small"]: "12px",
-  ["--font-medium"]: "14px",
-  ["--font-large"]: "18px",
-  ["--font-xlarge"]: "22px",
-  ["--font-xxlarge"]: "28px",
-  ["--font-xxxlarge"]: "36px",
-  ["--font-mono"]:
-    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
   ["--background-button-primary"]: "rgb(24, 95, 168)",
   ["--background-button-secondary"]: "rgb(252, 251, 247)",
   ["--background-button-negative"]: "rgb(194, 59, 43)",
   ["--background-button-inverse"]: "rgb(25, 29, 26)",
   ["--background-button-disabled"]: "rgb(218, 215, 205)",
-  /* Spacing */
-  ["--spacing-xs"]: "2px",
-  ["--spacing-s"]: "4px",
-  ["--spacing-m"]: "8px",
-  ["--spacing-l"]: "12px",
-  ["--spacing-xl"]: "16px",
-  ["--spacing-xxl"]: "24px",
-  ["--spacing-xxxl"]: "32px",
-  ["--border-radius-s"]: "5px",
-  ["--border-radius-m"]: "10px",
-  ["--border-radius-l"]: "14px",
-  ["--border-radius-xl"]: "18px",
-  ["--nav-bar-height"]: "50px",
   /* Shadows — warm mineral depth */
   ["--shadow-sm"]:
     "0 1px 2px rgba(24, 34, 28, 0.05), 0 1px 3px rgba(24, 34, 28, 0.08)",
@@ -700,12 +705,10 @@ export const lightTheme: Theme = {
     "0 4px 10px -2px rgba(24, 34, 28, 0.08), 0 2px 4px -1px rgba(24, 34, 28, 0.05)",
   ["--shadow-lg"]:
     "0 12px 28px -4px rgba(24, 34, 28, 0.14), 0 4px 10px -2px rgba(24, 34, 28, 0.08)",
-  /* Transitions */
-  ["--transition-fast"]: "0.15s ease",
-  ["--transition-normal"]: "0.2s ease",
 };
 
 export const darkTheme: Theme = {
+  ...sharedThemeTokens,
   /* Background — whisper-cool graphite (Linear / Cursor ladder) */
   ["--overlay-background"]: "rgb(28, 30, 34)",
   ["--primary-background"]: "rgb(22, 23, 26)",
@@ -736,34 +739,12 @@ export const darkTheme: Theme = {
   ["--negative-text"]: "rgb(238, 108, 96)",
   ["--light-text"]: "rgb(255, 255, 255)",
   ["--inverse-text"]: "rgb(22, 23, 26)",
-  ["--font-xsmall"]: "10px",
-  ["--font-small"]: "12px",
-  ["--font-medium"]: "14px",
-  ["--font-large"]: "18px",
-  ["--font-xlarge"]: "22px",
-  ["--font-xxlarge"]: "28px",
-  ["--font-xxxlarge"]: "36px",
-  ["--font-mono"]:
-    'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace',
   /* Buttons */
   ["--background-button-primary"]: "rgb(32, 108, 186)",
   ["--background-button-secondary"]: "rgb(36, 39, 44)",
   ["--background-button-negative"]: "rgb(212, 78, 62)",
   ["--background-button-inverse"]: "rgb(241, 243, 246)",
   ["--background-button-disabled"]: "rgb(45, 48, 54)",
-  /* Spacing */
-  ["--spacing-xs"]: "2px",
-  ["--spacing-s"]: "4px",
-  ["--spacing-m"]: "8px",
-  ["--spacing-l"]: "12px",
-  ["--spacing-xl"]: "16px",
-  ["--spacing-xxl"]: "24px",
-  ["--spacing-xxxl"]: "32px",
-  ["--border-radius-s"]: "5px",
-  ["--border-radius-m"]: "10px",
-  ["--border-radius-l"]: "14px",
-  ["--border-radius-xl"]: "18px",
-  ["--nav-bar-height"]: "50px",
   /* Shadows */
   ["--shadow-sm"]:
     "0 1px 2px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.34)",
@@ -771,9 +752,6 @@ export const darkTheme: Theme = {
     "0 4px 10px -2px rgba(0, 0, 0, 0.32), 0 2px 4px -1px rgba(0, 0, 0, 0.22)",
   ["--shadow-lg"]:
     "0 12px 28px -4px rgba(0, 0, 0, 0.42), 0 4px 10px -2px rgba(0, 0, 0, 0.3)",
-  /* Transitions */
-  ["--transition-fast"]: "0.15s ease",
-  ["--transition-normal"]: "0.2s ease",
 };
 
 export const baseStyles = `
@@ -1039,39 +1017,6 @@ input[data-aidos-range]:focus-visible:not(:where([data-aidos-pointer-focus] *)):
 
 `;
 
-const backgroundStyles = {
-  highlight: {
-    backgroundColor: cssVar("--highlight"),
-  },
-  light: {
-    backgroundColor: cssVar("--light-text"),
-  },
-  dark: {
-    backgroundColor: cssVar("--primary-text"),
-  },
-  warning: {
-    backgroundColor: cssVar("--warning"),
-  },
-  "primary-background": {
-    backgroundColor: cssVar("--primary-background"),
-  },
-  positive: {
-    backgroundColor: cssVar("--positive-text"),
-  },
-  negative: {
-    backgroundColor: cssVar("--negative-text"),
-  },
-  "secondary-background": {
-    backgroundColor: cssVar("--secondary-background"),
-  },
-  divider: {
-    backgroundColor: cssVar("--divider"),
-  },
-  inherit: {
-    backgroundColor: "inherit",
-  },
-};
-
 const colorValues: { [color in Color]: string } = {
   none: "transparent",
   highlight: cssVar("--highlight"),
@@ -1088,9 +1033,12 @@ const colorValues: { [color in Color]: string } = {
 
 export const getColorValue = (color: Color): string => colorValues[color];
 
-export const getBackground = (color: Color): JSS => {
-  return backgroundStyles[color];
-};
+export const getBackground = (color: Color): JSS =>
+  color === "none"
+    ? undefined
+    : {
+        backgroundColor: color === "inherit" ? "inherit" : colorValues[color],
+      };
 
 export const MOBILE = 750;
 export const TABLET = 1000;
@@ -1101,29 +1049,10 @@ export const TABLET_MEDIA = `@media (min-width: ${MOBILE}px) and (max-width: ${T
 export const LAPTOP_MEDIA = `@media (min-width: ${TABLET}px) and (max-width: ${LAPTOP - 1}px)`;
 export const DESKTOP_MEDIA = `@media (min-width: ${LAPTOP}px)`;
 
-export function mobile(jss: JSS): { [key: string]: JSS } {
-  return {
-    [MOBILE_MEDIA]: jss,
-  };
-}
-
-export function tablet(jss: JSS): { [key: string]: JSS } {
-  return {
-    [TABLET_MEDIA]: jss,
-  };
-}
-
-export function laptop(jss: JSS): { [key: string]: JSS } {
-  return {
-    [LAPTOP_MEDIA]: jss,
-  };
-}
-
-export function desktop(jss: JSS): { [key: string]: JSS } {
-  return {
-    [DESKTOP_MEDIA]: jss,
-  };
-}
+export const mobile = (jss: JSS) => ({ [MOBILE_MEDIA]: jss });
+export const tablet = (jss: JSS) => ({ [TABLET_MEDIA]: jss });
+export const laptop = (jss: JSS) => ({ [LAPTOP_MEDIA]: jss });
+export const desktop = (jss: JSS) => ({ [DESKTOP_MEDIA]: jss });
 
 const textColorStyles = {
   primary: {

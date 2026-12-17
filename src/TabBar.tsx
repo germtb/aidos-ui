@@ -277,32 +277,22 @@ export const TabBar = React.forwardRef(function TabBar(
             </FlexLayout>
           );
 
+          const itemProps = {
+            "data-aidos-tabbar-item": "",
+            "aria-label": variant === "rail" ? label : undefined,
+            "aria-current": selected ? ("page" as const) : undefined,
+            bare: true,
+            color: selected ? ("primary" as const) : ("secondary" as const),
+            padding: tabPadding,
+            jss: tabJSS,
+          };
           const item =
             href != null ? (
-              <BaseLink
-                data-aidos-tabbar-item=""
-                href={href}
-                onClick={onClick}
-                aria-label={variant === "rail" ? label : undefined}
-                aria-current={selected ? "page" : undefined}
-                bare
-                color={selected ? "primary" : "secondary"}
-                padding={tabPadding}
-                jss={tabJSS}
-              >
+              <BaseLink {...itemProps} href={href} onClick={onClick}>
                 {content}
               </BaseLink>
             ) : (
-              <BaseButton
-                data-aidos-tabbar-item=""
-                onClick={() => onClick?.()}
-                aria-label={variant === "rail" ? label : undefined}
-                aria-current={selected ? "page" : undefined}
-                bare
-                color={selected ? "primary" : "secondary"}
-                padding={tabPadding}
-                jss={tabJSS}
-              >
+              <BaseButton {...itemProps} onClick={() => onClick?.()}>
                 {content}
               </BaseButton>
             );

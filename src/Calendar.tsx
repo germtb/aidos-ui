@@ -9,6 +9,7 @@ import React, {
 import { BaseButton } from "./BaseButton";
 import { BaseView } from "./BaseView";
 import { formatDateInputValue } from "./dateInputValue";
+import { setRef } from "./dom";
 import { IconButton } from "./IconButton";
 import { Row } from "./Row";
 import { Text } from "./Text";
@@ -20,69 +21,54 @@ export function localDate(year: number, month: number, day: number): Date {
   return date;
 }
 
-export function startOfDay(date: Date): number {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-  ).getTime();
-}
+export const startOfDay = (date: Date): number =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-export function isWithinDateRange(date: Date, min?: Date, max?: Date): boolean {
+export const isWithinDateRange = (date: Date, min?: Date, max?: Date) => {
   const value = startOfDay(date);
   return (
     (min == null || value >= startOfDay(min)) &&
     (max == null || value <= startOfDay(max))
   );
-}
+};
 
-function sameDay(a: Date, b: Date) {
-  return (
-    a.getDate() === b.getDate() &&
-    a.getMonth() === b.getMonth() &&
-    a.getFullYear() === b.getFullYear()
-  );
-}
+const sameDay = (a: Date, b: Date) =>
+  a.getDate() === b.getDate() &&
+  a.getMonth() === b.getMonth() &&
+  a.getFullYear() === b.getFullYear();
 
-function addDays(date: Date, days: number): Date {
+const addDays = (date: Date, days: number) =>
+  localDate(date.getFullYear(), date.getMonth() + 1, date.getDate() + days);
+
+const shiftMonths = (date: Date, months: number) => {
+  const m = localDate(date.getFullYear(), date.getMonth() + 1 + months, 1);
+  const lastDay = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   return localDate(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate() + days,
-  );
-}
-
-function addMonths(date: Date, months: number): Date {
-  return localDate(date.getFullYear(), date.getMonth() + 1 + months, 1);
-}
-
-function shiftMonths(date: Date, months: number): Date {
-  const month = addMonths(date, months);
-  const lastDay = new Date(
-    month.getFullYear(),
-    month.getMonth() + 1,
-    0,
-  ).getDate();
-  return localDate(
-    month.getFullYear(),
-    month.getMonth() + 1,
+    m.getFullYear(),
+    m.getMonth() + 1,
     Math.min(date.getDate(), lastDay),
   );
-}
+};
 
 function firstDayOfWeek(locale?: string): number {
   try {
-    const info = new Intl.Locale(locale ?? "en-GB");
-    const weekInfo =
-      (
-        info as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }
-      ).getWeekInfo?.() ??
-      (info as Intl.Locale & { weekInfo?: { firstDay: number } }).weekInfo;
-    return (weekInfo?.firstDay ?? 1) % 7;
+    const info = new Intl.Locale(locale ?? "en-GB") as Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number };
+      weekInfo?: { firstDay: number };
+    };
+    return ((info.getWeekInfo?.() ?? info.weekInfo)?.firstDay ?? 1) % 7;
   } catch {
     return 1;
   }
 }
+
+const weekRowJSS: JSS = {
+  display: "grid",
+  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+  gap: 2,
+};
+
+const cellWrapJSS: JSS = { display: "grid", placeItems: "center", padding: 2 };
 
 const defaultHeader = ({ weekday }: { weekday: string }) => (
   <BaseView jss={{ display: "grid", placeItems: "center", height: 28 }}>
@@ -113,6 +99,13 @@ export interface CalendarProps {
   }) => React.JSX.Element;
 }
 
+const dayStep: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7,
+};
+
 export const Calendar = React.forwardRef(function Calendar(
   {
     date,
@@ -141,26 +134,21 @@ export const Calendar = React.forwardRef(function Calendar(
   const headingId = useId();
   const weekStart = firstDayOfWeek(locale);
 
-  const weekdayFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { weekday: "short" }),
-    [locale],
-  );
-  const fullWeekdayFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { weekday: "long" }),
-    [locale],
-  );
-  const fullDateFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, {
+  const fmt = useMemo(
+    () => ({
+      shortDay: new Intl.DateTimeFormat(locale, { weekday: "short" }),
+      longDay: new Intl.DateTimeFormat(locale, { weekday: "long" }),
+      fullDate: new Intl.DateTimeFormat(locale, {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric",
       }),
-    [locale],
-  );
-  const monthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { year: "numeric", month: "long" }),
+      monthTitle: new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "long",
+      }),
+    }),
     [locale],
   );
 
@@ -171,14 +159,14 @@ export const Calendar = React.forwardRef(function Calendar(
   const offset = (firstOfMonth.getDay() - weekStart + 7) % 7;
 
   useEffect(() => {
-    if (pendingFocus.current == null) return;
     const key = pendingFocus.current;
+    if (key == null) return;
     pendingFocus.current = null;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() =>
       gridRef.current
         ?.querySelector<HTMLElement>(`[data-calendar-date="${key}"]`)
-        ?.focus();
-    });
+        ?.focus(),
+    );
   }, [visibleMonth]);
 
   const weekdays = useMemo(
@@ -186,26 +174,24 @@ export const Calendar = React.forwardRef(function Calendar(
       Array.from({ length: 7 }, (_, i) => {
         const refDay = addDays(new Date(2024, 0, 7, 12), weekStart + i);
         return {
-          short: weekdayFormatter.format(refDay),
-          full: fullWeekdayFormatter.format(refDay),
+          short: fmt.shortDay.format(refDay),
+          full: fmt.longDay.format(refDay),
         };
       }),
-    [weekStart, weekdayFormatter, fullWeekdayFormatter],
+    [weekStart, fmt],
   );
 
   const focusDate = (nextDate: Date) => {
     if (!isWithinDateRange(nextDate, min, max)) return;
     const key = formatDateInputValue(nextDate);
-    const inMonth =
-      nextDate.getFullYear() === year && nextDate.getMonth() === month;
-    if (inMonth || !showMonthHeader) {
+    if (
+      !showMonthHeader ||
+      (nextDate.getFullYear() === year && nextDate.getMonth() === month)
+    ) {
       const target = gridRef.current?.querySelector<HTMLElement>(
         `[data-calendar-date="${key}"]`,
       );
-      if (target) {
-        target.focus();
-        return;
-      }
+      if (target) return target.focus();
     }
     if (showMonthHeader) {
       pendingFocus.current = key;
@@ -216,91 +202,54 @@ export const Calendar = React.forwardRef(function Calendar(
   };
 
   const changeMonth = (amount: number) => {
-    const nextMonth = addMonths(visibleMonth, amount);
-    const preferred = selected?.getDate() ?? todayDate.getDate();
-    const lastDay = new Date(
-      nextMonth.getFullYear(),
-      nextMonth.getMonth() + 1,
-      0,
-    ).getDate();
-    pendingFocus.current = formatDateInputValue(
-      localDate(
-        nextMonth.getFullYear(),
-        nextMonth.getMonth() + 1,
-        Math.min(preferred, lastDay),
-      ),
+    const target = shiftMonths(
+      localDate(year, month + 1, selected?.getDate() ?? todayDate.getDate()),
+      amount,
     );
-    setInternalMonth(nextMonth);
+    pendingFocus.current = formatDateInputValue(target);
+    setInternalMonth(localDate(target.getFullYear(), target.getMonth() + 1, 1));
   };
 
   const onGridKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const key = (event.target as HTMLElement).dataset.calendarDate;
     if (!key) return;
     const [y, m, d] = key.split("-").map(Number);
-    const current = localDate(y, m, d);
-    let next: Date | null = null;
-    switch (event.key) {
-      case "ArrowLeft":
-        next = addDays(current, -1);
-        break;
-      case "ArrowRight":
-        next = addDays(current, 1);
-        break;
-      case "ArrowUp":
-        next = addDays(current, -7);
-        break;
-      case "ArrowDown":
-        next = addDays(current, 7);
-        break;
-      case "Home":
-        next = addDays(current, -((current.getDay() - weekStart + 7) % 7));
-        break;
-      case "End":
-        next = addDays(current, 6 - ((current.getDay() - weekStart + 7) % 7));
-        break;
-      case "PageUp":
-        next = shiftMonths(current, event.shiftKey ? -12 : -1);
-        break;
-      case "PageDown":
-        next = shiftMonths(current, event.shiftKey ? 12 : 1);
-        break;
-    }
-    if (next != null) {
-      event.preventDefault();
-      event.stopPropagation();
-      focusDate(next);
-    }
+    const cur = localDate(y, m, d);
+    const step = dayStep[event.key];
+    const next =
+      step != null
+        ? addDays(cur, step)
+        : event.key === "Home"
+          ? addDays(cur, -((cur.getDay() - weekStart + 7) % 7))
+          : event.key === "End"
+            ? addDays(cur, 6 - ((cur.getDay() - weekStart + 7) % 7))
+            : event.key === "PageUp" || event.key === "PageDown"
+              ? shiftMonths(
+                  cur,
+                  (event.key === "PageDown" ? 1 : -1) *
+                    (event.shiftKey ? 12 : 1),
+                )
+              : null;
+    if (next == null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    focusDate(next);
   };
 
-  const totalCells = showMonthHeader ? 42 : offset + daysInMonth;
   const firstGridDate = addDays(firstOfMonth, -offset);
-  const days = Array.from({ length: totalCells }, (_, i) =>
-    addDays(firstGridDate, i),
-  );
-  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, w) =>
-    days.slice(w * 7, w * 7 + 7),
+  const days = Array.from(
+    { length: showMonthHeader ? 42 : offset + daysInMonth },
+    (_, i) => addDays(firstGridDate, i),
   );
 
-  // Custom cell renderers keep the flat 7-column grid layout for full compatibility.
   if (cell) {
     return (
-      <BaseView
-        ref={ref}
-        jss={[
-          {
-            display: "grid",
-            gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-            gap: 2,
-          },
-          jss,
-        ]}
-      >
+      <BaseView ref={ref} jss={[weekRowJSS, jss]}>
         {weekdays.map((w, i) =>
           cloneElement(header({ weekday: w.short }), { key: `h-${i}` }),
         )}
         {days.map((day, index) => {
           const outOfMonth = day.getMonth() !== month;
-          const dayIdx = index - offset;
           return cloneElement(
             cell({
               date: day,
@@ -309,7 +258,7 @@ export const Calendar = React.forwardRef(function Calendar(
               top: index < 7,
               left: index % 7 === 0,
               right: index % 7 === 6 || index === days.length - 1,
-              bottom: !outOfMonth && dayIdx > daysInMonth - 7 - 1,
+              bottom: !outOfMonth && index - offset > daysInMonth - 8,
             }),
             { key: formatDateInputValue(day) },
           );
@@ -318,14 +267,15 @@ export const Calendar = React.forwardRef(function Calendar(
     );
   }
 
+  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, w) =>
+    days.slice(w * 7, w * 7 + 7),
+  );
+
   const grid = (
     <BaseView
       ref={(el) => {
         gridRef.current = el;
-        if (!showMonthHeader) {
-          if (typeof ref === "function") ref(el);
-          else if (ref) ref.current = el;
-        }
+        if (!showMonthHeader) setRef(ref, el);
       }}
       role={onSelect ? "grid" : undefined}
       aria-labelledby={showMonthHeader ? headingId : undefined}
@@ -335,14 +285,7 @@ export const Calendar = React.forwardRef(function Calendar(
         !showMonthHeader && jss,
       ]}
     >
-      <BaseView
-        role={onSelect ? "row" : undefined}
-        jss={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-          gap: 2,
-        }}
-      >
+      <BaseView role={onSelect ? "row" : undefined} jss={weekRowJSS}>
         {weekdays.map((w, i) => (
           <BaseView
             key={`h-${i}`}
@@ -357,11 +300,7 @@ export const Calendar = React.forwardRef(function Calendar(
         <BaseView
           key={wIdx}
           role={onSelect ? "row" : undefined}
-          jss={{
-            display: "grid",
-            gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-            gap: 2,
-          }}
+          jss={weekRowJSS}
         >
           {week.map((day) => {
             const key = formatDateInputValue(day);
@@ -376,8 +315,7 @@ export const Calendar = React.forwardRef(function Calendar(
               height: 28,
               marginInline: "auto",
               borderRadius: "50%",
-              fontVariantNumeric: "tabular-nums",
-              opacity: outOfMonth ? 0.35 : disabled ? 0.35 : 1,
+              opacity: outOfMonth || disabled ? 0.35 : 1,
               backgroundColor: isSelected
                 ? cssVar("--highlight")
                 : isToday
@@ -390,12 +328,23 @@ export const Calendar = React.forwardRef(function Calendar(
                   : cssVar("--primary-text"),
               fontWeight: isSelected || isToday ? 600 : 400,
             };
-            if (onSelect) {
-              return (
-                <BaseView
-                  key={key}
-                  jss={{ display: "grid", placeItems: "center", padding: 2 }}
-                >
+            const label = (
+              <Text
+                size="small"
+                color="inherit"
+                tabular
+                jss={{ fontWeight: "inherit" }}
+              >
+                {day.getDate()}
+              </Text>
+            );
+            return (
+              <BaseView
+                key={key}
+                aria-current={!onSelect && isToday ? "date" : undefined}
+                jss={cellWrapJSS}
+              >
+                {onSelect ? (
                   <BaseButton
                     bare
                     role="gridcell"
@@ -403,7 +352,7 @@ export const Calendar = React.forwardRef(function Calendar(
                     disabled={disabled}
                     animateInteraction={false}
                     data-calendar-date={key}
-                    aria-label={fullDateFormatter.format(day)}
+                    aria-label={fmt.fullDate.format(day)}
                     aria-selected={isSelected}
                     aria-current={isToday ? "date" : undefined}
                     onClick={() => onSelect(day)}
@@ -417,32 +366,11 @@ export const Calendar = React.forwardRef(function Calendar(
                         },
                     ]}
                   >
-                    <Text
-                      size="small"
-                      color="inherit"
-                      jss={{ fontWeight: "inherit" }}
-                    >
-                      {day.getDate()}
-                    </Text>
+                    {label}
                   </BaseButton>
-                </BaseView>
-              );
-            }
-            return (
-              <BaseView
-                key={key}
-                aria-current={isToday ? "date" : undefined}
-                jss={{ display: "grid", placeItems: "center", padding: 2 }}
-              >
-                <BaseView jss={pillJSS}>
-                  <Text
-                    size="small"
-                    color="inherit"
-                    jss={{ fontWeight: "inherit" }}
-                  >
-                    {day.getDate()}
-                  </Text>
-                </BaseView>
+                ) : (
+                  <BaseView jss={pillJSS}>{label}</BaseView>
+                )}
               </BaseView>
             );
           })}
@@ -477,7 +405,7 @@ export const Calendar = React.forwardRef(function Calendar(
         />
         <BaseView id={headingId} aria-live="polite">
           <Text size="medium" bold>
-            {monthFormatter.format(visibleMonth)}
+            {fmt.monthTitle.format(visibleMonth)}
           </Text>
         </BaseView>
         <IconButton

@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { isRTL, prefersReducedMotion } from "./dom";
 import { useRefEffect } from "./useRefEffect";
 
 function canScrollHorizontally(
@@ -105,7 +106,7 @@ export function useSwipeDrawer({
               active = "vertical";
               return;
             }
-            const rtl = getComputedStyle(root).direction === "rtl";
+            const rtl = isRTL(root);
             sign = (side === "start" ? 1 : -1) * (rtl ? -1 : 1);
             const matches = open ? dx * sign < 0 : dx * sign > 0;
             if (!matches || canScrollHorizontally(event.target, root, dx)) {
@@ -162,9 +163,7 @@ export function useSwipeDrawer({
           const to = (open ? !commit : commit)
             ? "translateX(0px)"
             : `translateX(${-sign * width}px)`;
-          const reduced = matchMedia(
-            "(prefers-reduced-motion: reduce)",
-          ).matches;
+          const reduced = prefersReducedMotion();
 
           if (commit && onSwipeCommit) {
             onSwipeCommit(from);

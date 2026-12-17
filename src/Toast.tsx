@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { Button } from "./Button";
 import { Column } from "./Column";
+import { isRTL, prefersReducedMotion } from "./dom";
 import { glass } from "./glass";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
@@ -88,11 +89,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (prefersReducedMotion()) return;
     for (const [id, node] of nodes.current) {
       const prevTop = tops.current.get(id);
       if (prevTop === undefined) continue;
@@ -186,7 +183,7 @@ function ToastCard({
     const commit =
       !cancelled &&
       (dx > width * 0.3 || (dx > 36 && state.velocity * state.sign > 0.35));
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const fromTransform = element.style.transform || "translateX(0px)";
     const fromOpacity = element.style.opacity || "1";
     element.style.removeProperty("transform");
@@ -239,7 +236,7 @@ function ToastCard({
           return;
         const element = event.currentTarget;
         element.setPointerCapture(event.pointerId);
-        const sign = getComputedStyle(element).direction === "rtl" ? -1 : 1;
+        const sign = isRTL(element) ? -1 : 1;
         drag.current = {
           id: event.pointerId,
           startX: event.clientX,

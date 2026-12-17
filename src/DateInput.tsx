@@ -4,6 +4,7 @@ import { Calendar, isWithinDateRange, localDate } from "./Calendar";
 import { Column } from "./Column";
 import { controlSizes } from "./controlSize";
 import { formatDateInputValue } from "./dateInputValue";
+import { setRef } from "./dom";
 import { IconButton } from "./IconButton";
 import { InputFrame } from "./InputFrame";
 import { NumericInputSegment } from "./NumericInputSegment";
@@ -225,10 +226,7 @@ export const DateInput = React.forwardRef(function DateInput(
                   id={firstPart ? id : `${id}-${datePart}`}
                   ref={(element) => {
                     inputRefs.current[datePart] = element;
-                    if (firstPart) {
-                      if (typeof ref === "function") ref(element);
-                      else if (ref) ref.current = element;
-                    }
+                    if (firstPart) setRef(ref, element);
                   }}
                   value={segments[datePart]}
                   label={datePart}

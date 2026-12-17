@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { focusInitialElement, queryFocusables } from "./aria";
 import { PopoverNavigationContext } from "./popoverNavigation";
 import { BaseView } from "./BaseView";
+import { portalTarget } from "./dom";
 import { Card } from "./Card";
 import { useRefEffect } from "./useRefEffect";
 import { useScrollFade } from "./useScrollFade";
@@ -304,7 +305,7 @@ export function PopoverTrigger({
               </Popover>
             </div>
           </div>,
-          anchor.current.closest("dialog[open], [popover]") ?? document.body,
+          portalTarget(anchor.current),
         )}
     </BaseView>
   );

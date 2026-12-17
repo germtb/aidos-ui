@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from "react";
 
 import { Column } from "./Column";
 import { controlSizes } from "./controlSize";
+import { setRef } from "./dom";
 import { Icon } from "./Icon";
 import { InputFrame } from "./InputFrame";
 import { NumericInputSegment } from "./NumericInputSegment";
@@ -128,8 +129,7 @@ export const TimeInput = React.forwardRef(function TimeInput(
           id={id}
           ref={(element) => {
             inputRefs.current.hour = element;
-            if (typeof ref === "function") ref(element);
-            else if (ref) ref.current = element;
+            setRef(ref, element);
           }}
           value={segments.hour}
           label="hour"

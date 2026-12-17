@@ -1,4 +1,5 @@
 import { useCallback, useId, type Ref } from "react";
+import { setRef } from "./dom";
 import type { JSS } from "./jss";
 import { useRefEffect } from "./useRefEffect";
 
@@ -7,11 +8,6 @@ function hasGlass(jss: JSS): boolean {
   if (Array.isArray(jss)) return jss.some(hasGlass);
   const marker: unknown = "--aidos-glass" in jss && jss["--aidos-glass"];
   return marker === "1";
-}
-
-function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") return ref(value);
-  if (ref) ref.current = value;
 }
 
 export function useGlassRef<T extends HTMLElement>(

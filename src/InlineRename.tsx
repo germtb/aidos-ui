@@ -1,6 +1,7 @@
 import React, { useCallback, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Column } from "./Column";
+import { portalTarget } from "./dom";
 import { Text } from "./Text";
 import { TextInput } from "./TextInput";
 import { useRefEffect } from "./useRefEffect";
@@ -195,6 +196,6 @@ export function InlineRename({
         </Text>
       )}
     </Column>,
-    anchor.closest("dialog[open], [popover]") ?? document.body,
+    portalTarget(anchor),
   );
 }

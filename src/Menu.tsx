@@ -14,6 +14,7 @@ import { PopoverNavigationContext } from "./popoverNavigation";
 import { useRefEffect } from "./useRefEffect";
 import { BaseButton, type BaseButtonProps } from "./BaseButton";
 import { Column, type ColumnProps } from "./Column";
+import { Divider } from "./Divider";
 import { Icon } from "./Icon";
 import type { IconType } from "./IconType";
 import { Span } from "./Text";
@@ -306,15 +307,5 @@ export function MenuSubmenu({
 }
 
 export function MenuSeparator() {
-  return (
-    <div
-      role="separator"
-      style={{
-        height: 1,
-        margin: "4px 0",
-        background: "var(--divider)",
-        flexShrink: 0,
-      }}
-    />
-  );
+  return <Divider decorative={false} jss={{ marginBlock: 4 }} />;
 }

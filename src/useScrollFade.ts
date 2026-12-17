@@ -1,10 +1,6 @@
 import { useCallback, type Ref } from "react";
+import { isRTL, setRef } from "./dom";
 import { useRefEffect } from "./useRefEffect";
-
-function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") return ref(value);
-  if (ref) ref.current = value;
-}
 
 export function updateScrollFade(
   element: HTMLElement,
@@ -32,7 +28,7 @@ export function updateScrollFade(
   const offset = Math.abs(horizontal ? element.scrollLeft : element.scrollTop);
   const hasStart = start && offset > 1;
   const hasEnd = end && offset < max - 1;
-  const rtl = horizontal && getComputedStyle(element).direction === "rtl";
+  const rtl = horizontal && isRTL(element);
   const leading = rtl ? hasEnd : hasStart;
   const trailing = rtl ? hasStart : hasEnd;
   if (!leading && !trailing) {
