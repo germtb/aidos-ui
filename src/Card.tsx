@@ -9,11 +9,14 @@ export interface CardProps extends FlexLayoutProps {
   material?: Material;
 }
 
+const topLight =
+  "inset 0 1px 0 light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 5%))";
+
 const variantStyles: { [variant in CardVariant]: JSS } = {
   default: {
     backgroundColor: cssVar("--overlay-background"),
     border: `1px solid color-mix(in srgb, ${cssVar("--divider")} 75%, transparent)`,
-    boxShadow: cssVar("--shadow-sm"),
+    boxShadow: `${topLight}, ${cssVar("--shadow-sm")}`,
   },
   tonal: {
     backgroundColor: cssVar("--secondary-background"),
@@ -22,7 +25,7 @@ const variantStyles: { [variant in CardVariant]: JSS } = {
   floating: {
     backgroundColor: cssVar("--overlay-background"),
     borderRadius: cssVar("--border-radius-xl"),
-    boxShadow: cssVar("--shadow-lg"),
+    boxShadow: `${topLight}, ${cssVar("--shadow-lg")}`,
   },
   flat: {
     backgroundColor: cssVar("--overlay-background"),
@@ -35,7 +38,7 @@ export const Card = React.forwardRef(function Card(
   {
     children,
     jss,
-    padding = "large",
+    padding = "xlarge",
     gap = "large",
     variant = "default",
     material,
@@ -52,6 +55,7 @@ export const Card = React.forwardRef(function Card(
       jss={[
         {
           borderRadius: cssVar("--border-radius-l"),
+          cornerShape: "squircle",
         },
         variantStyles[variant],
         material && getMaterial(material),

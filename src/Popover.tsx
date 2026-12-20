@@ -280,7 +280,8 @@ export function PopoverTrigger({
                 margin: 0,
                 border:
                   "1px solid color-mix(in srgb, var(--primary-text) 10%, transparent)",
-                boxShadow: "var(--shadow-lg)",
+                boxShadow:
+                  "inset 0 1px 0 light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 6%)), var(--shadow-lg)",
                 zIndex: 1000,
                 width: "max-content",
                 maxWidth: "var(--aidos-overlay-width, calc(100vw - 24px))",
@@ -290,6 +291,7 @@ export function PopoverTrigger({
                 color: "var(--primary-text)",
                 pointerEvents: "auto",
                 borderRadius: 12,
+                cornerShape: "squircle",
                 " [data-aidos-popover]": { boxShadow: "none" },
                 "@media (forced-colors: active)": {
                   borderColor: "CanvasText",

@@ -8,7 +8,9 @@ import { trackFocusVisible } from "./focusVisible";
 
 export type Styles = CSS.Properties<
   string | number | CSS.Properties<string | number>
->;
+> & {
+  cornerShape?: string;
+};
 
 export type JSS =
   Styles | null | false | undefined | { [key: string]: Styles } | Array<JSS>;
@@ -670,7 +672,7 @@ export const lightTheme: Theme = {
   ["--reorder-background"]: "rgb(232, 228, 217)",
   ["--nav-bar"]: "rgb(233, 229, 218)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(24, 95, 168, 0.055), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(196, 152, 74, 0.06), transparent 62%), linear-gradient(145deg, rgba(251, 249, 243, 0.96), rgba(233, 237, 242, 0.92))",
+    "linear-gradient(180deg, rgba(24, 95, 168, 0.085) 0%, rgba(24, 95, 168, 0.025) 48%, transparent 100%), var(--overlay-background)",
   /* Effects — Batlló ceramic cobalt */
   ["--warning"]: "rgb(154, 93, 12)",
   ["--highlight"]: "rgb(24, 95, 168)",
@@ -718,7 +720,7 @@ export const darkTheme: Theme = {
   ["--reorder-background"]: "rgb(44, 48, 55)",
   ["--nav-bar"]: "rgb(19, 20, 23)",
   ["--material-gradient"]:
-    "radial-gradient(120% 90% at 0% 10%, rgba(88, 162, 230, 0.065), transparent 58%), radial-gradient(110% 100% at 100% 90%, rgba(160, 175, 200, 0.035), transparent 62%), linear-gradient(145deg, rgba(32, 34, 39, 0.96), rgba(22, 23, 26, 0.94))",
+    "linear-gradient(180deg, rgba(88, 162, 230, 0.11) 0%, rgba(88, 162, 230, 0.03) 48%, transparent 100%), var(--overlay-background)",
   /* Effects — Batlló ceramic cobalt */
   ["--warning"]: "rgb(232, 175, 79)",
   ["--highlight"]: "rgb(88, 162, 230)",

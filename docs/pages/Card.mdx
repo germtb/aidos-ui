@@ -1,30 +1,45 @@
+import { Avatar } from "../../src/Avatar";
 import { Card } from "../../src/Card";
-import { Column } from "../../src/Column";
 import { Row } from "../../src/Row";
-import { H3, P, Span } from "../../src/Text";
-import { Icon } from "../../src/Icon";
+import { TextPairing } from "../../src/TextPairing";
 import { CardFormDemo } from "../examples/ControlsDemo";
 
 # Card
 
-A container that groups related content with consistent radius, padding, elevation (`variant`), and optional surface `material` (`"gradient"` or `"glass"`).
+A content container with consistent continuous-curve radius, padding, elevation (`variant`), and optional surface `material` (`"gradient"` or `"glass"`). Use `Card` to group content inside a view; use [Pane](/Pane) for scrollable full-bleed app regions with headers and footers.
 
 <Row gap="large" align="stretch" wrap>
   <Card grow basis={220}>
-    <H3>Default</H3>
-    <P>Subtle border on the elevated overlay surface.</P>
+    <TextPairing
+      headline="Default"
+      headlineBold
+      body="Subtle border on the elevated overlay surface."
+      bodySize="small"
+    />
   </Card>
   <Card grow basis={220} variant="tonal">
-    <H3>Tonal</H3>
-    <P>Quiet recessed grouping inside a page or pane.</P>
+    <TextPairing
+      headline="Tonal"
+      headlineBold
+      body="Quiet recessed grouping inside a page or pane."
+      bodySize="small"
+    />
   </Card>
   <Card grow basis={220} material="gradient">
-    <H3>Gradient</H3>
-    <P>Soft wash customizable via `--material-gradient`.</P>
+    <TextPairing
+      headline="Gradient"
+      headlineBold
+      body="Soft skylight wash via --material-gradient."
+      bodySize="small"
+    />
   </Card>
   <Card grow basis={220} material="glass">
-    <H3>Glass</H3>
-    <P>Translucent surface with refractive edges.</P>
+    <TextPairing
+      headline="Glass"
+      headlineBold
+      body="Translucent surface with refractive edges."
+      bodySize="small"
+    />
   </Card>
 </Row>
 
@@ -36,18 +51,18 @@ A container that groups related content with consistent radius, padding, elevati
 
 ---
 
-## Interactive form & horizontal layout
+## Form & profile layout
 
 <Row gap="xlarge" align="flex-start" wrap>
   <CardFormDemo />
-  <Card direction="row" align="center" gap="medium" padding="large">
-    <Icon icon="user" color="highlight" size="xlarge" />
-    <Column gap="none">
-      <Span bold>Maya Chen</Span>
-      <Span color="secondary" size="small">
-        Staff Engineer
-      </Span>
-    </Column>
+  <Card>
+    <TextPairing
+      headline="Maya Chen"
+      headlineBold
+      body="Staff Engineer · Design Systems"
+      bodySize="small"
+      addOn={<Avatar name="Maya Chen" />}
+    />
   </Card>
 </Row>
 
@@ -61,6 +76,6 @@ Extends all [FlexLayout](/FlexLayout) props:
 | ----------- | ---------------------------------------------- | ----------- | --------------------------------- |
 | `variant`   | `"default" \| "tonal" \| "floating" \| "flat"` | `"default"` | Structure and elevation treatment |
 | `material`  | `"glass" \| "gradient"`                        | -           | Optional surface material         |
-| `padding`   | `Padding`                                      | `"large"`   | Internal padding                  |
+| `padding`   | `Padding`                                      | `"xlarge"`  | Internal padding                  |
 | `gap`       | `Gap`                                          | `"large"`   | Space between children            |
 | `direction` | `"row"` \| `"column"`                          | `"column"`  | Flex direction                    |

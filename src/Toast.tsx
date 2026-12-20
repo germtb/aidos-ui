@@ -291,6 +291,7 @@ function ToastCard({
           ":active": { cursor: "grabbing" },
           padding: "10px 12px",
           borderRadius: cssVar("--border-radius-l"),
+          cornerShape: "squircle",
           animation: "aidosToastIn 180ms cubic-bezier(0.2, 0, 0, 1)",
         },
       ]}

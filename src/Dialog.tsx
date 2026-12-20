@@ -103,12 +103,13 @@ function ModalSurface({
           border:
             "1px solid color-mix(in srgb, var(--divider) 80%, transparent)",
           borderRadius: 16,
+          cornerShape: "squircle",
           background: "var(--overlay-background)",
           color: "var(--primary-text)",
           maxWidth: "calc(100vw - 32px)",
           maxHeight: "calc(100dvh - 32px)",
           boxShadow:
-            "0 24px 60px rgb(0 0 0 / 26%), 0 4px 14px rgb(0 0 0 / 10%)",
+            "inset 0 1px 0 light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 6%)), 0 24px 60px rgb(0 0 0 / 26%), 0 4px 14px rgb(0 0 0 / 10%)",
           overflow: "hidden",
           animation: "dialogFadeIn 180ms cubic-bezier(0.2, 0, 0, 1)",
           "::backdrop": {

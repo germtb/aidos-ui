@@ -547,6 +547,7 @@ export function Workspace({
                     transform: visible ? "none" : "translateX(16px)",
                   },
                   borderRadius: compact || flat ? 0 : 12,
+                  cornerShape: compact || flat ? undefined : "squircle",
                   borderInlineEnd:
                     flat && !compact && !slackRail
                       ? "1px solid var(--divider)"
@@ -605,6 +606,7 @@ export function Workspace({
                       backgroundColor: "var(--primary-background)",
                       borderStartStartRadius: 12,
                       borderStartEndRadius: 12,
+                      cornerShape: "squircle",
                       borderTop: "1px solid var(--divider)",
                       borderInlineStart: "1px solid var(--divider)",
                       borderInlineEnd: "1px solid var(--divider)",

@@ -148,14 +148,20 @@ export function TooltipTrigger({
                 "min(320px, var(--aidos-overlay-width, calc(100vw - 24px)))",
               maxHeight: "var(--aidos-overlay-height, calc(100dvh - 24px))",
               padding: `${cssVar("--spacing-s")} ${cssVar("--spacing-m")}`,
-              border: `1px solid ${cssVar("--divider")}`,
+              border:
+                "1px solid color-mix(in srgb, var(--primary-text) 10%, transparent)",
               borderRadius: cssVar("--border-radius-m"),
+              cornerShape: "squircle",
               background: cssVar("--overlay-background"),
               color: cssVar("--primary-text"),
-              boxShadow: cssVar("--shadow-md"),
+              boxShadow:
+                "inset 0 1px 0 light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 6%)), var(--shadow-md)",
               overflow: "auto",
               overflowWrap: "anywhere",
               whiteSpace: "pre-wrap",
+              "@media (forced-colors: active)": {
+                borderColor: "CanvasText",
+              },
             })}
           >
             <Text size="small" color="secondary" ellipsis={false}>

@@ -554,7 +554,7 @@ export function CardFormDemo() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   return (
-    <Card padding="large" gap="medium" jss={{ maxWidth: 420 }}>
+    <Card gap="medium" jss={{ width: "100%", maxWidth: 340 }}>
       <Text bold>Quick message</Text>
       <Field label="Email">
         <TextInput

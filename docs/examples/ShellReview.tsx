@@ -545,7 +545,13 @@ export function ReviewInspector({
             <DiffStats file={file} />
           </Column>
           <Divider />
-          <Column gap="small" align="flex-start">
+          <Row
+            align="center"
+            justify="space-between"
+            gap="small"
+            wrap
+            jss={{ minHeight: 28 }}
+          >
             <Row gap="small" align="center">
               <Checkbox
                 id="file-reviewed"
@@ -559,16 +565,16 @@ export function ReviewInspector({
             </Row>
             {reviewed && (
               <Button
-                bare
                 color="secondary"
                 size="small"
                 icon="arrow-right"
+                iconPosition="right"
                 onClick={onNext}
               >
                 Next file
               </Button>
             )}
-          </Column>
+          </Row>
           <Divider />
           <Row align="center" gap="small">
             <Text type="h2" bold jss={{ flex: 1 }}>
