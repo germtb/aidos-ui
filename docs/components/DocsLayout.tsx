@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Router, { useRouter } from "next/router";
 import React, { useCallback, useState, type ReactNode } from "react";
 import {
+  BaseLink,
   BaseView,
   DarkModeToggle,
   IconButton,
@@ -137,7 +139,32 @@ export function DocsLayout({ children }: { children: ReactNode }) {
       }}
     >
       <Workspace
-        navigationTitle="Aidos UI"
+        navigationTitle={
+          <BaseLink
+            bare
+            color="primary"
+            href="/"
+            jss={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              padding: 0,
+              color: "inherit",
+              textDecoration: "none",
+              verticalAlign: "middle",
+            }}
+          >
+            <Image
+              src="/favicon.svg"
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              style={{ display: "block", flexShrink: 0 }}
+            />
+            Aidos UI
+          </BaseLink>
+        }
         navigationToggleMaterial="glass"
         navigation={({ dismissNavigation }) => (
           <Pane

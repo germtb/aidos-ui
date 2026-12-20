@@ -36,7 +36,7 @@ export interface WorkspaceProps extends Omit<
 > {
   rail?: WorkspaceSlot;
   navigation?: WorkspaceSlot;
-  navigationTitle?: string;
+  navigationTitle?: ReactNode;
   navigationVariant?: "flat" | "floating";
   navigationMaterial?: "solid" | "glass";
   navigationToggleMaterial?: "none" | "glass";

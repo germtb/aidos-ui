@@ -73,9 +73,6 @@ export function LandingHero() {
         >
           npm i aidos-ui
         </Button>
-        <Link bare size="large" href="/Philosophy" icon="book-open">
-          Design principles
-        </Link>
       </Row>
     </Column>
   );

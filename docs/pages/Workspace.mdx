@@ -47,7 +47,7 @@ Test every combination of `navigationVariant` (`"flat"` / `"floating"`), `rail`,
 | Prop                                        | Type                                   | Default        | Description                                                                                    |
 | ------------------------------------------- | -------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
 | `navigation`                                | `ReactNode \| (controls) => ReactNode` | -              | Left `240px` channel (docked ≥ `820px`, full-width drawer below)                               |
-| `navigationTitle`                           | `string`                               | `"Navigation"` | Heading and accessible name for navigation                                                     |
+| `navigationTitle`                           | `ReactNode`                            | `"Navigation"` | Heading and accessible name for navigation                                                     |
 | `navigationVariant`                         | `"flat" \| "floating"`                 | `"flat"`       | Flush full-height `--primary-background` panel (default) or inset rounded floating card        |
 | `navigationOpen` / `onNavigationOpenChange` | `boolean` / `(open) => void`           | Auto           | Controlled navigation visibility                                                               |
 | `navigationToggleMaterial`                  | `"none" \| "glass"`                    | `"none"`       | Floating glass pill for standalone collapsed toggle                                            |

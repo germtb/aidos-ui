@@ -262,7 +262,7 @@ export function MobileAppDemo() {
             />
           </Field>
 
-          <Link href="/Philosophy" bare color="primary" icon="book-open">
+          <Link href="/#design-principles" bare color="primary" icon="book-open">
             Read design principles
           </Link>
         </Column>

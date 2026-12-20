@@ -18,11 +18,6 @@ export const pages: Array<Page> = [
     page: "",
     name: "Overview",
   },
-  {
-    type: "link",
-    page: "Philosophy",
-    name: "Design principles",
-  },
   { type: "link", page: "VisualSystem", name: "Visual system" },
   {
     type: "section",
