@@ -47,3 +47,4 @@ Hover or Tab through the rows and card below:
 
 - List rows (`BaseListItem`, `ListButtonItem`, `ListLinkItem`) and `Tabs` are action scopes automatically.
 - Wrap any non-list surface in `<ActionScope>` and place `<ContextualActions>` inside it.
+- Pass `fallback` (e.g. a timestamp or status badge) to show resting metadata flush-right on desktop and swap it cleanly with actions on hover/focus; on touch devices (`@media (hover: none)`), both render side by side without overlapping.

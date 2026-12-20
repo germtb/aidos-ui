@@ -892,6 +892,14 @@ body {
   pointer-events: auto;
 }
 
+@media (hover: hover) {
+  [data-aidos-action-scope]:is(:hover, :focus-within) [data-aidos-actions-fallback],
+  [data-aidos-actions-slot]:has([data-aidos-actions]:is(:focus-within, :has([aria-expanded="true"]))) [data-aidos-actions-fallback] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 input[data-aidos-range] {
   -webkit-appearance: none;
   appearance: none;

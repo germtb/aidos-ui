@@ -243,14 +243,25 @@ export function PlannerWorkspaceDemo() {
                   </Tooltip>
                   <PopoverTrigger
                     aria-label="Release summary"
+                    align="end"
                     content={({ close }) => (
-                      <Column gap="small" jss={{ width: 220 }}>
-                        <Text bold>Rollout policy</Text>
-                        <Text size="small" color="secondary" ellipsis={false}>
-                          Canary starts at {rolloutTarget}% before promoting to
-                          production.
-                        </Text>
-                        <Button onClick={close}>Done</Button>
+                      <Column gap="medium" jss={{ width: 240 }}>
+                        <Column gap="xsmall">
+                          <Text bold>Rollout policy</Text>
+                          <Text size="small" color="secondary" ellipsis={false}>
+                            Canary starts at {rolloutTarget}% before promoting
+                            to production.
+                          </Text>
+                        </Column>
+                        <Row justify="flex-end">
+                          <Button
+                            size="small"
+                            color="secondary"
+                            onClick={close}
+                          >
+                            Done
+                          </Button>
+                        </Row>
                       </Column>
                     )}
                   >

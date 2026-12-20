@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  ActionScope,
   Avatar,
   Badge,
   Button,
@@ -298,40 +297,41 @@ export function MobileInboxDemo() {
               {visible.map((msg, idx) => (
                 <React.Fragment key={msg.id}>
                   {idx > 0 && <ListDivider />}
-                  <ActionScope>
-                    <ListButtonItem
-                      headline={msg.sender}
-                      headlineBold={msg.unread}
-                      body={`${msg.subject} — ${msg.preview}`}
-                      addOn={
-                        <Row align="center" gap="small">
-                          {msg.unread && (
-                            <Badge size="small" color="highlight" />
-                          )}
-                          <Text size="xsmall" color="secondary">
-                            {msg.time}
-                          </Text>
-                          <ContextualActions>
-                            <IconButton
-                              bare
-                              size="small"
-                              icon="archive"
-                              aria-label={`Archive ${msg.subject}`}
-                              onClick={() => archive(msg.id)}
-                            />
-                          </ContextualActions>
-                        </Row>
-                      }
-                      onClick={() => {
-                        setMessages((items) =>
-                          items.map((m) =>
-                            m.id === msg.id ? { ...m, unread: false } : m,
-                          ),
-                        );
-                        setOpenId(msg.id);
-                      }}
-                    />
-                  </ActionScope>
+                  <ListButtonItem
+                    headline={msg.sender}
+                    headlineBold={msg.unread}
+                    body={`${msg.subject} — ${msg.preview}`}
+                    addOn={
+                      <ContextualActions
+                        fallback={
+                          <Row align="center" gap="small">
+                            {msg.unread && (
+                              <Badge size="small" color="highlight" />
+                            )}
+                            <Text size="xsmall" color="secondary" tabular>
+                              {msg.time}
+                            </Text>
+                          </Row>
+                        }
+                      >
+                        <IconButton
+                          bare
+                          size="small"
+                          icon="archive"
+                          aria-label={`Archive ${msg.subject}`}
+                          onClick={() => archive(msg.id)}
+                        />
+                      </ContextualActions>
+                    }
+                    onClick={() => {
+                      setMessages((items) =>
+                        items.map((m) =>
+                          m.id === msg.id ? { ...m, unread: false } : m,
+                        ),
+                      );
+                      setOpenId(msg.id);
+                    }}
+                  />
                 </React.Fragment>
               ))}
             </List>

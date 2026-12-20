@@ -2,7 +2,7 @@ import { focusVisible } from "./focusVisible";
 import React, { type ReactNode } from "react";
 import { BaseInput, BaseInputProps } from "./BaseInput";
 import { Text } from "./Text";
-import { Size, toClassnames } from "./jss";
+import { Size, type Styles, toClassnames } from "./jss";
 import { StaticCheckbox } from "./StaticCheckbox";
 
 export interface CheckboxProps extends Omit<
@@ -39,6 +39,9 @@ export function Checkbox({
           outline: "2px solid var(--outline)",
           outlineOffset: 1,
         },
+        ":not(:has(input:disabled)):active": {
+          "--aidos-checkbox-scale": "scale(0.9)",
+        } as Styles,
         ":has(input:disabled)": { opacity: 0.5 },
       })}
     >

@@ -107,13 +107,16 @@ export function Popover({
         data-aidos-popover
         tabIndex={-1}
         variant="floating"
-        padding="small"
+        padding="large"
         gap="none"
         jss={{
           width: pages[0]?.width,
           minWidth: "min(220px, calc(100vw - 24px))",
           maxWidth: "100%",
-          borderRadius: "calc(var(--border-radius-s) + var(--spacing-s))",
+          borderRadius: 11,
+          ":has([role='menu'], [role='listbox'], [role='grid'])": {
+            padding: "var(--spacing-s)",
+          },
           [focusVisible]: { outline: "none" },
         }}
         onKeyDown={(event) => {
@@ -275,8 +278,9 @@ export function PopoverTrigger({
                 inset: "auto",
                 padding: 0,
                 margin: 0,
-                border: "1px solid var(--divider)",
-                boxShadow: "var(--shadow-md)",
+                border:
+                  "1px solid color-mix(in srgb, var(--primary-text) 10%, transparent)",
+                boxShadow: "var(--shadow-lg)",
                 zIndex: 1000,
                 width: "max-content",
                 maxWidth: "var(--aidos-overlay-width, calc(100vw - 24px))",
@@ -285,9 +289,11 @@ export function PopoverTrigger({
                 background: "var(--overlay-background)",
                 color: "var(--primary-text)",
                 pointerEvents: "auto",
-                borderRadius:
-                  "calc(var(--border-radius-s) + var(--spacing-s) + 1px)",
+                borderRadius: 12,
                 " [data-aidos-popover]": { boxShadow: "none" },
+                "@media (forced-colors: active)": {
+                  borderColor: "CanvasText",
+                },
               },
               jssDialog,
             ])}

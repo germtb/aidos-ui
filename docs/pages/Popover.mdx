@@ -14,11 +14,13 @@ An anchored, non-modal floating **container** for any content—forms, pickers, 
   placement="top"
   align="end"
   content={({ close }) => (
-    <Column padding="small" gap="medium">
+    <Column gap="medium">
       <TextInput aria-label="Name" />
-      <Button color="primary" onClick={close}>
-        Save
-      </Button>
+      <Row justify="flex-end">
+        <Button size="small" color="primary" onClick={close}>
+          Save
+        </Button>
+      </Row>
     </Column>
   )}
 >
