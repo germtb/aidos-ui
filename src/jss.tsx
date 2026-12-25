@@ -902,6 +902,14 @@ body {
   }
 }
 
+[data-aidos-scrubbing] :is([role="tab"], [role="radio"]):not([data-aidos-scrub-active]) * {
+  color: var(--secondary-text);
+}
+
+[data-aidos-scrubbing] [data-aidos-scrub-active] * {
+  color: var(--primary-text);
+}
+
 input[data-aidos-range] {
   -webkit-appearance: none;
   appearance: none;

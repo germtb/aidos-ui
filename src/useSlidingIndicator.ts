@@ -215,6 +215,31 @@ export function useSlidingIndicator({
       lastIndex = selectedRef.current;
     };
 
+    const clearScrubActive = () => {
+      root
+        .querySelectorAll("[data-aidos-scrub-active]")
+        .forEach((node) => node.removeAttribute("data-aidos-scrub-active"));
+    };
+
+    const setScrubActive = (index: number) => {
+      const items = getItems();
+      items.forEach((item, i) => {
+        if (i === index) item.setAttribute("data-aidos-scrub-active", "");
+        else item.removeAttribute("data-aidos-scrub-active");
+      });
+    };
+
+    const settleTo = (index: number) => {
+      const indicator = indicatorRef.current;
+      const target = getItems()[index];
+      if (!indicator || !target) return;
+      indicator.style.transition = prefersReducedMotion() ? "none" : SPRING;
+      indicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+      indicator.style.width = `${target.offsetWidth}px`;
+      indicator.style.height = `${target.offsetHeight}px`;
+      indicator.style.opacity = "1";
+    };
+
     const pointermove = (event: PointerEvent) => {
       if (pointerId !== event.pointerId) return;
       const coord = horizontal ? event.clientX : event.clientY;
@@ -233,9 +258,9 @@ export function useSlidingIndicator({
         }
       }
       const next = followPointer(event);
-      if (next >= 0 && next !== lastIndex) {
-        lastIndex = next;
-        selectRef.current?.(next);
+      if (next >= 0) {
+        if (next !== lastIndex) lastIndex = next;
+        setScrubActive(next);
       }
     };
 
@@ -245,12 +270,22 @@ export function useSlidingIndicator({
       if (draggingRef.current) {
         draggingRef.current = false;
         root.removeAttribute("data-aidos-scrubbing");
+        clearScrubActive();
         try {
           root.releasePointerCapture(event.pointerId);
         } catch {
           /* ignore if already released */
         }
-        syncRef.current(true);
+        const commit =
+          event.type === "pointerup" &&
+          lastIndex >= 0 &&
+          lastIndex !== selectedRef.current;
+        if (commit) {
+          settleTo(lastIndex);
+          selectRef.current?.(lastIndex);
+        } else {
+          syncRef.current(true);
+        }
         swallowClick = true;
         window.setTimeout(() => {
           swallowClick = false;
@@ -275,6 +310,7 @@ export function useSlidingIndicator({
       resize.disconnect();
       draggingRef.current = false;
       root.removeAttribute("data-aidos-scrubbing");
+      clearScrubActive();
       root.removeEventListener("pointerdown", pointerdown);
       root.removeEventListener("pointermove", pointermove);
       root.removeEventListener("pointerup", pointerend);
