@@ -81,7 +81,7 @@ export function GroupedReorderDemo() {
         jss={{
           maxHeight: 400,
           overflowY: "auto",
-          overscrollBehavior: "contain",
+          overscrollBehaviorY: "contain",
           padding: 8,
           background: "var(--primary-background)",
           borderRadius: "var(--border-radius-m)",

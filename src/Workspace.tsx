@@ -175,7 +175,7 @@ export function Workspace({
     ),
   );
   const swipe = useSwipeDrawer({
-    enabled: hasNavigation,
+    enabled: hasNavigation && compact,
     live: compact,
     side: "start",
     open: visible,

@@ -284,7 +284,7 @@ export function AdaptiveSplitView({
               inset: 0,
               insetInlineEnd: !compact && visible ? resolvedPanelWidth : 0,
               overflow: "auto",
-              overscrollBehavior: "contain",
+              overscrollBehaviorY: "contain",
               outline: "none",
               transition: animate
                 ? "inset-inline-end 180ms cubic-bezier(0.2, 0, 0, 1)"

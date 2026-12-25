@@ -97,7 +97,7 @@ export const Pane = React.forwardRef(function Pane(
             minWidth: 0,
             minHeight: 0,
             overflow: scroll ? "auto" : "hidden",
-            overscrollBehavior: "contain",
+            overscrollBehaviorY: "contain",
             scrollbarGutter: scroll ? "stable" : undefined,
             outline: "none",
           },
