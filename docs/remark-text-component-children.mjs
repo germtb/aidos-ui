@@ -1,10 +1,24 @@
-const textComponents = new Set(["Button", "Link"]);
+const plainTextControls = new Set(["Button", "Link"]);
+const inlineTextComponents = new Set([
+  "Badge",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "Kbd",
+  "Label",
+  "P",
+  "Span",
+  "Text",
+]);
 
 function normalizeTextComponent(node, file) {
-  if (
-    node.type !== "mdxJsxFlowElement" ||
-    !textComponents.has(node.name)
-  ) {
+  if (node.type !== "mdxJsxFlowElement") {
+    return;
+  }
+
+  const isControl = plainTextControls.has(node.name);
+  if (!isControl && !inlineTextComponents.has(node.name)) {
     return;
   }
 
@@ -14,11 +28,14 @@ function normalizeTextComponent(node, file) {
   }
 
   if (node.children.length !== 1) {
-    file.fail(`${node.name} must have a single text label`, node);
+    if (isControl) {
+      file.fail(`${node.name} must have a single text label`, node);
+    }
+    return;
   }
 
   const [paragraph] = node.children;
-  if (paragraph.children.some((child) => child.type !== "text")) {
+  if (isControl && paragraph.children.some((child) => child.type !== "text")) {
     file.fail(`${node.name} labels cannot contain Markdown formatting`, node);
   }
 

@@ -43,11 +43,13 @@ export function Prose({ jss, ...props }: BaseViewProps) {
           },
           " code": {
             fontFamily: "var(--font-mono)",
-            fontSize: "0.9em",
+            fontSize: "0.875em",
             padding: "1px 5px",
             borderRadius: "var(--border-radius-s)",
-            background: "var(--secondary-background)",
-            border: "1px solid var(--divider)",
+            background:
+              "color-mix(in srgb, var(--primary-text) 5.5%, transparent)",
+            border:
+              "1px solid color-mix(in srgb, var(--primary-text) 9%, transparent)",
           },
           " pre": {
             margin: "12px 0",

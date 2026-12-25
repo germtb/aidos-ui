@@ -104,27 +104,25 @@ function InlineCode({ children }) {
   const inTable = React.useContext(TableContext);
 
   return (
-    <span
+    <code
       className={GeistMono.className}
       style={
         inTable
-          ? {
-              color: cssVar("--primary-text"),
-              fontSize: "0.92em",
-              whiteSpace: "nowrap",
-            }
+          ? undefined
           : {
               color: cssVar("--primary-text"),
-              backgroundColor: cssVar("--secondary-background"),
+              backgroundColor:
+                "color-mix(in srgb, var(--primary-text) 5.5%, transparent)",
               borderRadius: cssVar("--border-radius-s"),
-              fontSize: "0.92em",
-              padding: "1px 4px",
-              border: `1px solid ${cssVar("--divider")}`,
+              fontSize: "0.875em",
+              padding: "1px 5px",
+              border:
+                "1px solid color-mix(in srgb, var(--primary-text) 9%, transparent)",
             }
       }
     >
       {children}
-    </span>
+    </code>
   );
 }
 

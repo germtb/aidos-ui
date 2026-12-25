@@ -15,7 +15,7 @@ function transform(source) {
 }
 
 test("unwraps plain multiline text inside text controls", () => {
-  for (const component of ["Button", "Link"]) {
+  for (const component of ["Button", "Link", "Badge", "Span", "Text"]) {
     const tree = transform(`<${component}>\n  Styled text\n</${component}>`);
     const element = tree.children[0];
 

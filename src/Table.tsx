@@ -18,31 +18,46 @@ const styles: { [key: string]: JSS } = {
     outline: "none",
     overflowX: "auto",
     overflowY: "hidden",
-    " thead": {
-      backgroundColor: cssVar("--secondary-background"),
-    },
     " th": {
-      padding: "10px 12px",
+      padding: "11px 14px",
       color: cssVar("--secondary-text"),
       fontSize: 12,
       fontWeight: 600,
-      letterSpacing: "0.02em",
+      letterSpacing: "0.015em",
       lineHeight: 1.4,
-      textAlign: "left",
+      textAlign: "start",
+      borderBottom: `1px solid ${cssVar("--divider")}`,
     },
     " td": {
-      padding: "11px 12px",
-      color: cssVar("--secondary-text"),
-      lineHeight: 1.45,
+      padding: "12px 14px",
+      color: cssVar("--primary-text"),
+      lineHeight: 1.5,
+    },
+    " :is(th, td):first-child": {
+      paddingInlineStart: 16,
+    },
+    " :is(th, td):last-child": {
+      paddingInlineEnd: 16,
+    },
+    " td code": {
+      fontFamily: cssVar("--font-mono"),
+      fontSize: "0.875em",
+      padding: "2px 5px",
+      borderRadius: cssVar("--border-radius-s"),
+      backgroundColor: "color-mix(in srgb, var(--primary-text) 5.5%, transparent)",
+      color: cssVar("--primary-text"),
+      whiteSpace: "nowrap",
     },
     " tbody tr": {
       transition: `background-color ${cssVar("--transition-fast")}`,
     },
     " tbody tr:hover": {
-      backgroundColor: cssVar("--hovered-background"),
+      backgroundColor:
+        "color-mix(in srgb, var(--primary-text) 3.5%, transparent)",
     },
     " tbody tr:not(:last-child) td": {
-      borderBottom: `1px solid ${cssVar("--divider")}`,
+      borderBottom:
+        "1px solid color-mix(in srgb, var(--divider) 55%, transparent)",
     },
   },
   table: {
@@ -51,6 +66,7 @@ const styles: { [key: string]: JSS } = {
     borderCollapse: "separate",
     borderSpacing: 0,
     fontSize: 14,
+    fontVariantNumeric: "tabular-nums",
   },
 };
 
