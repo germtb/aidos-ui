@@ -40,7 +40,7 @@ export function LandingHero() {
     <Column gap="large" padding={["none", "none"]}>
       <Row align="center" gap="small" wrap>
         <Badge size="small" tone="info" icon="sparkles">
-          v6 · 47 KB gzip
+          v6 · &lt;50 KB gzip
         </Badge>
         <Badge size="small" tone="neutral">
           0 runtime deps
@@ -50,11 +50,11 @@ export function LandingHero() {
         </Badge>
       </Row>
 
-      <Column gap="small" jss={{ maxWidth: 680 }}>
+      <Column gap="small" jss={{ maxWidth: 580 }}>
         <Text type="h1" size="xxxlarge" bold ellipsis={false}>
           Calm, desktop-grade React UI.
         </Text>
-        <Text size="large" color="secondary" ellipsis={false}>
+        <Text color="secondary" ellipsis={false}>
           Opinionated primitives, tactile motion, refractive glass, and strong
           defaults that compose into full desktop and mobile apps with zero
           custom CSS.
@@ -124,9 +124,7 @@ export function LandingPlayground() {
             <Row align="center" gap="medium">
               <ProgressCircle progress={progress / 100} size="medium" />
               <ProgressCircle size="small" aria-label="Active sync" />
-              <Text size="small" bold>
-                Cargol &amp; grooved stone
-              </Text>
+              <Text bold>Cargol &amp; grooved stone</Text>
             </Row>
             <Text size="small" color="secondary" tabular>
               {progress}%
@@ -159,7 +157,7 @@ export function LandingPlayground() {
 
         <Column gap="medium">
           <Row align="center" justify="space-between" gap="medium">
-            <Text size="small">Elastic switch</Text>
+            <Text>Elastic switch</Text>
             <Switch
               label="Elastic switch"
               checked={syncEnabled}
