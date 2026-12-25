@@ -660,17 +660,17 @@ const sharedThemeTokens = {
 
 export const lightTheme: Theme = {
   ...sharedThemeTokens,
-  /* Background — Montjuïc limestone */
-  ["--overlay-background"]: "rgb(252, 251, 247)",
-  ["--primary-background"]: "rgb(238, 235, 225)",
-  ["--secondary-background"]: "rgb(228, 224, 212)",
-  ["--divider"]: "rgb(211, 206, 192)",
+  /* Background — Sunlit Montjuïc travertine */
+  ["--overlay-background"]: "rgb(253, 252, 250)",
+  ["--primary-background"]: "rgb(245, 244, 240)",
+  ["--secondary-background"]: "rgb(239, 237, 232)",
+  ["--divider"]: "rgb(222, 220, 214)",
   ["--strong-divider"]: "rgb(104, 111, 106)",
-  ["--pressed-background"]: "rgb(214, 209, 195)",
-  ["--hovered-background"]: "rgb(227, 223, 211)",
-  ["--selected-background"]: "rgb(218, 214, 201)",
-  ["--reorder-background"]: "rgb(232, 228, 217)",
-  ["--nav-bar"]: "rgb(233, 229, 218)",
+  ["--pressed-background"]: "rgb(223, 220, 213)",
+  ["--hovered-background"]: "rgb(234, 232, 226)",
+  ["--selected-background"]: "rgb(228, 225, 218)",
+  ["--reorder-background"]: "rgb(236, 234, 228)",
+  ["--nav-bar"]: "rgb(242, 240, 235)",
   ["--material-gradient"]:
     "linear-gradient(180deg, rgba(24, 95, 168, 0.085) 0%, rgba(24, 95, 168, 0.025) 48%, transparent 100%), var(--overlay-background)",
   /* Effects — Batlló ceramic cobalt */
@@ -679,9 +679,9 @@ export const lightTheme: Theme = {
   ["--outline"]: "color-mix(in srgb, var(--highlight) 50%, transparent)",
   ["--composer-outline"]:
     "color-mix(in srgb, var(--strong-divider) 60%, var(--divider))",
-  ["--light-highlight"]: "rgb(206, 223, 242)",
-  ["--light-highlight-hovered"]: "rgb(191, 213, 238)",
-  ["--light-highlight-pressed"]: "rgb(176, 202, 233)",
+  ["--light-highlight"]: "rgb(217, 231, 247)",
+  ["--light-highlight-hovered"]: "rgb(203, 222, 244)",
+  ["--light-highlight-pressed"]: "rgb(189, 213, 240)",
   /* Text — forged iron */
   ["--primary-text"]: "rgb(25, 29, 26)",
   ["--secondary-text"]: "rgb(88, 97, 91)",
@@ -690,13 +690,13 @@ export const lightTheme: Theme = {
   ["--positive-text"]: "rgb(34, 117, 65)",
   ["--negative-text"]: "rgb(194, 59, 43)",
   ["--light-text"]: "rgb(255, 255, 255)",
-  ["--inverse-text"]: "rgb(252, 251, 247)",
+  ["--inverse-text"]: "rgb(253, 252, 250)",
   /* Buttons */
   ["--background-button-primary"]: "rgb(24, 95, 168)",
-  ["--background-button-secondary"]: "rgb(252, 251, 247)",
+  ["--background-button-secondary"]: "rgb(253, 252, 250)",
   ["--background-button-negative"]: "rgb(194, 59, 43)",
   ["--background-button-inverse"]: "rgb(25, 29, 26)",
-  ["--background-button-disabled"]: "rgb(218, 215, 205)",
+  ["--background-button-disabled"]: "rgb(228, 226, 220)",
   /* Shadows — warm mineral depth */
   ["--shadow-sm"]:
     "0 1px 2px rgba(24, 34, 28, 0.05), 0 1px 3px rgba(24, 34, 28, 0.08)",
@@ -794,6 +794,18 @@ body {
   width: 100%;
   overflow: visible;
   background-color: ${cssVar("--primary-background")};
+}
+
+html:has([data-aidos-workspace][data-mode="compact"]):not(:has([data-aidos-workspace][data-mode="docked"])),
+body:has([data-aidos-workspace][data-mode="compact"]):not(:has([data-aidos-workspace][data-mode="docked"])) {
+  background-color: ${cssVar("--overlay-background")};
+}
+
+@media (max-width: 819px) {
+  html:has([data-aidos-workspace]),
+  body:has([data-aidos-workspace]) {
+    background-color: ${cssVar("--overlay-background")};
+  }
 }
 
 ::selection {

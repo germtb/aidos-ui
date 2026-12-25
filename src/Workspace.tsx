@@ -439,11 +439,12 @@ export function Workspace({
                 flexDirection: "column",
                 alignItems: "center",
                 pointerEvents: "auto",
-                backgroundColor: slackRail
-                  ? "var(--overlay-background)"
-                  : !integratedRail && (flat || floating)
-                    ? "var(--primary-background)"
-                    : undefined,
+                backgroundColor:
+                  slackRail || compact
+                    ? "var(--overlay-background)"
+                    : !integratedRail && (flat || floating)
+                      ? "var(--primary-background)"
+                      : undefined,
                 borderInlineEnd: slackRail
                   ? undefined
                   : integratedRail
@@ -555,11 +556,9 @@ export function Workspace({
                   backgroundColor:
                     navigationMaterial === "glass" && !compact && !flat
                       ? undefined
-                      : slackRail
+                      : slackRail || compact
                         ? "var(--overlay-background)"
-                        : compact && !flat
-                          ? "var(--overlay-background)"
-                          : "var(--primary-background)",
+                        : "var(--primary-background)",
                   boxShadow:
                     compact || flat || navigationMaterial === "glass"
                       ? undefined
