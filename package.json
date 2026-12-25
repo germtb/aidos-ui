@@ -59,7 +59,7 @@
     "publish:patch": "node ./scripts/publish.js --patch",
     "build": "next build docs --webpack",
     "build:lib": "npm run icons:generate && tsup",
-    "prepack": "npm run build:lib",
+    "prepack": "npm run build:lib && node ./scripts/verify-dist.mjs",
     "tsc": "tsc --noEmit && tsc --project docs/tsconfig.json --noEmit",
     "tsc:watch": "tsc --noEmit --watch",
     "start": "next start docs",
